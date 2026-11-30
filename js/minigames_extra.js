@@ -2062,4 +2062,672 @@
       }
     },
   });
+
+  // ============================================================================================
+  // 31. MAMA'S VEGGIE CHOP (Cooking Mama Kitchen — Rapid Chopping & Paw-Dodge!)
+  // ============================================================================================
+  var MAMA_CHOP_CFG = {
+    easy:   { goal: 12, time: 14, boneEvery: 3.8, boneDur: 0.95, pen: 1.8, cash: 60,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.10, moodDrop: 8 },
+    medium: { goal: 17, time: 14, boneEvery: 2.9, boneDur: 1.00, pen: 2.2, cash: 100, hearts: 5,  rep: 0.17, shave: 1500, fine: 50,  failRep: -0.18, moodDrop: 12 },
+    hard:   { goal: 22, time: 14, boneEvery: 2.2, boneDur: 1.05, pen: 2.5, cash: 175, hearts: 8,  rep: 0.25, shave: 2700, fine: 85,  failRep: -0.26, moodDrop: 16 },
+    expert: { goal: 28, time: 13, boneEvery: 1.7, boneDur: 1.10, pen: 3.0, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 135, failRep: -0.36, moodDrop: 22 },
+  };
+  var CHOP_VEGGIES = [
+    { ico: '🥕', name: 'Crunchy Carrot' },
+    { ico: '🎃', name: 'Sweet Pumpkin' },
+    { ico: '🍠', name: 'Golden Yam' },
+    { ico: '🍎', name: 'Crisp Apple' },
+  ];
+
+  MINIGAMES.register('mama_chop', {
+    icon: '🔪',
+    title: 'Mama\'s Veggie Chop',
+    warn: '👩‍🍳 Cooking Mama: Veggie Chop in {s}…',
+    area: 'kitchen',
+    start: function (diff, api) {
+      var cfg = MAMA_CHOP_CFG[diff.id];
+      var a = {
+        kind: 'mama_chop', diff: diff, cfg: cfg, chops: 0,
+        hazard: false, hazT: cfg.boneEvery * 0.75, vegIdx: 0,
+        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      };
+      api.setActive(a);
+      openModal(
+        '<div class="mg-head"><span>👩‍🍳 Mama\'s Veggie Chop</span>' + api.diffPill(diff) +
+          '<span class="mg-score" id="mgScore">0 / ' + cfg.goal + '</span>' +
+          '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span></div>' +
+        '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+        '<div class="mg-mama-board" id="mgChopBoard">' +
+          '<div class="mg-mama-badge" id="mgChopStatus">👩‍🍳 Chop fast while the board is clear!</div>' +
+          '<div class="mg-chop-item" id="mgChopIco">🥕</div>' +
+          '<div class="mg-chop-name" id="mgChopName">Crunchy Carrot</div>' +
+          '<div class="mg-rub-bar"><div id="mgChopBar" style="width:0%"></div></div>' +
+        '</div>' +
+        '<div class="row"><button type="button" id="mgChopBtn" class="primary big">🔪 CHOP!</button></div>' +
+        '<p class="mg-sub">Tap 🔪 CHOP! rapidly to dice veggies, but STOP when a curious 🐾 Puppy Paw reaches onto the board (−' + cfg.pen.toFixed(1) + 's)!</p>',
+        'minigame', 'mg-card'
+      );
+      function doChop() {
+        if (!a || a.finished) return;
+        if (typeof initAudio === 'function') initAudio();
+        if (a.hazard) {
+          a.timeLeft = Math.max(0.2, a.timeLeft - cfg.pen);
+          if (typeof sfx === 'function') sfx('error');
+          shakeEl('mgChopBoard');
+          return;
+        }
+        a.chops++;
+        api.playNote(520 + (a.chops % 8) * 45, 0.06, 0.2);
+        if (a.chops % 4 === 0) {
+          a.vegIdx = (a.vegIdx + 1) % CHOP_VEGGIES.length;
+          var vi = CHOP_VEGGIES[a.vegIdx];
+          var ic = document.getElementById('mgChopIco'), nm = document.getElementById('mgChopName');
+          if (ic) ic.textContent = vi.ico;
+          if (nm) nm.textContent = vi.name;
+        }
+        var sc = document.getElementById('mgScore'), bf = document.getElementById('mgChopBar');
+        if (sc) sc.textContent = a.chops + ' / ' + cfg.goal;
+        if (bf) bf.style.width = Math.min(100, (a.chops / cfg.goal) * 100).toFixed(1) + '%';
+        if (a.chops >= cfg.goal) {
+          api.finish(true, {
+            headline: 'Even Better Than Mama!',
+            detail: 'Diced all ' + cfg.goal + ' fresh veggie portions for the puppy stew!',
+            cash: cfg.cash, hearts: cfg.hearts, rep: cfg.rep, shave: cfg.shave,
+            xp: 15 + cfg.hearts * 2, shortTag: 'Mama Chop!',
+          });
+        }
+      }
+      var btn = document.getElementById('mgChopBtn'), brd = document.getElementById('mgChopBoard');
+      if (btn) btn.addEventListener('pointerdown', doChop);
+      if (brd) brd.addEventListener('pointerdown', doChop);
+    },
+    tick: function (a, dt, api) {
+      a.hazT -= dt;
+      if (a.hazT <= 0) {
+        a.hazard = !a.hazard;
+        a.hazT = a.hazard ? a.cfg.boneDur : a.cfg.boneEvery * api.randRange(0.75, 1.2);
+        var st = document.getElementById('mgChopStatus'), ic = document.getElementById('mgChopIco'), brd = document.getElementById('mgChopBoard');
+        var vi = CHOP_VEGGIES[a.vegIdx % CHOP_VEGGIES.length];
+        if (st) st.textContent = a.hazard ? '🛑 HOLD IT! Curious puppy paw on the board!' : '👩‍🍳 Chop fast while the board is clear!';
+        if (ic) ic.textContent = a.hazard ? '🐾🦴' : vi.ico;
+        if (brd) brd.classList.toggle('hazard', a.hazard);
+      }
+      if (a.timeLeft <= 0) {
+        api.finish(false, {
+          headline: 'Oh No! Mama Is Worried!',
+          detail: 'Only chopped ' + a.chops + ' / ' + a.cfg.goal + ' portions before dinner rush!',
+          fine: a.cfg.fine, fineLabel: 'Takeout Kibble', moodDrop: a.cfg.moodDrop, rep: a.cfg.failRep,
+          failRepMsg: '🔪 Kitchen veggie prep fell behind!',
+        });
+      }
+    },
+  });
+
+  // ============================================================================================
+  // 32. MAMA'S SIMMER & STIR (Cooking Mama Kitchen — Keep Stew in the Golden Simmer Zone!)
+  // ============================================================================================
+  var MAMA_STIR_CFG = {
+    easy:   { holdReq: 5.0, time: 13, zoneW: 34, coolSpd: 25, stirBoost: 16, driftSpd: 0.85, cash: 60,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.10, moodDrop: 8 },
+    medium: { holdReq: 6.0, time: 14, zoneW: 28, coolSpd: 31, stirBoost: 15, driftSpd: 1.30, cash: 100, hearts: 5,  rep: 0.17, shave: 1500, fine: 50,  failRep: -0.18, moodDrop: 12 },
+    hard:   { holdReq: 7.0, time: 15, zoneW: 22, coolSpd: 37, stirBoost: 14, driftSpd: 1.75, cash: 175, hearts: 8,  rep: 0.25, shave: 2700, fine: 85,  failRep: -0.26, moodDrop: 16 },
+    expert: { holdReq: 8.0, time: 15, zoneW: 18, coolSpd: 43, stirBoost: 14, driftSpd: 2.25, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 135, failRep: -0.36, moodDrop: 22 },
+  };
+
+  MINIGAMES.register('mama_stir', {
+    icon: '🍲',
+    title: 'Mama\'s Simmer & Stir',
+    warn: '👩‍🍳 Cooking Mama: Simmer & Stir in {s}…',
+    area: 'kitchen',
+    start: function (diff, api) {
+      var cfg = MAMA_STIR_CFG[diff.id];
+      var a = {
+        kind: 'mama_stir', diff: diff, cfg: cfg,
+        heat: 52, zoneC: 54, holdT: 0, phaseT: 0,
+        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      };
+      api.setActive(a);
+      openModal(
+        '<div class="mg-head"><span>🍲 Mama\'s Simmer &amp; Stir</span>' + api.diffPill(diff) +
+          '<span class="mg-score" id="mgScore">0%</span>' +
+          '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span></div>' +
+        '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+        '<div class="mg-mama-board" id="mgStirPot">' +
+          '<div class="mg-chop-item" id="mgStirIco">🍲</div>' +
+          '<div class="mg-chop-name" id="mgStirStatus">Keep the stew inside the golden simmer zone!</div>' +
+          '<div class="mg-groom-track">' +
+            '<div class="mg-groom-zone" id="mgStirZone"></div>' +
+            '<div class="mg-groom-needle" id="mgStirNeedle"></div>' +
+          '</div>' +
+          '<div class="mg-rub-bar"><div id="mgStirBar" style="width:0%"></div></div>' +
+        '</div>' +
+        '<div class="row"><button type="button" id="mgStirBtn" class="primary big">🥄 STIR &amp; HEAT!</button></div>' +
+        '<p class="mg-sub">Tap 🥄 STIR &amp; HEAT! to raise the stew marker and hold it inside the golden simmer zone until the bar hits 100%!</p>',
+        'minigame', 'mg-card'
+      );
+      function doStir() {
+        if (!a || a.finished) return;
+        if (typeof initAudio === 'function') initAudio();
+        a.heat = Math.min(98, a.heat + cfg.stirBoost);
+        api.playNote(480 + Math.round(a.heat * 3), 0.07, 0.18);
+      }
+      var btn = document.getElementById('mgStirBtn'), pot = document.getElementById('mgStirPot');
+      if (btn) btn.addEventListener('pointerdown', doStir);
+      if (pot) pot.addEventListener('pointerdown', doStir);
+    },
+    tick: function (a, dt, api) {
+      var cfg = a.cfg;
+      a.phaseT += dt * cfg.driftSpd;
+      a.zoneC = 52 + Math.sin(a.phaseT) * 24;
+      a.heat = Math.max(2, a.heat - cfg.coolSpd * dt);
+      var z0 = a.zoneC - cfg.zoneW / 2, z1 = a.zoneC + cfg.zoneW / 2;
+      var inZone = a.heat >= z0 && a.heat <= z1;
+      if (inZone) {
+        a.holdT = Math.min(cfg.holdReq, a.holdT + dt);
+      }
+      var zEl = document.getElementById('mgStirZone'), nEl = document.getElementById('mgStirNeedle');
+      var bEl = document.getElementById('mgStirBar'), scEl = document.getElementById('mgScore'), stEl = document.getElementById('mgStirStatus');
+      if (zEl) { zEl.style.left = Math.max(0, z0).toFixed(1) + '%'; zEl.style.width = cfg.zoneW.toFixed(1) + '%'; }
+      if (nEl) nEl.style.left = a.heat.toFixed(1) + '%';
+      var pct = Math.min(100, Math.round((a.holdT / cfg.holdReq) * 100));
+      if (bEl) bEl.style.width = pct + '%';
+      if (scEl) scEl.textContent = pct + '%';
+      if (stEl) stEl.textContent = inZone ? '✨ Perfect Golden Simmer! Keep it right there!' : (a.heat < z0 ? '❄️ Too cool — tap 🥄 STIR & HEAT!' : '🔥 Too hot — let it cool into the golden zone!');
+      if (a.holdT >= cfg.holdReq) {
+        api.finish(true, {
+          headline: 'Bellissimo! Rich Puppy Stew!',
+          detail: 'Simmered a pot of gourmet puppy stew to golden perfection!',
+          cash: cfg.cash, hearts: cfg.hearts, rep: cfg.rep, shave: cfg.shave,
+          xp: 15 + cfg.hearts * 2, shortTag: 'Mama Stew!',
+        });
+        return;
+      }
+      if (a.timeLeft <= 0) {
+        api.finish(false, {
+          headline: 'Stew Boiled Over!',
+          detail: 'Reached ' + pct + '% simmer before the kitchen timer ran out!',
+          fine: cfg.fine, fineLabel: 'Pot Cleanup', moodDrop: cfg.moodDrop, rep: cfg.failRep,
+          failRepMsg: '🍲 Puppy stew boiled over on the stove!',
+        });
+      }
+    },
+  });
+
+  // ============================================================================================
+  // 33. MAMA'S PUP-CAKE FLIP (Cooking Mama Kitchen — Sizzle & Flip Skillets when Golden!)
+  // ============================================================================================
+  var MAMA_FLIP_CFG = {
+    easy:   { goal: 4, pans: 2, time: 16, cookSpd: 32, cash: 60,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.10, poops: 2 },
+    medium: { goal: 6, pans: 3, time: 17, cookSpd: 40, cash: 100, hearts: 5,  rep: 0.17, shave: 1500, fine: 50,  failRep: -0.18, poops: 3 },
+    hard:   { goal: 8, pans: 3, time: 18, cookSpd: 49, cash: 175, hearts: 8,  rep: 0.25, shave: 2700, fine: 85,  failRep: -0.26, poops: 4 },
+    expert: { goal: 10, pans: 4, time: 18, cookSpd: 58, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 135, failRep: -0.36, poops: 5 },
+  };
+
+  MINIGAMES.register('mama_flip', {
+    icon: '🥞',
+    title: 'Mama\'s Pup-Cake Flip',
+    warn: '👩‍🍳 Cooking Mama: Pup-Cake Flip in {s}…',
+    area: 'kitchen',
+    start: function (diff, api) {
+      var cfg = MAMA_FLIP_CFG[diff.id];
+      var skillets = [];
+      for (var i = 0; i < cfg.pans; i++) {
+        skillets.push({ prog: i * 24, rate: api.randRange(0.85, 1.2) });
+      }
+      var a = {
+        kind: 'mama_flip', diff: diff, cfg: cfg, flipped: 0,
+        skillets: skillets, timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      };
+      api.setActive(a);
+      var pansHtml = skillets.map(function (_, idx) {
+        return '<button type="button" class="wood mg-pan-btn" data-pan="' + idx + '" id="mgPan' + idx + '">' +
+          '<span class="mg-pan-ico" id="mgPanIco' + idx + '">🥣</span>' +
+          '<b id="mgPanLbl' + idx + '">Sizzling…</b>' +
+          '<div class="mg-rub-bar"><div id="mgPanBar' + idx + '" style="width:0%"></div></div>' +
+        '</button>';
+      }).join('');
+      openModal(
+        '<div class="mg-head"><span>🥞 Mama\'s Pup-Cake Flip</span>' + api.diffPill(diff) +
+          '<span class="mg-score" id="mgScore">0 / ' + cfg.goal + '</span>' +
+          '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span></div>' +
+        '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+        '<div class="mg-pan-grid" id="mgPanGrid">' + pansHtml + '</div>' +
+        '<p class="mg-sub">Watch each skillet sizzle and tap it when it turns 🥞 <b>GOLDEN! FLIP!</b> (55%–88%). Flipping raw batter resets the pan; letting it burn costs −1.5s!</p>',
+        'minigame', 'mg-card'
+      );
+      var grid = document.getElementById('mgPanGrid');
+      if (grid) {
+        grid.querySelectorAll('[data-pan]').forEach(function (btn) {
+          btn.addEventListener('pointerdown', function () {
+            if (!a || a.finished) return;
+            if (typeof initAudio === 'function') initAudio();
+            var idx = +btn.getAttribute('data-pan');
+            var sk = a.skillets[idx];
+            if (!sk) return;
+            if (sk.prog >= 55 && sk.prog <= 88) {
+              a.flipped++;
+              api.playNote(660 + a.flipped * 45, 0.12, 0.22);
+              sk.prog = 0; sk.rate = api.randRange(0.85, 1.25);
+              var sc = document.getElementById('mgScore');
+              if (sc) sc.textContent = a.flipped + ' / ' + cfg.goal;
+              if (a.flipped >= cfg.goal) {
+                api.finish(true, {
+                  headline: 'Golden Fluffy Pup-Cakes!',
+                  detail: 'Flipped all ' + cfg.goal + ' skillet pup-cakes at peak golden perfection!',
+                  cash: cfg.cash, hearts: cfg.hearts, rep: cfg.rep, shave: cfg.shave,
+                  xp: 15 + cfg.hearts * 2, shortTag: 'Pup-Cake Flip!',
+                });
+              }
+            } else {
+              sk.prog = 0;
+              a.timeLeft = Math.max(0.2, a.timeLeft - 1.0);
+              if (typeof sfx === 'function') sfx('error');
+              shakeEl('mgPan' + idx);
+            }
+          });
+        });
+      }
+    },
+    tick: function (a, dt, api) {
+      var cfg = a.cfg;
+      for (var i = 0; i < a.skillets.length; i++) {
+        var sk = a.skillets[i];
+        sk.prog += cfg.cookSpd * sk.rate * dt;
+        if (sk.prog >= 100) {
+          sk.prog = 0;
+          sk.rate = api.randRange(0.85, 1.25);
+          a.timeLeft = Math.max(0.2, a.timeLeft - 1.5);
+          if (typeof sfx === 'function') sfx('error');
+          shakeEl('mgPan' + i);
+        }
+        var gold = sk.prog >= 55 && sk.prog <= 88;
+        var hot = sk.prog > 88;
+        var btn = document.getElementById('mgPan' + i);
+        var ico = document.getElementById('mgPanIco' + i);
+        var lbl = document.getElementById('mgPanLbl' + i);
+        var bar = document.getElementById('mgPanBar' + i);
+        if (btn) {
+          btn.classList.toggle('golden', gold);
+          btn.classList.toggle('danger', hot);
+        }
+        if (ico) ico.textContent = hot ? '🔥' : gold ? '🥞' : '🥣';
+        if (lbl) lbl.textContent = hot ? 'BURNING!!' : gold ? 'GOLDEN! FLIP!' : 'Cooking ' + Math.round(sk.prog) + '%';
+        if (bar) {
+          bar.style.width = Math.min(100, sk.prog).toFixed(1) + '%';
+          bar.style.background = hot ? '#e53935' : gold ? '#43a047' : '#ffb300';
+        }
+      }
+      if (a.timeLeft <= 0) {
+        api.finish(false, {
+          headline: 'Smoky Skillets!',
+          detail: 'Flipped ' + a.flipped + ' / ' + cfg.goal + ' pup-cakes before the batter burned!',
+          fine: cfg.fine, fineLabel: 'Skillet Scrub', spawnPoops: cfg.poops, rep: cfg.failRep,
+          failRepMsg: '🥞 Burnt pup-cakes smoked up the kitchen!',
+        });
+      }
+    },
+  });
+
+  // ============================================================================================
+  // 34. MAMA'S BISCUIT DOUGH ROLL (Cooking Mama Kitchen — Rolling Pin & Bone Cutter!)
+  // ============================================================================================
+  var MAMA_KNEAD_CFG = {
+    easy:   { batches: 3, stepsPer: 3, time: 16, pen: 1.5, cash: 60,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.10, moodDrop: 8 },
+    medium: { batches: 4, stepsPer: 4, time: 17, pen: 2.0, cash: 100, hearts: 5,  rep: 0.17, shave: 1500, fine: 50,  failRep: -0.18, moodDrop: 12 },
+    hard:   { batches: 4, stepsPer: 5, time: 18, pen: 2.5, cash: 175, hearts: 8,  rep: 0.25, shave: 2700, fine: 85,  failRep: -0.26, moodDrop: 16 },
+    expert: { batches: 5, stepsPer: 6, time: 18, pen: 3.0, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 135, failRep: -0.36, moodDrop: 22 },
+  };
+  var KNEAD_MOVES = [
+    { id: 'up',    ico: '⬆️', name: 'Roll Up' },
+    { id: 'down',  ico: '⬇️', name: 'Roll Down' },
+    { id: 'left',  ico: '⬅️', name: 'Fold Left' },
+    { id: 'right', ico: '➡️', name: 'Fold Right' },
+    { id: 'stamp', ico: '🦴', name: 'Stamp Bone' },
+  ];
+
+  MINIGAMES.register('mama_knead', {
+    icon: '🥐',
+    title: 'Mama\'s Biscuit Dough Roll',
+    warn: '👩‍🍳 Cooking Mama: Biscuit Dough Roll in {s}…',
+    area: 'kitchen',
+    start: function (diff, api) {
+      var cfg = MAMA_KNEAD_CFG[diff.id];
+      var batches = [];
+      for (var b = 0; b < cfg.batches; b++) {
+        var seq = [];
+        for (var s = 0; s < cfg.stepsPer - 1; s++) seq.push(api.pickOne(KNEAD_MOVES.slice(0, 4)));
+        seq.push(KNEAD_MOVES[4]); // always finish each batch by stamping the bone cutter!
+        batches.push(seq);
+      }
+      var a = {
+        kind: 'mama_knead', diff: diff, cfg: cfg,
+        batches: batches, bIdx: 0, sIdx: 0,
+        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      };
+      api.setActive(a);
+      var btnsHtml = KNEAD_MOVES.map(function (m) {
+        return '<button type="button" class="wood mg-order-btn" data-knead="' + m.id + '"><span class="mg-ob-ico">' + m.ico + '</span><b>' + m.name + '</b></button>';
+      }).join('');
+      openModal(
+        '<div class="mg-head"><span>🥐 Biscuit Dough Roll</span>' + api.diffPill(diff) +
+          '<span class="mg-score" id="mgScore">0 / ' + cfg.batches + '</span>' +
+          '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span></div>' +
+        '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+        '<div class="mg-order-box" id="mgKneadBox">' +
+          '<div class="mg-order-who" id="mgKneadTitle"></div>' +
+          '<div class="mg-order-seq" id="mgKneadSeq"></div>' +
+        '</div>' +
+        '<div class="mg-order-grid" id="mgKneadBtns">' + btnsHtml + '</div>' +
+        '<p class="mg-sub">Follow Mama\'s rolling-pin arrows in order and finish each sheet with 🦴 Stamp Bone! Wrong move: −' + cfg.pen.toFixed(1) + 's.</p>',
+        'minigame', 'mg-card'
+      );
+      function renderBatch() {
+        var seq = a.batches[a.bIdx];
+        if (!seq) return;
+        var ttl = document.getElementById('mgKneadTitle'), sq = document.getElementById('mgKneadSeq');
+        if (ttl) ttl.textContent = '👩‍🍳 Pastry Sheet ' + (a.bIdx + 1) + ' of ' + a.batches.length;
+        if (sq) {
+          sq.innerHTML = seq.map(function (m, idx) {
+            var cls = idx < a.sIdx ? 'done' : idx === a.sIdx ? 'now' : '';
+            return '<div class="mg-order-chip ' + cls + '"><span>' + m.ico + '</span><small>' + m.name + '</small></div>';
+          }).join('<span class="mg-order-arr">→</span>');
+        }
+      }
+      renderBatch();
+      var grid = document.getElementById('mgKneadBtns');
+      if (grid) {
+        grid.querySelectorAll('[data-knead]').forEach(function (btn) {
+          btn.addEventListener('pointerdown', function () {
+            if (!a || a.finished) return;
+            if (typeof initAudio === 'function') initAudio();
+            var id = btn.getAttribute('data-knead');
+            var seq = a.batches[a.bIdx];
+            var want = seq && seq[a.sIdx];
+            if (want && want.id === id) {
+              a.sIdx++;
+              api.playNote(560 + a.sIdx * 65, 0.1, 0.2);
+              if (a.sIdx >= seq.length) {
+                a.bIdx++; a.sIdx = 0;
+                var sc = document.getElementById('mgScore');
+                if (sc) sc.textContent = a.bIdx + ' / ' + cfg.batches;
+                if (a.bIdx >= a.batches.length) {
+                  api.finish(true, {
+                    headline: 'Crispy Bone Biscuits!',
+                    detail: 'Rolled & stamped all ' + cfg.batches + ' trays of homemade dog biscuits!',
+                    cash: cfg.cash, hearts: cfg.hearts, rep: cfg.rep, shave: cfg.shave,
+                    xp: 15 + cfg.hearts * 2, shortTag: 'Mama Knead!',
+                  });
+                  return;
+                }
+              }
+              renderBatch();
+            } else {
+              a.timeLeft = Math.max(0.2, a.timeLeft - cfg.pen);
+              if (typeof sfx === 'function') sfx('error');
+              shakeEl('mgKneadBox');
+            }
+          });
+        });
+      }
+    },
+    tick: function (a, dt, api) {
+      if (a.timeLeft <= 0) {
+        api.finish(false, {
+          headline: 'Tough Biscuit Dough!',
+          detail: 'Finished ' + a.bIdx + ' / ' + a.cfg.batches + ' pastry trays before the oven timer buzzed!',
+          fine: a.cfg.fine, fineLabel: 'Flour Waste', moodDrop: a.cfg.moodDrop, rep: a.cfg.failRep,
+          failRepMsg: '🥐 Biscuit dough got overworked in the kitchen!',
+        });
+      }
+    },
+  });
+
+  // ============================================================================================
+  // 35. MAMA'S PUP-CUP DECORATOR (Cooking Mama Kitchen — Match Base, Frosting & Topper!)
+  // ============================================================================================
+  var MAMA_FROST_CFG = {
+    easy:   { orders: 3, time: 17, pen: 1.5, cash: 60,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.10, loseHearts: 1 },
+    medium: { orders: 4, time: 18, pen: 2.0, cash: 100, hearts: 5,  rep: 0.17, shave: 1500, fine: 50,  failRep: -0.18, loseHearts: 2 },
+    hard:   { orders: 5, time: 19, pen: 2.5, cash: 175, hearts: 8,  rep: 0.25, shave: 2700, fine: 85,  failRep: -0.26, loseHearts: 3 },
+    expert: { orders: 6, time: 19, pen: 3.0, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 135, failRep: -0.36, loseHearts: 4 },
+  };
+  var FROST_PARTS = [
+    { id: 'pumpkin', ico: '🎃', name: 'Pumpkin Base' },
+    { id: 'peanut',  ico: '🥜', name: 'Peanut Base' },
+    { id: 'yogurt',  ico: '🍦', name: 'Yogurt Swirl' },
+    { id: 'cheese',  ico: '🧀', name: 'Cream Whip' },
+    { id: 'bone',    ico: '🦴', name: 'Bone Topper' },
+    { id: 'berry',   ico: '🫐', name: 'Berry Topper' },
+  ];
+
+  MINIGAMES.register('mama_frost', {
+    icon: '🧁',
+    title: 'Mama\'s Pup-Cup Decorator',
+    warn: '👩‍🍳 Cooking Mama: Pup-Cup Decorator in {s}…',
+    area: 'kitchen',
+    start: function (diff, api) {
+      var cfg = MAMA_FROST_CFG[diff.id];
+      var tickets = [];
+      for (var i = 0; i < cfg.orders; i++) {
+        tickets.push([
+          FROST_PARTS[api.randInt(0, 1)],
+          FROST_PARTS[api.randInt(2, 3)],
+          FROST_PARTS[api.randInt(4, 5)],
+        ]);
+      }
+      var a = {
+        kind: 'mama_frost', diff: diff, cfg: cfg,
+        tickets: tickets, oIdx: 0, step: 0,
+        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      };
+      api.setActive(a);
+      var btnsHtml = FROST_PARTS.map(function (p) {
+        return '<button type="button" class="wood mg-order-btn" data-frost="' + p.id + '"><span class="mg-ob-ico">' + p.ico + '</span><b>' + p.name + '</b></button>';
+      }).join('');
+      openModal(
+        '<div class="mg-head"><span>🧁 Pup-Cup Decorator</span>' + api.diffPill(diff) +
+          '<span class="mg-score" id="mgScore">0 / ' + cfg.orders + '</span>' +
+          '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span></div>' +
+        '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+        '<div class="mg-order-box" id="mgFrostBox">' +
+          '<div class="mg-order-who" id="mgFrostTitle"></div>' +
+          '<div class="mg-order-seq" id="mgFrostSeq"></div>' +
+        '</div>' +
+        '<div class="mg-order-grid" id="mgFrostBtns">' + btnsHtml + '</div>' +
+        '<p class="mg-sub">Pipe each Pup-Cup in order: Base → Swirl → Topper! Wrong piping bag: −' + cfg.pen.toFixed(1) + 's.</p>',
+        'minigame', 'mg-card'
+      );
+      function renderCup() {
+        var tk = a.tickets[a.oIdx];
+        if (!tk) return;
+        var ttl = document.getElementById('mgFrostTitle'), sq = document.getElementById('mgFrostSeq');
+        if (ttl) ttl.textContent = '🧁 Pup-Cup Order #' + (a.oIdx + 1) + ' of ' + a.tickets.length;
+        if (sq) {
+          sq.innerHTML = tk.map(function (p, idx) {
+            var cls = idx < a.step ? 'done' : idx === a.step ? 'now' : '';
+            return '<div class="mg-order-chip ' + cls + '"><span>' + p.ico + '</span><small>' + p.name + '</small></div>';
+          }).join('<span class="mg-order-arr">→</span>');
+        }
+      }
+      renderCup();
+      var grid = document.getElementById('mgFrostBtns');
+      if (grid) {
+        grid.querySelectorAll('[data-frost]').forEach(function (btn) {
+          btn.addEventListener('pointerdown', function () {
+            if (!a || a.finished) return;
+            if (typeof initAudio === 'function') initAudio();
+            var id = btn.getAttribute('data-frost');
+            var tk = a.tickets[a.oIdx];
+            var want = tk && tk[a.step];
+            if (want && want.id === id) {
+              a.step++;
+              api.playNote(600 + a.step * 75, 0.1, 0.22);
+              if (a.step >= tk.length) {
+                a.oIdx++; a.step = 0;
+                var sc = document.getElementById('mgScore');
+                if (sc) sc.textContent = a.oIdx + ' / ' + cfg.orders;
+                if (a.oIdx >= a.tickets.length) {
+                  api.finish(true, {
+                    headline: 'Bakery Showcase Perfection!',
+                    detail: 'Decorated all ' + cfg.orders + ' custom gourmet Pup-Cups!',
+                    cash: cfg.cash, hearts: cfg.hearts, rep: cfg.rep, shave: cfg.shave,
+                    xp: 15 + cfg.hearts * 2, shortTag: 'Pup-Cup Pro!',
+                  });
+                  return;
+                }
+              }
+              renderCup();
+            } else {
+              a.timeLeft = Math.max(0.2, a.timeLeft - cfg.pen);
+              if (typeof sfx === 'function') sfx('error');
+              shakeEl('mgFrostBox');
+            }
+          });
+        });
+      }
+    },
+    tick: function (a, dt, api) {
+      if (a.timeLeft <= 0) {
+        api.finish(false, {
+          headline: 'Frosting Meltdown!',
+          detail: 'Completed ' + a.oIdx + ' / ' + a.cfg.orders + ' Pup-Cups before the frosting melted!',
+          fine: a.cfg.fine, fineLabel: 'Bakery Waste', loseHearts: a.cfg.loseHearts, rep: a.cfg.failRep,
+          failRepMsg: '🧁 Pup-Cup bakery orders were incomplete!',
+        });
+      }
+    },
+  });
+
+  // ============================================================================================
+  // 36. MAMA'S SECRET RECIPE MEMORY (Cooking Mama Kitchen — Repeat Mama's Ingredient Drops!)
+  // ============================================================================================
+  var MAMA_TASTE_CFG = {
+    easy:   { lens: [3, 4],    showSec: 0.60, time: 16, cash: 60,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.10, moodDrop: 8 },
+    medium: { lens: [3, 4, 5], showSec: 0.48, time: 18, cash: 100, hearts: 5,  rep: 0.17, shave: 1500, fine: 50,  failRep: -0.18, moodDrop: 12 },
+    hard:   { lens: [4, 5, 6], showSec: 0.38, time: 20, cash: 175, hearts: 8,  rep: 0.25, shave: 2700, fine: 85,  failRep: -0.26, moodDrop: 16 },
+    expert: { lens: [5, 6, 7], showSec: 0.30, time: 20, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 135, failRep: -0.38, moodDrop: 22 },
+  };
+  var TASTE_INGS = [
+    { id: 0, ico: '🥩', name: 'Prime Beef',   freq: 440 },
+    { id: 1, ico: '🥕', name: 'Carrot',       freq: 523 },
+    { id: 2, ico: '🐟', name: 'Wild Salmon',  freq: 587 },
+    { id: 3, ico: '🎃', name: 'Pumpkin',      freq: 659 },
+  ];
+
+  MINIGAMES.register('mama_taste', {
+    icon: '🥣',
+    title: 'Mama\'s Secret Recipe',
+    warn: '👩‍🍳 Cooking Mama: Secret Recipe in {s}…',
+    area: 'kitchen',
+    customTimer: true,
+    start: function (diff, api) {
+      var cfg = MAMA_TASTE_CFG[diff.id];
+      var a = {
+        kind: 'mama_taste', diff: diff, cfg: cfg,
+        roundIdx: 0, seq: [], inputIdx: 0,
+        phase: 'show', showIdx: -1, stepT: 0.45, litId: -1,
+        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      };
+      api.setActive(a);
+      var padsHtml = TASTE_INGS.map(function (ing) {
+        return '<button type="button" class="mg-trick-pad" id="mgTastePad' + ing.id + '" data-ing="' + ing.id + '">' +
+          '<span class="mg-tp-ico">' + ing.ico + '</span><b>' + ing.name + '</b></button>';
+      }).join('');
+      openModal(
+        '<div class="mg-head"><span>🥣 Mama\'s Secret Recipe</span>' + api.diffPill(diff) +
+          '<span class="mg-score" id="mgScore">Course 1/' + cfg.lens.length + '</span>' +
+          '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span></div>' +
+        '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+        '<div class="mg-trick-status" id="mgTasteStatus">👩‍🍳 Watch Mama add ingredients to the pot…</div>' +
+        '<div class="mg-trick-grid" id="mgTasteGrid">' + padsHtml + '</div>' +
+        '<p class="mg-sub">Watch the order Mama drops ingredients into the pot, then tap them in the exact same order!</p>',
+        'minigame', 'mg-card'
+      );
+      function buildCourse() {
+        var len = cfg.lens[a.roundIdx];
+        a.seq = [];
+        for (var i = 0; i < len; i++) a.seq.push(api.randInt(0, TASTE_INGS.length - 1));
+        a.inputIdx = 0; a.phase = 'show'; a.showIdx = -1; a.stepT = 0.45; a.litId = -1;
+        var sc = document.getElementById('mgScore'), st = document.getElementById('mgTasteStatus');
+        if (sc) sc.textContent = 'Course ' + (a.roundIdx + 1) + '/' + cfg.lens.length;
+        if (st) st.textContent = '👩‍🍳 Watch Mama add ' + len + ' ingredients…';
+      }
+      a._buildCourse = buildCourse;
+      buildCourse();
+      var grid = document.getElementById('mgTasteGrid');
+      if (grid) {
+        grid.querySelectorAll('[data-ing]').forEach(function (btn) {
+          btn.addEventListener('pointerdown', function () {
+            if (!a || a.finished || a.phase !== 'input') return;
+            if (typeof initAudio === 'function') initAudio();
+            var id = +btn.getAttribute('data-ing');
+            var ing = TASTE_INGS[id];
+            if (ing) api.playNote(ing.freq, 0.14, 0.22);
+            btn.classList.add('lit');
+            setTimeout(function () { btn.classList.remove('lit'); }, 160);
+            if (id === a.seq[a.inputIdx]) {
+              a.inputIdx++;
+              if (a.inputIdx >= a.seq.length) {
+                a.roundIdx++;
+                if (a.roundIdx >= cfg.lens.length) {
+                  api.finish(true, {
+                    headline: 'Master Chef Mama\'s Gold Star!',
+                    detail: 'Memorized and cooked all ' + cfg.lens.length + ' courses of Mama\'s secret recipe!',
+                    cash: cfg.cash, hearts: cfg.hearts, rep: cfg.rep, shave: cfg.shave,
+                    xp: 16 + cfg.hearts * 2, shortTag: 'Master Chef!',
+                  });
+                } else {
+                  buildCourse();
+                }
+              }
+            } else {
+              api.finish(false, {
+                headline: 'Wrong Ingredient Added!',
+                detail: 'Mixed up the secret recipe on Course ' + (a.roundIdx + 1) + '!',
+                fine: cfg.fine, fineLabel: 'Spoiled Batch', moodDrop: cfg.moodDrop, rep: cfg.failRep,
+                failRepMsg: '🥣 Added the wrong ingredient to Mama\'s secret stew!',
+              });
+            }
+          });
+        });
+      }
+    },
+    tick: function (a, dt, api) {
+      if (a.phase === 'show') {
+        a.stepT -= dt;
+        if (a.stepT <= 0) {
+          if (a.litId >= 0) {
+            var prevEl = document.getElementById('mgTastePad' + a.litId);
+            if (prevEl) prevEl.classList.remove('lit');
+            a.litId = -1;
+            a.stepT = 0.14;
+            return;
+          }
+          a.showIdx++;
+          if (a.showIdx >= a.seq.length) {
+            a.phase = 'input';
+            var st = document.getElementById('mgTasteStatus');
+            if (st) st.textContent = '🥄 Your turn! Tap the ' + a.seq.length + ' ingredients in order!';
+            return;
+          }
+          var id = a.seq[a.showIdx];
+          a.litId = id;
+          var pad = document.getElementById('mgTastePad' + id);
+          if (pad) pad.classList.add('lit');
+          if (TASTE_INGS[id]) api.playNote(TASTE_INGS[id].freq, a.cfg.showSec * 0.8, 0.22);
+          a.stepT = a.cfg.showSec;
+        }
+        return;
+      }
+      a.timeLeft -= dt;
+      api.updateTimerBar();
+      if (a.timeLeft <= 0) {
+        api.finish(false, {
+          headline: 'Recipe Timed Out!',
+          detail: 'Took too long adding ingredients on Course ' + (a.roundIdx + 1) + '!',
+          fine: a.cfg.fine, fineLabel: 'Spoiled Batch', moodDrop: a.cfg.moodDrop, rep: a.cfg.failRep,
+          failRepMsg: '🥣 Mama\'s secret recipe timed out!',
+        });
+      }
+    },
+  });
 })();

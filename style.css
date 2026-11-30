@@ -1047,3 +1047,47 @@ body.title #modalwrap { background: rgba(30,20,12,.22); }
 .mg-draw-pad.go   { background: linear-gradient(#76d65e, #3f9c32) !important; animation: mgPulse .25s infinite alternate; }
 .mg-draw-ico { font-size: 48px; line-height: 1; }
 .mg-draw-pad b { font: 400 24px/1 var(--head); text-shadow: 0 2px 0 rgba(30,15,8,.65); }
+
+/* Cooking Mama Kitchen & Area Badges */
+.mg-area-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px; font-weight: 800; font-size: 11px;
+  border: 1.5px solid rgba(59,42,32,.3);
+}
+.mg-area-pill.kitchen  { background: #ffe4dc; color: #a82e24; border-color: #d9574a; }
+.mg-area-pill.dog_shop { background: #dff5ef; color: #1c5e54; border-color: #3aa89a; }
+.mg-area-pill.yard     { background: #e1f6d8; color: #2b6826; border-color: #5ea84d; }
+
+.mg-mama-board {
+  background: linear-gradient(180deg, #fff6e0, #f0dbb0);
+  border: 2.5px solid #a8743f; border-radius: 14px;
+  padding: 12px 10px; margin-bottom: 8px; text-align: center;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 3px 0 rgba(70,40,18,.22);
+  cursor: pointer; user-select: none; touch-action: manipulation;
+}
+.mg-mama-board.hazard {
+  background: linear-gradient(180deg, #ffe0dc, #f9b9b0);
+  border-color: #d9382e;
+}
+.mg-mama-badge {
+  font-size: 12.5px; font-weight: 800; color: #6a4424; margin-bottom: 4px;
+}
+.mg-mama-board.hazard .mg-mama-badge { color: #b71c1c; }
+.mg-chop-item { font-size: 52px; line-height: 1.1; margin: 4px 0; }
+.mg-chop-name { font: 400 18px/1.1 var(--head); color: var(--ink); margin-bottom: 8px; }
+
+.mg-pan-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px;
+}
+.mg-pan-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 10px 8px !important; border-radius: 12px !important;
+}
+.mg-pan-btn.golden {
+  background: linear-gradient(#76d65e, #3f9c32) !important;
+  box-shadow: 0 0 0 2px #fff, 0 3px 0 var(--line) !important;
+}
+.mg-pan-btn.danger {
+  background: linear-gradient(#e05246, #b33025) !important;
+}
+.mg-pan-ico { font-size: 32px; line-height: 1; }

@@ -455,15 +455,85 @@ function drawShopGround(c) {
   SH_waterBowl(c, G.ix0 + T + 30, G.frontY0 - 40);
   SH_bristleMat(c, G.ix1 - 44, G.ydY0 + 10, 38, G.ydY1 - G.ydY0 - 20);
   // door sills
+  var wdY0 = 24 * T, wdY1 = 26 * T;
   SH_sill(c, G.doorX0, G.frontY0, G.doorX1 - G.doorX0, T, true);
   SH_sill(c, G.ix1, G.ydY0, T, G.ydY1 - G.ydY0, false);
+  SH_sill(c, G.x0, wdY0, T, wdY1 - wdY0, false);
+  SH_sill(c, 15 * T, 19 * T, 2 * T, T, true);
   // side wall tops (walls are cut away at knee height; their tops are shifted up by that height)
-  SH_wallTopV(c, G.x0, G.floorY0 - G.cut, G.frontY0);
+  SH_wallTopV(c, G.x0, G.floorY0 - G.cut, wdY0 - G.cut);
+  SH_rect(c, G.x0, wdY0 - G.cut, T, G.cut, '#7a4e2a', SH_OUT, 2);
+  SH_wallTopV(c, G.x0, wdY1, G.frontY0);
   SH_wallTopV(c, G.ix1, G.floorY0 - G.cut, G.ydY0 - G.cut);
   SH_rect(c, G.ix1, G.ydY0 - G.cut, T, G.cut, '#7a4e2a', SH_OUT, 2);          // end face of the wall at the yard door
   SH_fill(c, G.ix1 + 2, G.ydY0 - G.cut + 2, 3, G.cut - 4, '#a8743f');
   SH_wallTopV(c, G.ix1, G.ydY1, G.frontY0);
+  // Paint the new West Promenade, North Plaza, Dog Shop, and Doggy Kitchen ground!
+  SH_drawAnnexGround(c);
   c.restore();
+}
+
+function SH_drawAnnexGround(c) {
+  var T = SH_TL, cut = SH_G.cut;
+  // 1. Walkable stone promenade: West path (x:1..2, y:14..33), North Plaza (x:1..17, y:14), North Breezeway (x:15..16, y:14..18)
+  function stoneRun(x0, y0, x1, y1) {
+    SH_fill(c, x0, y0, x1 - x0, y1 - y0, '#d8c8a6');
+    c.strokeStyle = 'rgba(130,108,74,0.45)'; c.lineWidth = 1.2;
+    for (var yy = y0; yy <= y1; yy += 24) {
+      c.beginPath(); c.moveTo(x0, yy); c.lineTo(x1, yy); c.stroke();
+      var off = ((yy / 24) % 2) ? 18 : 0;
+      for (var xx = x0 + off; xx < x1; xx += 36) {
+        c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx, Math.min(y1, yy + 24)); c.stroke();
+      }
+    }
+    SH_rect(c, x0, y0, x1 - x0, y1 - y0, null, '#8f7d5e', 1.6);
+  }
+  stoneRun(1 * T, 14 * T, 3 * T, 34 * T);
+  stoneRun(1 * T, 14 * T, 18 * T, 15 * T);
+  stoneRun(15 * T, 15 * T, 17 * T, 18 * T);
+  // Paw print trail along the promenade leading to Dog Shop and Kitchen doors
+  SH_pawTrail(c, [2 * T, 25 * T, 2 * T, 14.5 * T, 5.5 * T, 14.5 * T, 13.5 * T, 14.5 * T], 'rgba(180,105,65,0.42)');
+
+  // 2. DOG SHOP (x0:2..9, y0:5..13, interior floor x:3..8, y:7..12)
+  var dsX0 = 2 * T, dsX1 = 10 * T, dsIX0 = 3 * T, dsIX1 = 9 * T, dsFY0 = 7 * T, dsFY1 = 13 * T;
+  SH_fill(c, dsX0, 5 * T - 24, dsX1 - dsX0, 9 * T + 24, '#4e3524');
+  SH_plankFloor(c, dsIX0, dsFY0, dsIX1, dsFY1);
+  // Boutique teal & gold rug in the Dog Shop
+  SH_rect(c, dsIX0 + 24, dsFY0 + 54, dsIX1 - dsIX0 - 48, 128, '#2f857a', SH_OUT, 1.8, 8);
+  SH_rect(c, dsIX0 + 32, dsFY0 + 62, dsIX1 - dsIX0 - 64, 112, '#f6e7c3', '#2a6f66', 1.2, 6);
+  SH_paw(c, (dsIX0 + dsIX1) / 2, dsFY0 + 118, 14, '#2f857a');
+  // Sills for front door (x:5..6, y:13) and shared east arch (x:9, y:9..10)
+  SH_sill(c, 5 * T, 13 * T, 2 * T, T, true);
+  SH_sill(c, 9 * T, 9 * T, T, 2 * T, false);
+  // Cut-away side walls of Dog Shop
+  SH_wallTopV(c, dsX0, dsFY0 - cut, dsFY1);
+  SH_wallTopV(c, 9 * T, dsFY0 - cut, 9 * T - cut);
+  SH_wallTopV(c, 9 * T, 11 * T, dsFY1);
+
+  // 3. DOGGY KITCHEN (x0:10..17, y0:5..13, interior floor x:11..16, y:7..12)
+  var ktX0 = 10 * T, ktX1 = 18 * T, ktIX0 = 11 * T, ktIX1 = 17 * T, ktFY0 = 7 * T, ktFY1 = 13 * T;
+  SH_fill(c, ktX0, 5 * T - 24, ktX1 - ktX0, 9 * T + 24, '#5e3422');
+  // Warm terracotta & cream checkerboard culinary tile floor
+  var cell = 24;
+  for (var ty = ktFY0; ty < ktFY1; ty += cell) {
+    for (var tx = ktIX0; tx < ktIX1; tx += cell) {
+      var odd = (((tx - ktIX0) / cell + (ty - ktFY0) / cell) & 1) === 1;
+      SH_fill(c, tx, ty, cell, cell, odd ? '#e8986b' : '#fbf1d8');
+      SH_fill(c, tx + 1, ty + 1, cell - 2, 1.5, odd ? 'rgba(255,240,220,0.35)' : 'rgba(255,255,255,0.6)');
+    }
+  }
+  SH_rect(c, ktIX0, ktFY0, ktIX1 - ktIX0, ktFY1 - ktFY0, null, '#8a5a33', 1.6);
+  // Cooking Mama chef mat in the center of the Kitchen
+  SH_rect(c, ktIX0 + 30, ktFY0 + 58, ktIX1 - ktIX0 - 60, 120, '#d9574a', SH_OUT, 1.8, 8);
+  SH_rect(c, ktIX0 + 38, ktFY0 + 66, ktIX1 - ktIX0 - 76, 104, '#fff3d1', '#b8463c', 1.2, 6);
+  SH_bone(c, (ktIX0 + ktIX1) / 2, ktFY0 + 118, 42, 16, '#f2c14e', '#b8463c', 1.2);
+  // Sills for front door (x:13..14, y:13) and shared west arch (x:10, y:9..10)
+  SH_sill(c, 13 * T, 13 * T, 2 * T, T, true);
+  SH_sill(c, 10 * T, 9 * T, T, 2 * T, false);
+  // Cut-away side walls of Kitchen
+  SH_wallTopV(c, 10 * T, ktFY0 - cut, 9 * T - cut);
+  SH_wallTopV(c, 10 * T, 11 * T, ktFY1);
+  SH_wallTopV(c, 17 * T, ktFY0 - cut, ktFY1);
 }
 
 // =========================================================================================
@@ -1539,17 +1609,12 @@ function SH_carrier(c, x, yb, w, h, col) {              // plastic pet carrier, 
 }
 function SH_crates(c) {
   var G = SH_G, T = SH_TL, x0 = G.ix0 + 11 * T, yb = G.shelfY;
-  SH_carrier(c, x0 + 3, yb, 45, 33, '#3aa89a');
-  SH_carrier(c, x0 + 49, yb, 44, 31, '#f2c14e');
-  SH_carrier(c, x0 + 8, yb - 34.5, 40, 29, '#d9574a');
-  // folded blankets + a chew bone on the right-hand carrier
-  var by = yb - 32.5;
-  SH_towelStack(c, x0 + 54, by, 34, ['#a58bd6', '#fbf1d8', '#d9574a', '#66bde3']);
-  c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 0.8;
-  for (var i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x0 + 58 + i * 5, by - 10.4); c.lineTo(x0 + 58 + i * 5, by - 15.4); c.stroke(); }
-  SH_bone(c, x0 + 71, by - 24.5, 20, 8, '#fbf1d8', SH_OUT, 1, -0.15);
-  // name tag on the top carrier
-  SH_rect(c, x0 + 12, yb - 62, 9, 5, '#fbf1d8', SH_OUT, 0.8, 1); 
+  // Open hallway threshold leading north to the Doggy Kitchen & Dog Shop!
+  SH_rect(c, x0 + 6, yb - 36, 2 * T - 12, 34, '#3aa89a', SH_OUT, 1.8, 5);
+  SH_rect(c, x0 + 10, yb - 32, 2 * T - 20, 26, '#fbf1d8', '#2a6f66', 1.2, 3);
+  SH_txt(c, 'KITCHEN & SHOP', x0 + T, yb - 19, 11, '#2a6f66', 'center');
+  SH_paw(c, x0 + 22, yb - 8, 3.2, '#d9574a', 0);
+  SH_paw(c, x0 + 2 * T - 22, yb - 8, 3.2, '#3aa89a', 0);
 }
 
 // =========================================================================================
@@ -2418,7 +2483,143 @@ function buildShopProps() {
   P.push(SH_prop(G.x0 - 4, G.frontY0 - G.cut - 80, G.x1 - G.x0 + 8, G.cut + 80 + T + 2, G.frontY1, [
     { x: G.x0 - 4, y: fy, w: G.doorX0 - G.x0 + 4, h: fhh, u: SH_frontL }, { x: G.doorX1, y: fy, w: G.x1 - G.doorX1 + 4, h: fhh, u: SH_frontR },
     { x: G.doorX0 - 24, y: G.frontY1 - 108, w: 28, h: 110, u: SH_frontPosts }, { x: G.doorX1 - 4, y: G.frontY1 - 108, w: 28, h: 110, u: SH_frontPosts }], SH_frontDynamic));
+  // Dog Shop (x0:2..9, y0:5..13) & Doggy Kitchen (x0:10..17, y0:5..13) back walls, roofs, signs, furniture & low front walls
+  P.push(SH_prop(2 * T - 10, 3 * T, 16 * T + 20, 5 * T + 12, 8 * T, SH_annexBack, null));
+  P.push(SH_prop(2 * T - 6, 12 * T, 16 * T + 12, 2 * T + 16, 14 * T, SH_annexFront, null));
   return P;
+}
+
+function SH_annexBack(c) {
+  var T = SH_TL, sy = 8 * T, wallY0 = 5 * T - 26, eaveY = wallY0 - 6, roofY0 = eaveY - 46;
+  // 1. DOG SHOP ROOF & BACK WALL (x: 2..9)
+  var dsX0 = 2 * T, dsX1 = 10 * T, dsIX0 = 3 * T, dsIX1 = 9 * T;
+  SH_rect(c, dsX0 - 6, roofY0, dsX1 - dsX0 + 12, eaveY - roofY0 + 6, '#2f857a', SH_OUT, 2, 6);
+  SH_fill(c, dsX0 - 4, roofY0 + 3, dsX1 - dsX0 + 8, 6, '#58b7aa');
+  for (var rx = dsX0 + 8; rx < dsX1 - 8; rx += 22) SH_line(c, rx, roofY0 + 2, rx, eaveY + 2, 'rgba(30,75,68,0.35)', 1.2);
+  // Dog Shop Roof Sign
+  var dsMid = (dsX0 + dsX1) / 2;
+  SH_rect(c, dsMid - 92, roofY0 - 18, 184, 34, '#7a4e2a', SH_OUT, 2, 6);
+  SH_rect(c, dsMid - 87, roofY0 - 14, 174, 26, '#fbf1d8', '#5e3c22', 1.2, 4);
+  SH_txt(c, 'DOG SHOP & BOUTIQUE', dsMid, roofY0 - 1, 14.5, '#2a6f66', 'center');
+  // Dog Shop Wall Face
+  SH_rect(c, dsX0, wallY0, dsX1 - dsX0, 7 * T - wallY0, '#8a5a33', SH_OUT, 2);
+  SH_fill(c, dsIX0, wallY0 + 4, dsIX1 - dsIX0, 7 * T - wallY0 - 34, '#f3ebd3');
+  SH_fill(c, dsIX0, 7 * T - 30, dsIX1 - dsIX0, 30, '#3aa89a');
+  SH_windowFrame(c, dsIX0 + 24, wallY0 + 14, 54, 42);
+  SH_windowGlass(c, dsIX0 + 24, wallY0 + 14, 54, 42, 0, 0, 3);
+  SH_windowFrame(c, dsIX1 - 78, wallY0 + 14, 54, 42);
+  SH_windowGlass(c, dsIX1 - 78, wallY0 + 14, 54, 42, 0, 0, 4);
+  // Dog Shop Displays along y=7 (base at sy = 8*T)
+  // Left: Plush & Squeaky Toy Display (x: 3..4)
+  SH_rect(c, 3 * T + 4, sy - 64, 2 * T - 8, 62, '#a8743f', SH_OUT, 1.8, 3);
+  SH_fill(c, 3 * T + 8, sy - 42, 2 * T - 16, 4, '#7a4e2a');
+  SH_fill(c, 3 * T + 8, sy - 22, 2 * T - 16, 4, '#7a4e2a');
+  SH_plush(c, 3 * T + 22, sy - 43, 5, 'duck');
+  SH_plush(c, 3 * T + 46, sy - 43, 5, 'bunny');
+  SH_plush(c, 3 * T + 72, sy - 43, 5, '#d9574a');
+  SH_ball(c, 3 * T + 22, sy - 28, 6, '#cfe04f');
+  SH_ball(c, 3 * T + 42, sy - 28, 6, '#ff80ab');
+  SH_ball(c, 3 * T + 64, sy - 28, 6, '#66bde3');
+  // Middle: Collar & Leash Boutique Rack (x: 5..6)
+  SH_rect(c, 5 * T + 4, sy - 68, 2 * T - 8, 66, '#8a5a33', SH_OUT, 1.8, 3);
+  SH_rect(c, 5 * T + 8, sy - 62, 2 * T - 16, 36, '#e2c591', '#5e3c22', 1);
+  var cCols = ['#d9574a', '#3aa89a', '#f2c14e', '#a58bd6'];
+  for (var ci = 0; ci < 4; ci++) {
+    SH_ell(c, 5 * T + 20 + ci * 18, sy - 44, 6.5, 6.5, null, cCols[ci], 2.6);
+    SH_ell(c, 5 * T + 20 + ci * 18, sy - 35, 2.2, 2.2, '#f2c14e', SH_OUT, 0.8);
+  }
+  // Right: Gourmet Treat Case (x: 7..8)
+  SH_rect(c, 7 * T + 4, sy - 58, 2 * T - 8, 56, '#c9935a', SH_OUT, 1.8, 4);
+  SH_rect(c, 7 * T + 8, sy - 52, 2 * T - 16, 28, 'rgba(205,238,248,0.65)', SH_OUT, 1.2, 2);
+  for (var bi = 0; bi < 3; bi++) {
+    SH_bone(c, 7 * T + 24 + bi * 24, sy - 38, 16, 7, '#f2c14e', '#8a5a33', 1);
+    SH_treatBox(c, 7 * T + 16 + bi * 24, sy - 6, 16, 16, cCols[bi]);
+  }
+
+  // 2. DOGGY KITCHEN ROOF & BACK WALL (x: 10..17)
+  var ktX0 = 10 * T, ktX1 = 18 * T, ktIX0 = 11 * T, ktIX1 = 17 * T;
+  SH_rect(c, ktX0 - 6, roofY0, ktX1 - ktX0 + 12, eaveY - roofY0 + 6, '#d9574a', SH_OUT, 2, 6);
+  SH_fill(c, ktX0 - 4, roofY0 + 3, ktX1 - ktX0 + 8, 6, '#f07c6e');
+  for (var kx = ktX0 + 8; kx < ktX1 - 8; kx += 22) SH_line(c, kx, roofY0 + 2, kx, eaveY + 2, 'rgba(110,32,24,0.35)', 1.2);
+  // Kitchen Roof Sign
+  var ktMid = (ktX0 + ktX1) / 2;
+  SH_rect(c, ktMid - 102, roofY0 - 18, 204, 34, '#7a4e2a', SH_OUT, 2, 6);
+  SH_rect(c, ktMid - 97, roofY0 - 14, 194, 26, '#fff6db', '#5e3c22', 1.2, 4);
+  SH_txt(c, 'PUPPY KITCHEN · COOKING MAMA', ktMid, roofY0 - 1, 13.5, '#c94338', 'center');
+  // Kitchen Wall Face (tiled culinary backsplash)
+  SH_rect(c, ktX0, wallY0, ktX1 - ktX0, 7 * T - wallY0, '#8a5a33', SH_OUT, 2);
+  SH_fill(c, ktIX0, wallY0 + 4, ktIX1 - ktIX0, 7 * T - wallY0 - 8, '#fff8e8');
+  c.strokeStyle = 'rgba(217,87,74,0.22)'; c.lineWidth = 1;
+  for (var bty = wallY0 + 16; bty < 7 * T; bty += 14) {
+    c.beginPath(); c.moveTo(ktIX0, bty); c.lineTo(ktIX1, bty); c.stroke();
+  }
+  // Hanging copper pans rack on kitchen back wall
+  SH_line(c, ktIX0 + 54, wallY0 + 22, ktIX1 - 54, wallY0 + 22, '#5a3a22', 2.4);
+  for (var pi = 0; pi < 4; pi++) {
+    var px = ktIX0 + 74 + pi * 46;
+    SH_line(c, px, wallY0 + 22, px, wallY0 + 32, '#8a5a33', 1.8);
+    SH_ell(c, px, wallY0 + 40, 10, 9, '#e08245', SH_OUT, 1.4);
+    SH_ell(c, px - 2, wallY0 + 38, 4, 3, '#f6b27a', null);
+  }
+  // Kitchen Appliances along y=7 (base at sy = 8*T)
+  // x=11: Stainless Double Fridge
+  SH_rect(c, 11 * T + 4, sy - 76, T - 6, 74, '#e3e8ec', SH_OUT, 1.8, 3);
+  SH_line(c, 11 * T + 5, sy - 44, 12 * T - 3, sy - 44, '#8d99a6', 1.6);
+  SH_rect(c, 12 * T - 12, sy - 66, 3, 16, '#8d99a6', SH_OUT, 0.9, 1);
+  SH_rect(c, 12 * T - 12, sy - 38, 3, 20, '#8d99a6', SH_OUT, 0.9, 1);
+  // x=12..13: 4-Burner Cooking Mama Stove with Bubbling Stockpot & Skillet
+  SH_rect(c, 12 * T + 2, sy - 50, 2 * T - 4, 48, '#d9574a', SH_OUT, 1.8, 3);
+  SH_rect(c, 12 * T + 2, sy - 54, 2 * T - 4, 10, '#cfd8dc', SH_OUT, 1.6, 2);
+  for (var kn = 0; kn < 4; kn++) SH_ell(c, 12 * T + 18 + kn * 20, sy - 38, 3.2, 3.2, '#3b2a20', '#fff', 0.8);
+  // Simmering pot on left burner
+  SH_rect(c, 12 * T + 12, sy - 72, 30, 20, '#f2c14e', SH_OUT, 1.5, 3);
+  SH_ell(c, 12 * T + 27, sy - 72, 15, 5, '#fff3c4', SH_OUT, 1.3);
+  // Skillet with pup-cake on right burner
+  SH_ell(c, 13 * T + 18, sy - 58, 16, 7, '#3b2a20', SH_OUT, 1.5);
+  SH_ell(c, 13 * T + 18, sy - 59, 10, 4.5, '#e6a145', '#8a5a33', 1);
+  // x=14..15: Double Convection Pup-Cake Oven
+  SH_rect(c, 14 * T + 2, sy - 54, 2 * T - 4, 52, '#f5efe2', SH_OUT, 1.8, 3);
+  SH_rect(c, 14 * T + 2, sy - 56, 2 * T - 4, 8, '#c9935a', SH_OUT, 1.5, 2);
+  SH_rect(c, 14 * T + 12, sy - 40, 2 * T - 24, 24, '#ffb74d', SH_OUT, 1.5, 2);
+  SH_bone(c, 14 * T + 34, sy - 28, 18, 7, '#d9574a', '#7a3b2e', 1);
+  SH_bone(c, 15 * T + 14, sy - 28, 18, 7, '#d9574a', '#7a3b2e', 1);
+  // x=16: Flour & Ingredient Pantry Shelf
+  SH_rect(c, 16 * T + 2, sy - 70, T - 6, 68, '#a8743f', SH_OUT, 1.8, 3);
+  SH_bag(c, 16 * T + 8, sy - 8, 16, 22, '#d9574a', 'bone');
+  SH_bag(c, 16 * T + 25, sy - 8, 15, 20, '#3aa89a');
+  SH_can(c, 16 * T + 10, sy - 36, 11, 14, '#f2c14e');
+  SH_can(c, 16 * T + 24, sy - 36, 11, 14, '#66bde3');
+}
+
+function SH_annexFront(c) {
+  var T = SH_TL, cut = SH_G.cut, y0t = 13 * T - cut, y1t = 14 * T - cut;
+  // Dog Shop front low cut-away wall (x:2..9, door at x:5..6)
+  SH_wallTopH(c, y0t, 2 * T, 5 * T);
+  SH_bricks(c, 2 * T, y1t, 3 * T, cut);
+  SH_rect(c, 2 * T, y1t, 3 * T, cut, null, SH_OUT, 1.8);
+  SH_flowerBox(c, 2 * T + 16, y1t + 4, 96, 21);
+
+  SH_wallTopH(c, y0t, 7 * T, 10 * T);
+  SH_bricks(c, 7 * T, y1t, 3 * T, cut);
+  SH_rect(c, 7 * T, y1t, 3 * T, cut, null, SH_OUT, 1.8);
+  SH_flowerBox(c, 7 * T + 16, y1t + 4, 96, 25);
+
+  SH_doorPost(c, 5 * T - 14, 14 * T, 56);
+  SH_doorPost(c, 7 * T, 14 * T, 56);
+
+  // Doggy Kitchen front low cut-away wall (x:10..17, door at x:13..14)
+  SH_wallTopH(c, y0t, 10 * T, 13 * T);
+  SH_bricks(c, 10 * T, y1t, 3 * T, cut);
+  SH_rect(c, 10 * T, y1t, 3 * T, cut, null, SH_OUT, 1.8);
+  SH_flowerBox(c, 10 * T + 16, y1t + 4, 96, 31);
+
+  SH_wallTopH(c, y0t, 15 * T, 18 * T);
+  SH_bricks(c, 15 * T, y1t, 3 * T, cut);
+  SH_rect(c, 15 * T, y1t, 3 * T, cut, null, SH_OUT, 1.8);
+  SH_flowerBox(c, 15 * T + 16, y1t + 4, 96, 35);
+
+  SH_doorPost(c, 13 * T - 14, 14 * T, 56);
+  SH_doorPost(c, 15 * T, 14 * T, 56);
 }
 // Optional: bake everything for a device scale up front (e.g. behind the loading screen) so the first frames are smooth.
 function shopArtPrewarm(scale) {
@@ -2449,6 +2650,8 @@ function shopLights() {
     { x: G.doorX0 - 7, y: G.frontY1 - 88, r: 110, color: warm },                  // door lanterns
     { x: G.doorX1 + 7, y: G.frontY1 - 88, r: 110, color: warm },
     { x: (G.x0 + G.x1) / 2 - 95, y: G.roofY0 + 14, r: 90, color: warm },          // sign lamps
-    { x: (G.x0 + G.x1) / 2 + 95, y: G.roofY0 + 14, r: 90, color: warm }
+    { x: (G.x0 + G.x1) / 2 + 95, y: G.roofY0 + 14, r: 90, color: warm },
+    { x: 6 * T, y: 10 * T, r: 210, color: soft },                                 // Dog Shop interior glow
+    { x: 14 * T, y: 10 * T, r: 210, color: warm }                                 // Doggy Kitchen interior glow
   ];
 }

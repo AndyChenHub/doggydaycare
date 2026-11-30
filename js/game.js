@@ -638,6 +638,51 @@ function dayPhase() {
 }
 function nightAmt() { var f = dayFrac(); var n = f > 0.78 ? (f - 0.78) / 0.22 * 0.62 : 0; if (S.closing) n = 0.72; return n; }
 function playerIndoors() { var k = layoutKind(tileOf(S.player.x), tileOf(S.player.y)); return k === 'shopfloor' || k === 'door'; }
+var AREA_META = {
+  kitchen:  { id: 'kitchen',  icon: '🍳', name: 'Kitchen',  title: 'Puppy Kitchen', spot: [13.8, 9.8] },
+  dog_shop: { id: 'dog_shop', icon: '🛍️', name: 'Dog Shop', title: 'Dog Shop',      spot: [5.8, 9.8] },
+  yard:     { id: 'yard',     icon: '🌿', name: 'Yard',     title: 'Daycare Yard',  spot: [20.5, 23.5] }
+};
+function playerArea(px, py) {
+  if (!S || !S.player) return 'yard';
+  var x = px != null ? px : S.player.x, y = py != null ? py : S.player.y;
+  var tx = tileOf(x), ty = tileOf(y);
+  if (tx >= 10 && tx <= 17 && ty >= 5 && ty <= 14) return 'kitchen';
+  if (tx >= 1 && tx <= 9 && ty >= 5 && ty <= 14) return 'dog_shop';
+  var s = MAP.shop;
+  if (tx >= s.x0 && tx <= s.x1 && ty >= s.y0 && ty <= s.y1) return 'dog_shop';
+  if (S.objects) {
+    for (var i = 0; i < S.objects.length; i++) {
+      var o = S.objects[i];
+      if (o.done && o.type === 'kitchen') {
+        var cx = (o.x + o.w / 2) * TILE, cy = (o.y + o.h / 2) * TILE;
+        if (dist(x, y, cx, cy) <= 3.6 * TILE) return 'kitchen';
+      }
+    }
+  }
+  return 'yard';
+}
+function walkToArea(areaId) {
+  if (!S || !S.player) return;
+  var order = ['dog_shop', 'kitchen', 'yard'];
+  var cur = playerArea();
+  var targetId = (areaId && AREA_META[areaId]) ? areaId : order[(order.indexOf(cur) + 1) % order.length];
+  var meta = AREA_META[targetId] || AREA_META.yard;
+  var wx = meta.spot[0] * TILE, wy = meta.spot[1] * TILE;
+  S.player.x = wx; S.player.y = wy; S.player.moving = false;
+  if (typeof UI !== 'undefined') UI.touchTarget = null;
+  if (typeof burst === 'function') burst(wx, wy - 20, 'sparkle', 10);
+  if (typeof sfx === 'function') sfx('pop');
+  if (typeof toast === 'function') toast(meta.icon + ' Entered ' + meta.title + '!', 'good');
+}
+var AREA_PADS = [
+  { id: 'kit_meal',    area: 'kitchen',  icon: '🍲', short: 'PREP MEAL',     label: 'Cook Gourmet Meal',               item: 'food',  rect: { x: 11.15 * TILE, y: 8.15 * TILE, w: 1.75 * TILE, h: 1.3 * TILE } },
+  { id: 'kit_bake',    area: 'kitchen',  icon: '🧁', short: 'BAKE TREAT',    label: 'Bake Pup-Cake Treat',             item: 'treat', rect: { x: 15.10 * TILE, y: 8.15 * TILE, w: 1.75 * TILE, h: 1.3 * TILE } },
+  { id: 'kit_mama',    area: 'kitchen',  icon: '👩‍🍳', short: 'COOKING MAMA', label: 'Play Cooking Mama Kitchen Game!', minigameArea: 'kitchen', rect: { x: 12.65 * TILE, y: 10.25 * TILE, w: 2.7 * TILE, h: 1.45 * TILE } },
+  { id: 'shop_toys',   area: 'dog_shop', icon: '🎾', short: 'TOY RACK',      label: 'Grab Squeaky Ball',               item: 'ball',  rect: { x: 3.15 * TILE, y: 8.15 * TILE, w: 1.75 * TILE, h: 1.3 * TILE } },
+  { id: 'shop_treats', area: 'dog_shop', icon: '🍪', short: 'TREAT BAR',     label: 'Grab Designer Treat',             item: 'treat', rect: { x: 7.10 * TILE, y: 8.15 * TILE, w: 1.75 * TILE, h: 1.3 * TILE } },
+  { id: 'shop_game',   area: 'dog_shop', icon: '🐕', short: 'DOG SHOP GAME', label: 'Play Dog Shop Mini-Game!',        minigameArea: 'dog_shop', rect: { x: 4.65 * TILE, y: 10.25 * TILE, w: 2.7 * TILE, h: 1.45 * TILE } }
+];
 function tension() {
   var t = 0;
   S.owners.forEach(function (o) { if (o.state === 'waitCheckin' || o.state === 'waitPickup') t += 0.12 + (1 - clamp(o.patience / o.patienceMax, 0, 1)) * 0.25; });
@@ -2668,6 +2713,38 @@ function currentZone() {
     }
     offer(z);
   }
+  // Kitchen & Dog Shop built-in area pads (prep gourmet meals, bake treats, grab toys, or play Cooking Mama / Dog Shop mini-games!)
+  AREA_PADS.forEach(function (ap) {
+    if (!inRect(p.x, p.y, ap.rect)) return;
+    var z = { key: 'area_' + ap.id, kind: 'station', rect: ap.rect, areaPad: ap, prio: 2.6 };
+    if (ap.item) {
+      var it = ap.item, maxS = stackCap();
+      var itemTitle = ap.id === 'kit_meal' ? 'gourmet meal' : ap.id === 'kit_bake' ? 'pup-cake treat' : it === 'ball' ? 'squeaky ball' : 'designer treat';
+      if (!car || (car.type === it && (car.n || 1) < maxS)) {
+        var nextN = (car && car.type === it ? (car.n || 1) : 0) + 1;
+        z.label = ap.icon + ' Stack ' + itemTitle + ' (' + nextN + '/' + maxS + ')';
+        z.lockKey = 'area_' + ap.id + ':' + nextN;
+        z.run = function () { grab(it, null); };
+      } else if (car && car.type !== 'dog' && car.type !== 'poop' && car.type !== it) {
+        z.label = ap.icon + ' Switch to ' + itemTitle;
+        z.lockKey = 'area_' + ap.id + ':swap:' + it;
+        z.run = function () { S.player.carry = null; grab(it, null); };
+      } else if (car && car.type === it) {
+        z.label = 'Stack full (' + maxS + '/' + maxS + ')'; z.disabled = true; z.quiet = true;
+      } else {
+        z.label = 'Hands full'; z.disabled = true;
+      }
+    } else if (ap.minigameArea) {
+      z.label = ap.icon + ' ' + ap.label;
+      z.lockKey = 'area_' + ap.id + ':play';
+      z.run = function () {
+        if (typeof MINIGAMES !== 'undefined' && MINIGAMES.triggerNow) {
+          MINIGAMES.triggerNow(null, ap.minigameArea);
+        }
+      };
+    }
+    offer(z);
+  });
   // station mats
   S.objects.forEach(function (o) {
     if (!o.done) return;
@@ -3596,7 +3673,7 @@ function unstuckPlayer(p, checkReachable) {
   function isPosReachable(wx, wy) {
     if (!canStand(wx, wy)) return false;
     var tx = tileOf(wx), ty = tileOf(wy);
-    if (ty > MAP.yard.y1) return true; // inside shop / sidewalk
+    if (ty > MAP.yard.y1 || tx < MAP.yard.x0) return true; // inside shop / kitchen / dogshop / sidewalk
     getBfs();
     if (!entryOk) return true;
     return b.dist[ty * W + tx] >= 0;

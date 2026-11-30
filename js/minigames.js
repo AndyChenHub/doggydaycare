@@ -197,25 +197,68 @@ var MINIGAMES = (function () {
     return recentKinds;
   }
 
+  var AREA_POOLS = {
+    kitchen: [
+      'mama_chop', 'mama_stir', 'mama_flip', 'mama_knead', 'mama_frost', 'mama_taste',
+      'kibble_sort', 'treat_balance', 'water_pour', 'treat_catch',
+    ],
+    dog_shop: [
+      'breed_quiz', 'odd_pup', 'find_dog', 'collar_match', 'paw_scramble', 'pair_match',
+      'groom_timing', 'belly_rub', 'mood_doctor', 'trick_memory', 'bark_rhythm',
+      'order_rush', 'cash_change', 'audit',
+    ],
+    yard: [
+      'whack_mole', 'poop_sweep', 'agility_hop', 'ball_bounce', 'tug_war', 'quick_draw',
+      'leash_maze', 'crate_count', 'flea_zap', 'bubble_pop', 'toy_tower', 'gate_lock',
+    ],
+  };
+
+  function getCurrentArea() {
+    if (typeof playerArea === 'function' && typeof S !== 'undefined' && S && S.player) {
+      return playerArea();
+    }
+    return null;
+  }
+
+  function getPoolForArea(area) {
+    if (area && AREA_POOLS[area]) {
+      var list = AREA_POOLS[area].filter(function (k) { return !!KIND_META[k]; });
+      if (list.length > 0) return list;
+    }
+    return ALL_KINDS.slice();
+  }
+
+  function areaOfKind(kind) {
+    if (!kind) return 'yard';
+    for (var a in AREA_POOLS) {
+      if (AREA_POOLS[a].indexOf(kind) >= 0) return a;
+    }
+    return 'yard';
+  }
+
   // Weighted mini-game variety:
   // Once a type of mini-game is played, its likelihood drops sharply compared to unplayed/less-played
-  // mini-games (plus a recency penalty), so players naturally cycle through all 30 games while keeping it random.
-  function getKindWeights() {
+  // mini-games (plus a recency penalty), so players naturally cycle through all games while keeping it random.
+  function getKindWeights(area) {
+    var pool = getPoolForArea(area);
     var counts = getKindCountsMap();
     var rec = getRecentKindsList();
     var minC = Infinity;
-    for (var i = 0; i < ALL_KINDS.length; i++) {
-      var c = counts[ALL_KINDS[i]] || 0;
+    for (var i = 0; i < pool.length; i++) {
+      var c = counts[pool[i]] || 0;
       if (c < minC) minC = c;
     }
     if (!isFinite(minC)) minC = 0;
 
     var weights = {};
-    for (var j = 0; j < ALL_KINDS.length; j++) {
-      var k = ALL_KINDS[j];
+    for (var j = 0; j < pool.length; j++) {
+      var k = pool[j];
       var cnt = counts[k] || 0;
       var delta = Math.max(0, cnt - minC);
       var w = delta === 0 ? 100 : (10 / Math.pow(3.5, delta - 1));
+      if (area === 'kitchen' && k.indexOf('mama_') === 0) {
+        w *= 2.5;
+      }
       var lastIdx = rec.lastIndexOf(k);
       if (lastIdx >= 0) {
         var age = rec.length - 1 - lastIdx;
@@ -229,20 +272,22 @@ var MINIGAMES = (function () {
     return weights;
   }
 
-  function pickNextKind(forcedKind) {
+  function pickNextKind(forcedKind, forcedArea) {
     if (forcedKind && KIND_META[forcedKind]) return forcedKind;
-    var weights = getKindWeights();
+    var area = forcedArea !== undefined ? forcedArea : getCurrentArea();
+    var pool = getPoolForArea(area);
+    var weights = getKindWeights(area);
     var tot = 0;
-    for (var i = 0; i < ALL_KINDS.length; i++) tot += weights[ALL_KINDS[i]] || 0;
-    if (!(tot > 0)) return pickOne(ALL_KINDS);
+    for (var i = 0; i < pool.length; i++) tot += weights[pool[i]] || 0;
+    if (!(tot > 0)) return pickOne(pool);
     var r = Math.random() * tot;
     var acc = 0;
-    for (var j = 0; j < ALL_KINDS.length; j++) {
-      var k = ALL_KINDS[j];
+    for (var j = 0; j < pool.length; j++) {
+      var k = pool[j];
       acc += weights[k] || 0;
       if (r <= acc) return k;
     }
-    return ALL_KINDS[ALL_KINDS.length - 1];
+    return pool[pool.length - 1];
   }
 
   var EXTRA_GAMES = {};
@@ -2272,12 +2317,68 @@ var MINIGAMES = (function () {
             'The instant the pad turns 🥏 GREEN ("CATCH NOW!!"), tap it as fast as you can!',
           ],
         };
+      case 'mama_chop':
+        return {
+          goal: 'Dice ' + (c.goal || 12) + ' veggie portions on Mama\'s cutting board in ' + (c.time || 14) + 's.',
+          steps: [
+            'Tap 🔪 CHOP! (or tap the cutting board) rapidly while a vegetable is on the board.',
+            'STOP chopping immediately when a curious 🐾 Puppy Paw reaches onto the board (−' + (c.pen || 1.8).toFixed(1) + 's)!',
+          ],
+        };
+      case 'mama_stir':
+        return {
+          goal: 'Hold the bubbling puppy stew in the golden simmer zone for ' + (c.holdReq || 5).toFixed(1) + 's.',
+          steps: [
+            'The stew temperature cools down on its own while the golden simmer zone drifts gently.',
+            'Tap 🥄 STIR & HEAT! to raise the temperature needle and keep it inside the golden zone until Simmer reaches 100%!',
+          ],
+        };
+      case 'mama_flip':
+        return {
+          goal: 'Flip ' + (c.goal || 4) + ' skillet pup-cakes when golden brown in ' + (c.time || 16) + 's.',
+          steps: [
+            'Watch the sizzle meter on each skillet pan as the batter cooks from 0% to 100%.',
+            'Tap a skillet right when it turns 🥞 GOLDEN! FLIP! (55%–88%).',
+            'Flipping raw batter resets the pan, and letting it reach 100% burns it (−1.5s)!',
+          ],
+        };
+      case 'mama_knead':
+        return {
+          goal: 'Roll and stamp ' + (c.batches || 3) + ' pastry sheets of dog biscuits in ' + (c.time || 16) + 's.',
+          steps: [
+            'Follow Mama\'s directional rolling-pin recipe arrows from left to right.',
+            'Finish each sheet by tapping 🦴 Stamp Bone (−' + (c.pen || 1.5).toFixed(1) + 's for the wrong move).',
+          ],
+        };
+      case 'mama_frost':
+        return {
+          goal: 'Decorate ' + (c.orders || 3) + ' custom gourmet Pup-Cups in ' + (c.time || 17) + 's.',
+          steps: [
+            'Check Mama\'s 3-step Pup-Cup Order Ticket at the top (Base → Swirl → Topper).',
+            'Tap the matching piping bags and toppings in exact order!',
+          ],
+        };
+      case 'mama_taste':
+        return {
+          goal: 'Repeat all ' + ((c.lens && c.lens.length) || 2) + ' courses of Mama\'s secret stew recipe.',
+          steps: [
+            'Watch closely as Mama drops ingredients (🥩 Beef, 🥕 Carrot, 🐟 Salmon, 🎃 Pumpkin) into the pot.',
+            'When it\'s your turn, tap the exact same ingredients in the exact same order!',
+          ],
+        };
       default:
         return {
           goal: 'Complete the mini-game challenge before time runs out!',
           steps: ['Follow the on-screen prompt and tap Play when you are ready.'],
         };
     }
+  }
+
+  function areaBadgeHtml(kind) {
+    var a = areaOfKind(kind);
+    if (a === 'kitchen') return '<span class="mg-area-pill kitchen">🍳 Kitchen · Cooking Mama</span>';
+    if (a === 'dog_shop') return '<span class="mg-area-pill dog_shop">🛍️ Dog Shop</span>';
+    return '<span class="mg-area-pill yard">🌿 Daycare Yard</span>';
   }
 
   function beginActiveMinigame() {
@@ -2325,7 +2426,7 @@ var MINIGAMES = (function () {
 
     var introHtml =
       '<div class="mg-res-ico">' + meta.icon + '</div>' +
-      '<div class="mg-res-pill">' + diffPillHtml(diff) + '</div>' +
+      '<div class="mg-res-pill">' + areaBadgeHtml(active.kind) + ' ' + diffPillHtml(diff) + '</div>' +
       '<h2>' + esc(meta.title) + '</h2>' +
       '<div class="mg-howto-box">' +
         '<div class="mg-howto-goal">🎯 <b>Goal:</b> ' + esc(info.goal) + '</div>' +
@@ -2360,11 +2461,11 @@ var MINIGAMES = (function () {
     }
   }
 
-  function launch(kind, forcedDiffId, skipIntro) {
+  function launch(kind, forcedDiffId, skipIntro, forcedArea) {
     if (active) return false;
     pending = null;
     hideBanner();
-    var k = kind && KIND_META[kind] ? kind : pickNextKind();
+    var k = kind && KIND_META[kind] ? kind : pickNextKind(null, forcedArea);
     var diff = rollDifficulty(forcedDiffId);
     rememberKind(k);
 
@@ -2384,6 +2485,11 @@ var MINIGAMES = (function () {
       attachIntroScreen();
     }
     return true;
+  }
+
+  function triggerNow(forcedKind, forcedArea, forcedDiffId) {
+    if (active) return false;
+    return launch(forcedKind || null, forcedDiffId || null, false, forcedArea);
   }
 
   function updateTimerBar() {
@@ -2646,12 +2752,16 @@ var MINIGAMES = (function () {
     register: register,
     startCountdown: startCountdown,
     launch: launch,
+    triggerNow: triggerNow,
     beginActive: beginActiveMinigame,
     getInstructions: buildInstructionsInfo,
     rollDifficulty: rollDifficulty,
     getDifficultyWeights: getDifficultyWeights,
     getKindWeights: getKindWeights,
     pickNextKind: pickNextKind,
+    getPoolForArea: getPoolForArea,
+    areaOfKind: areaOfKind,
+    AREA_POOLS: AREA_POOLS,
     generateMathQuestion: generateMathQuestion,
     buildAuditQuestions: buildAuditQuestions,
     DIFFICULTIES: DIFFICULTIES,

@@ -1036,70 +1036,7 @@ function WA_gPark(c, E) {
     WA_wildflower(c, f[0], f[1], k, 2.5 + WA_h2(f[2], 305) * 1.2, f[2] * 7);
   });
   }
-  if (!E.hit(0, 0, 680, WA_SWY + 10) && !E.hit(680, 180, 800, 380)) return;     // nothing else of the park is near the repainted area
-
-  // gravel paths
-  WA_gGravel(c, [paths.loop, paths.entry, paths.exit, paths.spur], 25);
-
-  // duck pond
-  WA_gWater(c, P, 14, 0.12);
-  // jetty
-  var jx = 330, jy0 = 432, jy1 = 500, jw = 34;
-  c.fillStyle = 'rgba(30,60,100,0.3)'; c.fillRect(jx - jw / 2 + 3, jy0 + 4, jw, jy1 - jy0 - 14);
-  for (i = 0; i < Math.floor((jy1 - jy0) / 8.5); i++) {
-    y = jy0 + i * 8.5;
-    c.beginPath(); c.rect(jx - jw / 2 + (WA_h2(i, 71) - 0.5) * 2, y, jw, 8.5);
-    WA_fillStroke(c, i % 3 === 1 ? '#b9854d' : i % 3 ? '#c9935a' : '#d3a068', 1.1, '#6b4526');
-    c.strokeStyle = 'rgba(122,78,42,0.5)'; c.lineWidth = 0.8; WA_line(c, jx - jw / 2 + 4 + WA_h2(i, 72) * 8, y + 4.5, jx + 2 + WA_h2(i, 73) * 10, y + 4.5);
-    c.fillStyle = '#6b4526'; c.fillRect(jx - jw / 2 + 3, y + 3.5, 1.6, 1.6); c.fillRect(jx + jw / 2 - 4.5, y + 3.5, 1.6, 1.6);
-  }
-  c.strokeStyle = WA_OUT; c.lineWidth = 1.6; c.strokeRect(jx - jw / 2, jy0, jw, jy1 - jy0);
-  // lily pads
-  var pads = [[-96, -30, 11, 1], [-74, -14, 8, 0], [-108, 4, 7, 0], [70, 34, 11, 2], [92, 22, 8, 0], [58, 52, 7, 0], [84, -44, 9, 1], [110, -20, 7, 0], [-46, 50, 8, 0], [-20, -58, 7, 0], [22, -50, 9, 0]];
-  pads.forEach(function (q, k) { WA_lilyPad(c, P.x + q[0], P.y + q[1], q[2], WA_h2(k, 91) * 6, q[3]); });
-  // stones on the bank
-  [[-160, 44], [-171, -18], [-120, -74], [150, -52], [170, 26], [112, 78], [-70, 90], [44, -96], [60, 94]].forEach(function (q, k) {
-    WA_pebble(c, P.x + q[0], P.y + q[1], 6 + WA_h2(k, 93) * 4, 500 + k, k % 3 === 0);
-    if (k % 2) WA_pebble(c, P.x + q[0] + 10, P.y + q[1] + 4, 3.5, 520 + k, false);
-  });
-
-  // picnic blanket
-  c.save(); c.translate(WA_PICNIC.x, WA_PICNIC.y); c.rotate(-0.1);
-  c.fillStyle = 'rgba(40,26,12,0.18)'; WA_rr(c, -38, -23, 80, 52, 4); c.fill();
-  WA_rr(c, -40, -26, 80, 52, 3); c.fillStyle = '#f7efe0'; c.fill();
-  c.save(); c.clip();
-  c.fillStyle = 'rgba(217,87,74,0.55)';
-  for (i = 0; i < 8; i++) c.fillRect(-40 + i * 10.2 + 1, -26, 5.1, 52);
-  for (i = 0; i < 6; i++) c.fillRect(-40, -26 + i * 10.2 - 1, 80, 5.1);
-  c.restore();
-  WA_rr(c, -40, -26, 80, 52, 3); c.strokeStyle = WA_OUT; c.lineWidth = 1.7; c.stroke();
-  c.beginPath(); c.moveTo(40, 14); c.lineTo(28, 26); c.lineTo(40, 26); c.closePath(); WA_fillStroke(c, '#e9c9c0', 1.2);
-  // plates, sandwich, apple, cups
-  WA_ell(c, -18, 6, 9, 6); WA_fillStroke(c, '#fdfaf0', 1.1); WA_ell(c, -18, 6, 6, 3.8); c.strokeStyle = '#d9d2c2'; c.lineWidth = 0.8; c.stroke();
-  c.beginPath(); c.moveTo(-23, 7); c.lineTo(-13, 7); c.lineTo(-18, 0.5); c.closePath(); WA_fillStroke(c, '#e8c88a', 1);
-  c.strokeStyle = '#6fae52'; c.lineWidth = 1.2; WA_line(c, -21.5, 5.2, -14.5, 5.2);
-  WA_ell(c, 4, 12, 8, 5.4); WA_fillStroke(c, '#fdfaf0', 1.1);
-  WA_ell(c, 2, 10.5, 3, 2.8); WA_fillStroke(c, '#d9574a', 0.9); WA_ell(c, 7, 12, 2.6, 2.4); WA_fillStroke(c, '#8fc46a', 0.9);
-  c.beginPath(); c.rect(-4, -12, 5, 7); WA_fillStroke(c, '#66bde3', 1); c.beginPath(); c.rect(-27, -14, 5, 7); WA_fillStroke(c, '#f2c14e', 1);
-  c.restore();
-
-  // ornamental beds in the park
-  WA_gRoundBed(c, 214, 648, 40, 20, 7, [3, 0]);
-  WA_gRoundBed(c, 470, 642, 46, 22, 19, [1, 6]);
-  WA_gRoundBed(c, 668, 236, 30, 16, 23, [2, 4]);
-
-  // west garden: a long bed against the building's side wall
-  var bx0 = WA_SX0 - 34, bx1 = WA_SX0 - 3, by0 = 884, by1 = 1604;
-  WA_soil(c, function () { WA_rr(c, bx0, by0, bx1 - bx0, by1 - by0, 9); }, [bx0, by0, bx1, by1]);
-  WA_rr(c, bx0, by0, bx1 - bx0, by1 - by0, 9); c.strokeStyle = '#4a2f1c'; c.lineWidth = 1.2; c.stroke();
-  for (y = by0 + 6; y < by1 - 2; y += 9.5) WA_pebble(c, bx0 - 1 + WA_h2(y, 5) * 2, y, 4.6 + WA_h2(y, 6) * 1.4, Math.round(y), WA_h2(y, 7) < 0.15);
-  var grp = [[0, 0], [2, 2], [3, 0], [1, 1], [6, 0], [4, 0], [5, 0], [0, 2], [2, 1], [6, 3]];
-  for (y = by0 + 12; y < by1 - 3; y += 8) {
-    var g = grp[Math.floor((y - by0) / 74) % grp.length], cols = WA_BED_COLS[g[0]];
-    if (Math.floor((y - by0) / 74) % 4 === 1 && WA_h2(y, 9) < 0.9) continue;   // gaps where bushes (props) stand
-    x = bx0 + 9 + WA_h2(y, 8) * (bx1 - bx0 - 15);
-    WA_bedFlower(c, x, y, g[0], cols[(g[1] + Math.floor(WA_h2(y, 10) * 2)) % cols.length], 0.95, Math.round(y) * 3);
-  }
+  // Dog Shop, Doggy Kitchen, North Plaza, and West Promenade occupy x: 1..17, y: 5..33 and are painted by drawShopGround(c).
 }
 
 // ---- the lake on the east edge ---------------------------------------------------------------------------
@@ -2505,35 +2442,13 @@ function WA_permanentProps() {
   [[1330, 272, 0], [2600, 266, 1], [1840, 276, 2], [940, 262, 2]].forEach(function (q) { L.push(WA_mkRock(q[0], q[1], q[2])); });
   for (i = 0; i < 16; i++) { x = 900 + i * 118 + WA_h2(i, 401) * 60; L.push(WA_mkBush(x, 262 + WA_h2(i, 402) * 18, [0, 1, 4, 0, 2][i % 5], i % 3)); }
 
-  // ---- park ----
-  [[52, 236, 'birch', 0], [112, 204, 'birch', 2], [40, 650, 'oak', 1], [814, 268, 'blossom', 1], [350, 690, 'blossom', 0], [822, 708, 'birch', 2], [704, 192, 'pine', 0], [770, 176, 'pine', 2], [586, 706, 'round', 1]]
-    .forEach(function (q) { L.push(WA_mkTree(q[0], q[1], q[2], q[3])); });
-  L.push(WA_mkBench(330, 226));
-  L.push(WA_mkLamp(396, 228, 1, false));
-  L.push(WA_mkLamp(626, 276, -1, false));
-  [-2.85, -2.45, -2.05, -1.25, -0.85, -0.3, 0.35, 2.55, 3.0, 1.15].forEach(function (a, k) {
-    L.push(WA_mkReed(P.x + Math.cos(a) * (P.rx + 1) + (WA_h2(k, 411) - 0.5) * 8, P.y + Math.sin(a) * (P.ry + 2) + 3, k % 3));
-    if (k % 2 === 0) L.push(WA_mkReed(P.x + Math.cos(a + 0.09) * (P.rx + 8), P.y + Math.sin(a + 0.09) * (P.ry + 7) + 4, (k + 1) % 3));
-  });
-  L.push(WA_mkShimmer(P, 16));
-  L.push(WA_mkDuck(P.x - 24, P.y - 14, 74, 26, 0.22, 0.4, 0, 1));
-  [0.34, 0.6, 0.84].forEach(function (lag, k) { L.push(WA_mkDuck(P.x - 24, P.y - 14 + (k % 2 ? 3 : -2), 74 - k * 2, 27, 0.22, 0.4 - lag, 2, 0.58)); });
-  L.push(WA_mkDuck(P.x + 62, P.y + 12, 38, 15, -0.31, 2.2, 1, 1));
-  L.push(WA_mkRock(P.x + 172, P.y - 74, 0)); L.push(WA_mkRock(P.x - 190, P.y + 60, 2));
-  L.push(WA_mkSprite('basket', WA_basketArt(), WA_PICNIC.x + 26, WA_PICNIC.y - 8));
-  [[150, 604, 2, 0], [556, 336, 3, 0], [792, 428, 1, 1], [640, 140, 0, 1], [24, 470, 0, 0], [128, 706, 3, 1], [430, 250, 4, 0], [540, 452, 2, 2], [812, 338, 0, 2], [270, 214, 1, 2], [608, 610, 4, 1], [18, 320, 2, 1]]
-    .forEach(function (q) { L.push(WA_mkBush(q[0], q[1], q[2], q[3])); });
-
-  // ---- west garden ----
-  for (i = 0; i < 10; i++) { y = 770 + i * 88; L.push(WA_mkBush(20 + WA_h2(i, 421) * 8, y + WA_h2(i, 422) * 20, [0, 2, 1, 3, 0][i % 5], i % 3)); }
-  [[26, 960, 'birch', 1], [22, 1310, 'blossom', 2], [112, 790, 'blossom', 0], [24, 1500, 'round', 0]].forEach(function (q) { L.push(WA_mkTree(q[0], q[1], q[2], q[3])); });
-  [[126, 1002, 3, 0], [126, 1298, 3, 1], [126, 1584, 2, 2]].forEach(function (q) { L.push(WA_mkBush(q[0], q[1], q[2], q[3])); });
-  // little garden gate + fence where the gravel path meets the sidewalk
-  var gy = WA_SWY - 3, gateA = WA_gateArt();
-  var gfA = WA_fenceRunArt(1, 0, 1), gfB = WA_fenceRunArt(1, 1, 0);
-  L.push(WA_prop('gardenfence', -10, gy - 44, 68, 50, gy, function (c) { WA_put(c, gfA, 0, gy); }, 24));
-  L.push(WA_prop('gardenfence', 86, gy - 44, 68, 50, gy, function (c) { WA_put(c, gfB, 96, gy); }, 120));
-  L.push(WA_prop('gardengate', 42, gy - 44, 60, 52, gy - 0.5, function (c) { WA_put(c, gateA, 48, gy); }, 72));
+  // ---- west border trees & bushes (outside the West Promenade tx=1..2 and north of Dog Shop / Kitchen) ----
+  [[24, 210, 'birch', 0], [22, 480, 'birch', 2], [24, 650, 'oak', 1]].forEach(function (q) { L.push(WA_mkTree(q[0], q[1], q[2], q[3])); });
+  for (i = 0; i < 10; i++) { y = 770 + i * 88; L.push(WA_mkBush(18 + WA_h2(i, 421) * 6, y + WA_h2(i, 422) * 20, [0, 2, 1, 3, 0][i % 5], i % 3)); }
+  [[22, 960, 'birch', 1], [20, 1310, 'blossom', 2], [22, 1500, 'round', 0]].forEach(function (q) { L.push(WA_mkTree(q[0], q[1], q[2], q[3])); });
+  var gy = WA_SWY - 3;
+  var gfA = WA_fenceRunArt(1, 0, 1);
+  L.push(WA_prop('gardenfence', -10, gy - 44, 58, 50, gy, function (c) { WA_put(c, gfA, 0, gy); }, 24));
 
   // ---- verge: hedge, little trees, bike rack, bus stop ----
   var trees = [1224, 1608, 2376, 2760], cuts = [WA_YX0 + 6];

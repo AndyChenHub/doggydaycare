@@ -669,6 +669,19 @@ function drawZones(c, t, v) {
   drawPad(c, { x: mr.x + 3, y: mr.y + 3, w: mr.w - 6, h: mr.h - 6 }, t, lit, on);
   c.globalAlpha = lit || on ? 1 : 0.65; emoji(c, '🔔', mr.x + mr.w - 18, mr.y + 16, 15); c.globalAlpha = 1;
   c.font = '14px ' + HEAD_FONT; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = lit || on ? '#fff5c0' : 'rgba(255,250,230,0.8)'; c.fillText('SERVE', mr.x + 10, mr.y + 15);
+  // 1b. Kitchen & Dog Shop built-in area pads
+  if (typeof AREA_PADS !== 'undefined') {
+    for (var api = 0; api < AREA_PADS.length; api++) {
+      var ap = AREA_PADS[api], apr = ap.rect;
+      if (!inView(v, apr.x, apr.y, apr.w, apr.h)) continue;
+      var apOn = z && z.key === 'area_' + ap.id;
+      var apLit = !!ap.minigameArea || (!car && ap.item && S.dogs.some(function (d) { return d.need && !d.need.self && (NEED_INFO[d.need.type].item === ap.item || (ap.area === 'kitchen' && (d.need.type === 'food' || d.need.type === 'treat'))); }));
+      drawPad(c, apr, t, apLit, apOn);
+      emoji(c, ap.icon, apr.x + apr.w / 2, apr.y + apr.h / 2 - 8, 17);
+      c.font = '11px ' + HEAD_FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+      outlined(c, ap.short, apr.x + apr.w / 2, apr.y + apr.h / 2 + 12, apOn || apLit ? '#fff5c0' : '#fff8e6', 'rgba(30,18,10,0.88)', 2.4);
+    }
+  }
   // 2. Station mats
   S.objects.forEach(function (o) {
     if (!o.done || !PAD_ICON[o.type]) return;

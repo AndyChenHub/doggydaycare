@@ -151,7 +151,8 @@ function enterPlayFromState(fresh) {
   else if (S.totalServed === 0 && !S.tutorial.checkin) toast('🐶 Tap 🔨 Shop at the bottom to select and place your first Kennel on the lawn!', 'good');
   if (!isJoiningRoom) saveGame();
 }
-var CURRENT_ASSET_VER = '34';
+var CURRENT_ASSET_VER = '40';
+var APP_VERSION = '2.0.0';
 function isOnlineAndSynced() {
   if (typeof MP !== 'undefined' && typeof MP.isCloudReady === 'function') {
     return MP.isCloudReady();
@@ -434,7 +435,7 @@ function openTitle() {
     return;
   }
 
-  $('modal').innerHTML = '<div class="card title"><div class="logo">Paws &amp; Play<span>DOGGY DAYCARE</span></div>' +
+  $('modal').innerHTML = '<div class="card title"><div class="logo">Paws &amp; Play<span>DOGGY DAYCARE · v' + APP_VERSION + '</span></div>' +
     '<p class="tag">Drag with one thumb to welcome pups, stack supplies,<br>and run a shared daycare synced across iPhones!</p>' +
     '<div class="row col">' +
       (has ? '<button data-act="play" class="primary big">▶ Continue Daycare (Room: ' + esc(rCode) + ')</button>' : '') +
@@ -540,7 +541,7 @@ function fallbackCopyText(text) {
 
 function openGithubUpdater() {
   var ota = (typeof window !== 'undefined' && window.__PAWS_ACTIVE_OTA__) ? window.__PAWS_ACTIVE_OTA__ : null;
-  var curLabel = 'v' + CURRENT_ASSET_VER + (ota && ota.sha ? (' · GitHub #' + ota.sha.slice(0, 7)) : ' (Bundled IPA)');
+  var curLabel = 'v' + APP_VERSION + ' (Build ' + CURRENT_ASSET_VER + (ota && ota.sha ? (' · GitHub #' + ota.sha.slice(0, 7) + ')') : ' · Bundled IPA)');
   openModal(
     '<h2>🔄 Update from GitHub</h2>' +
     '<p style="text-align:center;margin-bottom:6px">Update <b>Paws &amp; Play</b> directly from<br><small><b>github.com/' + esc(GH_REPO) + '</b></small></p>' +
@@ -1652,6 +1653,12 @@ function updateHUD(dt) {
   setText('cap', activeDogCount() + '/' + capacity());
   setText('charm', charm());
   setText('streak', S.streak > 1 ? '🔥x' + S.streak : '');
+  if (typeof playerArea === 'function' && typeof AREA_META !== 'undefined') {
+    var curArea = playerArea();
+    var aMeta = AREA_META[curArea] || AREA_META.yard;
+    setText('areaIco', aMeta.icon);
+    setText('areaShort', curArea === 'dog_shop' ? 'Shop' : aMeta.name);
+  }
   var detEl = $('topDetails');
   if (detEl && detEl.hidden !== !UI.topExpanded) detEl.hidden = !UI.topExpanded;
   setText('topExpandBtn', UI.topExpanded ? '▴' : '▾');
@@ -1891,6 +1898,11 @@ if ($('tasksPill')) $('tasksPill').onclick = function () {
   if (UI.tasksOpen) UI.rosterOpen = false;
   renderTasks();
   renderRoster();
+};
+if ($('areaPill')) $('areaPill').onclick = function () {
+  if (!S || typeof walkToArea !== 'function') return;
+  initAudio();
+  walkToArea();
 };
 if ($('heartbox')) $('heartbox').onclick = function () {
   if (!S) return;

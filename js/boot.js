@@ -6,7 +6,9 @@
    - Automatically falls back to bundled IPA assets if no OTA update is active or if a newer IPA is installed
    ============================================================================================ */
 (function () {
-  var BUNDLED_VER = 34;
+  var BUNDLED_VER = 40;
+  var APP_MAJOR_VERSION = '2.0.0';
+  window.__PAWS_APP_VERSION__ = APP_MAJOR_VERSION;
   var DEFAULT_SCRIPTS = [
     'js/config.js',
     'js/data.js',

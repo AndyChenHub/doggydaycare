@@ -11,22 +11,46 @@ var MAP = {
     floor: { x0: 4, y0: 20, x1: 16, y1: 32 },  // walkable interior (minus furniture)
     streetDoor: { x0: 9, x1: 10, y: 33 },      // opening in the front (bottom) wall to the sidewalk
     yardDoor: { x: 17, y0: 23, y1: 24 },       // opening in the right wall to the yard
+    westDoor: { x: 3, y0: 24, y1: 25 },        // opening in the left wall to the west promenade
+    northDoor: { x0: 15, x1: 16, y0: 18, y1: 19 }, // opening in the back wall to the Kitchen & Dog Shop plaza
     counter: { x0: 4, x1: 11, y: 26, registerX: 5, bellX: 8 },
     // solid furniture tiles: [x, y, what]
     furniture: [
       [4, 20, 'shelf-food'], [5, 20, 'shelf-food'], [6, 20, 'shelf-food'], [7, 20, 'shelf-toys'], [8, 20, 'shelf-toys'],
       [9, 20, 'rack-leashes'], [10, 20, 'rack-leashes'], [11, 20, 'shelf-grooming'], [12, 20, 'shelf-grooming'],
-      [13, 20, 'staff-desk'], [14, 20, 'staff-desk'], [15, 20, 'crates'], [16, 20, 'crates'],
+      [13, 20, 'staff-desk'], [14, 20, 'staff-desk'],
       [4, 22, 'water-cooler'], [4, 23, 'towel-basket'],
       [4, 29, 'bench'], [4, 30, 'bench'], [4, 31, 'bench'],
       [15, 29, 'display-toys'], [16, 29, 'display-toys'], [15, 31, 'display-food'], [16, 31, 'display-food'],
       [4, 32, 'plant'], [16, 32, 'plant'], [16, 27, 'plant'],
     ],
   },
+  dogshop: {
+    x0: 2, y0: 5, x1: 9, y1: 13,
+    wallFaceY0: 5, wallFaceY1: 6,
+    floor: { x0: 3, y0: 7, x1: 8, y1: 12 },
+    door: { x0: 5, x1: 6, y: 13 },
+    eastArch: { x: 9, y0: 9, y1: 10 },
+    furniture: [
+      [3, 7, 'toy-display'], [4, 7, 'toy-display'], [5, 7, 'collar-rack'], [6, 7, 'collar-rack'], [7, 7, 'treat-case'], [8, 7, 'treat-case'],
+    ],
+  },
+  kitchen: {
+    x0: 10, y0: 5, x1: 17, y1: 13,
+    wallFaceY0: 5, wallFaceY1: 6,
+    floor: { x0: 11, y0: 7, x1: 16, y1: 12 },
+    door: { x0: 13, x1: 14, y: 13 },
+    westArch: { x: 10, y0: 9, y1: 10 },
+    furniture: [
+      [11, 7, 'fridge'], [12, 7, 'stove'], [13, 7, 'stove'], [14, 7, 'oven'], [15, 7, 'oven'], [16, 7, 'pantry'],
+    ],
+  },
   yard: { x0: 18, y0: 6, x1: 56, y1: 31 },     // everything that can ever be owned
 };
 var FURN = {};
 MAP.shop.furniture.forEach(function (f) { FURN[f[0] + ',' + f[1]] = f[2]; });
+MAP.dogshop.furniture.forEach(function (f) { FURN[f[0] + ',' + f[1]] = f[2]; });
+MAP.kitchen.furniture.forEach(function (f) { FURN[f[0] + ',' + f[1]] = f[2]; });
 
 // yard land. 'base' is owned from the start. Walk onto the border expansion box or use the Land tab to expand!
 var PLOTS = [
@@ -296,11 +320,33 @@ function layoutKind(tx, ty) {
   if (tx >= s.x0 && tx <= s.x1 && ty >= s.y0 && ty <= s.y1) {
     if (ty === s.streetDoor.y && tx >= s.streetDoor.x0 && tx <= s.streetDoor.x1) return 'door';
     if (tx === s.yardDoor.x && ty >= s.yardDoor.y0 && ty <= s.yardDoor.y1) return 'door';
+    if (s.westDoor && tx === s.westDoor.x && ty >= s.westDoor.y0 && ty <= s.westDoor.y1) return 'door';
+    if (s.northDoor && tx >= s.northDoor.x0 && tx <= s.northDoor.x1 && ty >= s.northDoor.y0 && ty <= s.northDoor.y1) return 'door';
     if (tx === s.x0 || tx === s.x1 || ty === s.y1 || ty <= s.wallFaceY1) return 'wall';
     if (ty === s.counter.y && tx >= s.counter.x0 && tx <= s.counter.x1) return 'counter';
     if (FURN[tx + ',' + ty]) return 'furniture';
     return 'shopfloor';
   }
+  var ds = MAP.dogshop;
+  if (ds && tx >= ds.x0 && tx <= ds.x1 && ty >= ds.y0 && ty <= ds.y1) {
+    if (ty === ds.door.y && tx >= ds.door.x0 && tx <= ds.door.x1) return 'door';
+    if (ds.eastArch && tx === ds.eastArch.x && ty >= ds.eastArch.y0 && ty <= ds.eastArch.y1) return 'door';
+    if (tx === ds.x0 || tx === ds.x1 || ty === ds.y1 || ty <= ds.wallFaceY1) return 'wall';
+    if (FURN[tx + ',' + ty]) return 'furniture';
+    return 'shopfloor';
+  }
+  var kt = MAP.kitchen;
+  if (kt && tx >= kt.x0 && tx <= kt.x1 && ty >= kt.y0 && ty <= kt.y1) {
+    if (ty === kt.door.y && tx >= kt.door.x0 && tx <= kt.door.x1) return 'door';
+    if (kt.westArch && tx === kt.westArch.x && ty >= kt.westArch.y0 && ty <= kt.westArch.y1) return 'door';
+    if (tx === kt.x0 || tx === kt.x1 || ty === kt.y1 || ty <= kt.wallFaceY1) return 'wall';
+    if (FURN[tx + ',' + ty]) return 'furniture';
+    return 'shopfloor';
+  }
+  // Walkable promenade & breezeway connecting Reception, Dog Shop, Kitchen, and Sidewalk
+  if (ty === 14 && tx >= 1 && tx <= 17) return 'shopfloor';
+  if (tx >= 15 && tx <= 16 && ty >= 14 && ty <= 17) return 'shopfloor';
+  if (tx >= 1 && tx <= 2 && ty >= 14 && ty <= 33) return 'shopfloor';
   var y = MAP.yard;
   if (tx >= y.x0 && tx <= y.x1 && ty >= y.y0 && ty <= y.y1) return 'yard';
   return 'scenery';
