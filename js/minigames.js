@@ -2016,7 +2016,351 @@ var MINIGAMES = (function () {
     EXTRA_GAMES[id] = spec;
   }
 
-  function launch(kind, forcedDiffId) {
+  function buildInstructionsInfo(kind, diff, cfg) {
+    var c = cfg || {};
+    var dId = diff ? diff.id : 'easy';
+    switch (kind) {
+      case 'audit':
+        return {
+          goal: 'Balance all ' + (c.count || 4) + ' account books within ' + (c.time || 25) + 's.',
+          steps: [
+            'Solve each math equation and tap the matching answer button.',
+            'Remember order of operations: parentheses, powers & roots (√) first, then × and ÷ before + and −.',
+            'Each wrong tap deducts ' + (c.wrongPen || 2).toFixed(1) + 's from the timer!',
+          ],
+        };
+      case 'find_dog':
+        return {
+          goal: 'Spot ' + (c.targets || 3) + ' target pups in the group photo (' + (c.perDogSec || 10).toFixed(1) + 's per pup).',
+          steps: [
+            'Check the target dog\'s portrait, breed name, and coat color at the top.',
+            'Find and tap that exact pup in the crowded yard photo below.',
+            'Tapping the wrong pup costs −1.5s, while finding the right pup resets the timer for the next dog!',
+          ],
+        };
+      case 'treat_catch':
+        return {
+          goal: 'Catch ' + (c.goal || 13) + '+ points of treats in 15.0s.',
+          steps: [
+            'Touch and slide your finger left or right across the canvas to move the treat basket.',
+            'Catch falling biscuits (🦴 🍪 = +1), steaks (🥩 = +2), and bonus hearts (💛 = +2).',
+            'Dodge muddy boots and smelly socks (🥾 🧦 = −2 pts)!',
+          ],
+        };
+      case 'trick_memory':
+        return {
+          goal: 'Repeat all ' + ((c.lens && c.lens.length) || 3) + ' musical puppy trick routines in order.',
+          steps: [
+            'Watch and listen closely while the Talent Scout lights up a sequence of trick pads.',
+            'When it\'s your turn, tap the exact same trick pads in the exact same order.',
+            'One wrong tap ends the audition immediately — stay focused!',
+          ],
+        };
+      case 'bubble_pop':
+        return {
+          goal: 'Score ' + (c.goal || 13) + '+ bubble points in 14.0s.',
+          steps: [
+            'Tap floating soap bubbles (+1 pt) and golden rubber duckies (🦆 = +2 pts) before they float away.',
+            'Do NOT tap red pepper bubbles (🌶️ = −2 pts)!',
+          ],
+        };
+      case 'kibble_sort':
+        return {
+          goal: 'Sort ' + (c.goal || 10) + ' snacks into the right bin within ' + (c.time || 18).toFixed(1) + 's.',
+          steps: [
+            'Tap 🍖 Safe for Pups for healthy dog foods (kibble, biscuits, carrots, salmon, pumpkin, apple, chicken, blueberries).',
+            'Tap 🚫 Toss in Trash for toxic or unsafe items (chocolate, grapes, onions, garlic, avocado, espresso, mint gum, socks).',
+            'Choosing the wrong bin deducts ' + (c.wrongPen || 2).toFixed(1) + 's!',
+          ],
+        };
+      case 'whack_mole':
+        return {
+          goal: 'Score ' + (c.goal || 10) + '+ pest points in 15.0s.',
+          steps: [
+            'Tap garden pests (🐿️ 🦡 = +1 pt, 🦝 = +2 pts) as soon as they pop up from the 9 lawn holes.',
+            'Watch out! Do NOT bonk friendly peeking pups (🐶 = −2 pts)!',
+          ],
+        };
+      case 'pair_match':
+        return {
+          goal: 'Match all ' + (c.pairs || 3) + ' puppy cubby pairs within ' + (c.time || 16).toFixed(1) + 's.',
+          steps: [
+            'Tap any two face-down cubby cards to flip them and reveal their dog portraits.',
+            'Memorize card positions and match every pair before the timer runs out!',
+          ],
+        };
+      case 'groom_timing':
+        return {
+          goal: 'Land ' + (c.goal || 4) + ' precision salon snips within ' + (c.time || 18).toFixed(1) + 's.',
+          steps: [
+            'Watch the dark needle sweep back and forth across the grooming gauge.',
+            'Tap ✂️ SNIP! right when the needle is inside the green target zone.',
+            'Missing the green zone snags a tuft and costs −' + (c.missPen || 1.5).toFixed(1) + 's!',
+          ],
+        };
+      case 'order_rush':
+        return {
+          goal: 'Pack ' + (c.orders || 3) + ' caller care kits (' + (c.itemsPer || 2) + ' items each) in ' + (c.time || 18).toFixed(1) + 's.',
+          steps: [
+            'Read the caller\'s requested item sequence from left to right (→).',
+            'Tap the matching supply buttons below in that exact order to pack each kit.',
+            'A wrong tap deducts ' + (c.wrongPen || 1.5).toFixed(1) + 's!',
+          ],
+        };
+      case 'breed_quiz':
+        return {
+          goal: 'Identify ' + (c.goal || 4) + ' dog breeds within ' + (c.time || 22) + 's.',
+          steps: [
+            'Look at the dog portrait displayed in the quiz card.',
+            'Tap the matching breed name from the 4 options below (−' + (c.pen || 1.5).toFixed(1) + 's for a wrong guess).',
+          ],
+        };
+      case 'cash_change':
+        return {
+          goal: 'Count exact change for ' + (c.goal || 3) + ' customers in ' + (c.time || 24) + 's.',
+          steps: [
+            'Subtract the Bill amount from the Paid amount shown at the top.',
+            'Tap +$1, +$5, +$10, and +$20 to build the exact change (use ↩️ Clear if you go over).',
+            'Tap 💵 Give Change when your total matches the exact change owed!',
+          ],
+        };
+      case 'odd_pup':
+        return {
+          goal: 'Spot the odd pup out across ' + (c.rounds || 3) + ' lineups in ' + (c.time || 16) + 's.',
+          steps: [
+            'Scan the grid of dog portraits carefully.',
+            'Tap the ONE pup that has a different breed or coat color (−1.5s for a wrong tap).',
+          ],
+        };
+      case 'tug_war':
+        return {
+          goal: 'Pull the rope knot all the way to your side within ' + (c.time || 12) + 's.',
+          steps: [
+            'Rapidly tap 🪢 PULL! PULL! PULL! as fast as you can to yank the knot to the right.',
+            'Don\'t let the champion pup drag the knot into the mud pit on the left!',
+          ],
+        };
+      case 'water_pour':
+        return {
+          goal: 'Fill ' + (c.goal || 3) + ' water bowls to the green line in ' + (c.time || 18) + 's.',
+          steps: [
+            'Press and HOLD the 💧 HOLD TO POUR button to fill the cup with water.',
+            'Release your finger right when the water level reaches the green target band!',
+            'Releasing too early or overflowing costs −1.5s.',
+          ],
+        };
+      case 'agility_hop':
+        return {
+          goal: 'Clear ' + (c.goal || 5) + ' hurdles within ' + (c.time || 15) + 's.',
+          steps: [
+            'Tap the canvas or 🐾 JUMP! to make your pup leap over incoming hurdles (🚧) and logs (🪵).',
+            'Hitting 3 obstacles causes a muddy wipeout!',
+          ],
+        };
+      case 'collar_match':
+        return {
+          goal: 'Match ' + (c.goal || 6) + ' collar ink colors in ' + (c.time || 18) + 's.',
+          steps: [
+            'Look at the colored word in the center box and focus on its INK COLOR (ignore what the word spells!).',
+            'Tap the collar button that matches the ink color (−' + (c.pen || 1.5).toFixed(1) + 's for a wrong tap).',
+          ],
+        };
+      case 'paw_scramble':
+        return {
+          goal: 'Unscramble ' + (c.goal || 3) + ' puppy collar name tags in ' + (c.time || 22) + 's.',
+          steps: [
+            'Tap the scrambled letter tiles in order to spell each puppy\'s name.',
+            'Wrong letter taps deduct 1.5s from the clock!',
+          ],
+        };
+      case 'belly_rub':
+        return {
+          goal: 'Find and scratch ' + (c.goal || 2) + ' ticklish belly sweet spots in ' + (c.time || 16) + 's.',
+          steps: [
+            'Touch and drag your finger around the puppy\'s tummy canvas.',
+            'Follow the Hot / Cold meter (❄️ Cold → 🌤️ Warm → 🥵 Very Warm → 🔥 SWEET SPOT!).',
+            'Hold your finger on the sweet spot until the pink heart ring fills to 100%!',
+          ],
+        };
+      case 'ball_bounce':
+        return {
+          goal: 'Keep the tennis ball airborne for ' + (c.goal || 8) + ' volleys in ' + (c.time || 14) + 's.',
+          steps: [
+            'Tap directly on the falling tennis ball (🎾) to kick it back up into the air.',
+            'Don\'t let the ball drop to the grass 3 times!',
+          ],
+        };
+      case 'poop_sweep':
+        return {
+          goal: 'Clean ' + (c.waves || 3) + ' waves of ' + (c.perWave || 4) + ' yard poops in ' + (c.time || 16) + 's.',
+          steps: [
+            'Tap every poop tile (💩) on the 4×4 lawn grid to clear each wave.',
+            'Watch your step — tapping a flower (🌷) deducts 2.0s!',
+          ],
+        };
+      case 'bark_rhythm':
+        return {
+          goal: 'Hit ' + (c.goal || 8) + ' falling rhythm notes on beat in ' + (c.time || 16) + 's.',
+          steps: [
+            'Watch notes fall down the 3 colored lanes (🐾, 🦴, 🎵).',
+            'Tap the matching lane button at the bottom right as each note crosses the glowing yellow bar!',
+          ],
+        };
+      case 'crate_count':
+        return {
+          goal: 'Complete ' + (c.rounds || 3) + ' accurate roll-call headcounts in ' + (c.time || 22) + 's.',
+          steps: [
+            (dId === 'hard' || dId === 'expert' || c.filterCol)
+              ? 'Read the banner: count ONLY pups wearing RED collars running in the yard!'
+              : 'Count ALL pups running around inside the fenced yard!',
+            'Tap the matching headcount number below (−2.0s for a wrong count).',
+          ],
+        };
+      case 'leash_maze':
+        return {
+          goal: 'Reach the hiding pup in the ' + (c.size || 5) + '×' + (c.size || 5) + ' hedge maze within ' + (c.time || 16) + 's.',
+          steps: [
+            'Tap adjacent highlighted path tiles or use the ⬆️ ⬅️ ⬇️ ➡️ buttons to move your keeper (🧑‍🌾).',
+            'Navigate around the hedges (🌿) to reach the lost pup (🐶)!',
+          ],
+        };
+      case 'flea_zap':
+        return {
+          goal: 'Spritz ' + (c.goal || 8) + ' hopping fleas within ' + (c.time || 14) + 's.',
+          steps: [
+            'Tap the fast-hopping fleas (🦟) directly on the coat canvas to zap them with lavender spray.',
+          ],
+        };
+      case 'treat_balance':
+        return {
+          goal: 'Weigh ' + (c.goal || 3) + ' custom kibble orders to the exact ounce in ' + (c.time || 22) + 's.',
+          steps: [
+            'Check the target Order weight in ounces (oz) at the top.',
+            'Tap the numbered scoop buttons (🥣 oz) to add or remove them until the Scale matches the Order!',
+          ],
+        };
+      case 'gate_lock':
+        return {
+          goal: 'Memorize and enter ' + (c.rounds || 2) + ' security PINs (' + (c.digits || 4) + ' digits each) in ' + (c.time || 16) + 's.',
+          steps: [
+            'Memorize the ' + (c.digits || 4) + '-digit PIN while it flashes on the display.',
+            'Once it hides, punch the digits in order on the keypad (−2.0s and re-flash on mistake).',
+          ],
+        };
+      case 'toy_tower':
+        return {
+          goal: 'Stack ' + (c.goal || 5) + ' supply crates neatly within ' + (c.time || 18) + 's.',
+          steps: [
+            'Watch the crate slide left and right above the tower.',
+            'Tap the canvas or 📦 DROP BOX! when it lines up over the stack below.',
+            'Any overhanging edge is trimmed off, making the next crate narrower!',
+          ],
+        };
+      case 'mood_doctor':
+        return {
+          goal: 'Treat ' + (c.goal || 5) + ' checkup pups in ' + (c.time || 18) + 's.',
+          steps: [
+            'Read the puppy\'s symptom in the center card (e.g. Panting, Muddy, Sleepy, Shivering, Hungry, Zoomies).',
+            'Tap the matching remedy button below (−' + (c.pen || 1.5).toFixed(1) + 's for the wrong remedy).',
+          ],
+        };
+      case 'quick_draw':
+        return {
+          goal: 'Catch ' + (c.goal || 3) + ' Golden Frisbees within the ' + (c.winSec || 0.78).toFixed(2) + 's reaction window.',
+          steps: [
+            'Wait while the big pad is 🔴 RED — do NOT tap early or it\'s an instant False Start!',
+            'The instant the pad turns 🥏 GREEN ("CATCH NOW!!"), tap it as fast as you can!',
+          ],
+        };
+      default:
+        return {
+          goal: 'Complete the mini-game challenge before time runs out!',
+          steps: ['Follow the on-screen prompt and tap Play when you are ready.'],
+        };
+    }
+  }
+
+  function beginActiveMinigame() {
+    if (!active || !active.awaitingStart) return false;
+    if (typeof initAudio === 'function') initAudio();
+    playNote(660, 0.12, 0.22);
+    active.awaitingStart = false;
+    var introEl = document.getElementById('mgIntro');
+    var playEl = document.getElementById('mgPlayArea');
+    if (introEl) {
+      introEl.hidden = true;
+      introEl.style.display = 'none';
+    }
+    if (playEl) {
+      playEl.hidden = false;
+      playEl.style.display = 'block';
+    }
+    if (active.kind === 'find_dog') drawFindPhoto();
+    else if (active.kind === 'treat_catch') drawTreatCatch();
+    else if (active.kind === 'bubble_pop') drawBubblePop();
+    else if (active.kind === 'whack_mole') renderWhackGrid();
+    else if (active.kind === 'groom_timing') renderGroomGauge();
+    return true;
+  }
+
+  function attachIntroScreen() {
+    if (!active) return;
+    var card = document.querySelector('#modal .card');
+    if (!card) return;
+    active.awaitingStart = true;
+    var meta = KIND_META[active.kind] || { icon: '🎮', title: 'Mini-Game' };
+    var diff = active.diff || DIFF_BY_ID.easy;
+    var c = active.cfg || {};
+    var info = buildInstructionsInfo(active.kind, diff, c);
+
+    var rewChips = [];
+    if (c.cash > 0) rewChips.push('<span class="mg-rew good">+' + fmtMoney(c.cash) + '</span>');
+    if (c.hearts > 0) rewChips.push('<span class="mg-rew heart">+' + c.hearts + '💛</span>');
+    if (c.rep > 0) rewChips.push('<span class="mg-rew star">+' + c.rep.toFixed(2) + '★</span>');
+    if (c.shave > 0) rewChips.push('<span class="mg-rew time">⏱ -' + fmtDur(c.shave) + '</span>');
+
+    var stepsHtml = (info.steps || []).map(function (st) {
+      return '<li>' + esc(st) + '</li>';
+    }).join('');
+
+    var introHtml =
+      '<div class="mg-res-ico">' + meta.icon + '</div>' +
+      '<div class="mg-res-pill">' + diffPillHtml(diff) + '</div>' +
+      '<h2>' + esc(meta.title) + '</h2>' +
+      '<div class="mg-howto-box">' +
+        '<div class="mg-howto-goal">🎯 <b>Goal:</b> ' + esc(info.goal) + '</div>' +
+        '<ul class="mg-howto-list">' + stepsHtml + '</ul>' +
+      '</div>' +
+      (rewChips.length ? '<div class="mg-howto-rew"><small>🏆 Win Rewards:</small><div class="mg-rew-row">' + rewChips.join('') + '</div></div>' : '') +
+      '<div class="mg-mandatory-note">⏱ Timer is paused — hit Play when you\'re ready!</div>' +
+      '<div class="row"><button type="button" id="mgPlayBtn" class="primary big mg-play-btn">▶ Play</button></div>';
+
+    if (typeof document.createElement === 'function' && typeof card.appendChild === 'function' && card.firstChild !== undefined) {
+      var playArea = document.createElement('div');
+      playArea.id = 'mgPlayArea';
+      playArea.className = 'mg-play-area';
+      playArea.hidden = true;
+      playArea.style.display = 'none';
+      while (card.firstChild) {
+        playArea.appendChild(card.firstChild);
+      }
+      var introDiv = document.createElement('div');
+      introDiv.id = 'mgIntro';
+      introDiv.className = 'mg-intro';
+      introDiv.innerHTML = introHtml;
+      card.appendChild(introDiv);
+      card.appendChild(playArea);
+    }
+
+    var playBtn = document.getElementById('mgPlayBtn');
+    if (playBtn) {
+      playBtn.onclick = function () {
+        beginActiveMinigame();
+      };
+    }
+  }
+
+  function launch(kind, forcedDiffId, skipIntro) {
     if (active) return false;
     pending = null;
     hideBanner();
@@ -2035,6 +2379,10 @@ var MINIGAMES = (function () {
     else if (k === 'pair_match') startPairMatch(diff);
     else if (k === 'groom_timing') startGroomTiming(diff);
     else startOrderRush(diff);
+
+    if (!skipIntro && active) {
+      attachIntroScreen();
+    }
     return true;
   }
 
@@ -2061,6 +2409,7 @@ var MINIGAMES = (function () {
         active = null;
         return;
       }
+      if (active.awaitingStart) return;
 
       if (EXTRA_GAMES[active.kind]) {
         var ext = EXTRA_GAMES[active.kind];
@@ -2297,6 +2646,8 @@ var MINIGAMES = (function () {
     register: register,
     startCountdown: startCountdown,
     launch: launch,
+    beginActive: beginActiveMinigame,
+    getInstructions: buildInstructionsInfo,
     rollDifficulty: rollDifficulty,
     getDifficultyWeights: getDifficultyWeights,
     getKindWeights: getKindWeights,
@@ -2308,6 +2659,7 @@ var MINIGAMES = (function () {
     ROLL_INTERVAL: ROLL_INTERVAL,
     ROLL_CHANCE: ROLL_CHANCE,
     get isActive() { return !!active; },
+    get isAwaitingStart() { return !!(active && active.awaitingStart); },
     get isPending() { return !!pending; },
     get activeKind() { return active ? active.kind : null; },
     get activeDiff() { return active && active.diff ? active.diff.id : null; },
