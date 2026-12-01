@@ -85,7 +85,7 @@ function DA_palette(b, ci, wetB) {
   var mark = W(co.mark || shade), pat = co.pattern || 'solid';
   Q = { pat: pat, base: base, shade: shade, light: light, mark: mark,
     nose: co.nose || '#2a211e', eye: co.eye || null, eyeDark: '#2a1c15',
-    line: DA_mix(shade, DA_OUT, 0.5), tongue: '#ee8596', tongueD: '#c9586c', mouth: '#6e2a2c', earPink: DA_mix('#e8a3a0', base, 0.35) };
+    line: DA_mix(shade, DA_OUT, 0.5), tongue: co.tongue || '#ee8596', tongueD: co.tongue ? DA_mix(co.tongue, '#1c1f35', 0.35) : '#c9586c', mouth: '#6e2a2c', earPink: DA_mix('#e8a3a0', base, 0.35) };
   // colour slots. body / neck, f=front leg (U upper, L lower), h=hind leg (U thigh, M shank, L foot), tail, head parts.
   var S = { body: base, fU: base, fM: base, fL: base, hU: base, hM: base, hL: base, tail: base, tip: null, tailUnder: null,
     skull: base, muz: base, jaw: base, ear: shade, earTip: null, earIn: Q.earPink, beard: light, brow: null, top: base };
@@ -119,6 +119,16 @@ function DA_palette(b, ci, wetB) {
     case 'harlequin': S.ear = mark; S.jaw = base; break;
     // Boston tuxedo: black with white muzzle, blaze, chest, collar and feet
     case 'boston': S.muz = light; S.jaw = light; S.fL = light; S.hL = light; S.fM = DA_mix(base, light, 0.0); S.paw = light; S.ear = base; break;
+    // St. Bernard: snowy white body/legs/blaze/collar, warm mahogany saddle/mantle, dark-edged ears & eye mask
+    case 'stbernard':
+      S.body = light; S.fU = light; S.fM = light; S.fL = light; S.hU = light; S.hM = light; S.hL = light;
+      S.tail = mark; S.tip = light; S.skull = mark; S.muz = light; S.jaw = light; S.ear = DA_mix(mark, '#211916', 0.52); S.paw = light;
+      break;
+    // Australian Cattle Dog (Blue/Red Heeler): speckled body, dark eye mask & ears, rich tan points on legs & cheeks
+    case 'heeler':
+      S.ear = mark; S.fM = co.tan || '#c77c3e'; S.fL = co.tan || '#c77c3e'; S.hM = co.tan || '#c77c3e'; S.hL = co.tan || '#c77c3e';
+      S.jaw = co.tan || '#c77c3e'; S.muz = co.tan || '#c77c3e'; S.tail = base; S.tip = light;
+      break;
     // Alfie: white body/legs/tail, warm brown head with white blaze & muzzle, dark-tipped erect ears
     case 'alfie':
       S.skull = mark; S.ear = mark; S.earTip = '#2f1e14'; S.muz = light; S.jaw = light;
@@ -193,35 +203,35 @@ var DA_B = {
     fur: 2, famp: 0.045, fsp: 0.085, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, topknot: 1 },
   beagle: { jd: 0.28, mtip: -0.08, len: 1.14, chest: 0.52, tuck: 0.06, bone: 0.08, neckL: 0.3, neckA: 50, neckW: 0.2, hr: 0.215, sh: 0.98, dome: 0.04, ml: 0.9, mt: -0.28, lip: 0.56, lipT: 0.5, flew: 0.1,
     ear: { k: 'drop', len: 1.55, w: 0.7, x: -0.35, y: -0.25 }, tail: { k: 'whip', len: 0.55, w: 0.065, a: 78, curl: 10 } },
-  corgi: { jd: 0.24, mtip: -0.1, len: 1.8, chest: 0.64, tuck: 0.02, hip: 0.92, fore: 0.2, bone: 0.095, neckL: 0.36, neckA: 52, neckW: 0.26, hr: 0.27, sh: 0.92, ml: 1, mt: -0.34, lip: 0.38, lipT: 0.3,
-    ear: { k: 'erect', len: 1.35, w: 0.85, x: -0.2, y: -0.68, tilt: 14, round: 0.4 }, tail: { k: 'nub', len: 0.12, w: 0.09, a: 20 },
-    fur: 1, famp: 0.05, fChest: 0.8, fBelly: 0.3, fRump: 1, cheek: 0.5, nap: 'sploot' },
+  corgi: { jd: 0.24, mtip: -0.1, len: 1.48, chest: 0.62, tuck: 0.02, hip: 0.94, fore: 0.22, bone: 0.095, neckL: 0.34, neckA: 52, neckW: 0.27, hr: 0.265, sh: 0.92, ml: 0.96, mt: -0.34, lip: 0.38, lipT: 0.3,
+    ear: { k: 'erect', len: 1.38, w: 0.86, x: -0.2, y: -0.68, tilt: 14, round: 0.42 }, tail: { k: 'nub', len: 0.12, w: 0.1, a: 22 },
+    fur: 1, famp: 0.052, fChest: 1.1, fBelly: 0.4, fRump: 1.25, cheek: 0.65, nap: 'sploot' },
   shiba: { jd: 0.24, mtip: -0.1, len: 1.1, chest: 0.48, tuck: 0.1, bone: 0.072, neckL: 0.3, neckA: 56, neckW: 0.22, hr: 0.215, ml: 0.8, mt: -0.32, lip: 0.4, lipT: 0.32,
     ear: { k: 'erect', len: 0.95, w: 0.72, x: -0.15, y: -0.75, tilt: -8 }, tail: { k: 'brush', len: 0.62, w: 0.11, a: 100, curl: 195 },
     fur: 1, famp: 0.045, fChest: 0.8, fBelly: 0.3, fRump: 0.7, cheek: 1, nap: 'curl' },
-  dachshund: { jd: 0.24, len: 2.25, chest: 0.64, tuck: 0.05, hip: 0.8, fore: 0.3, bone: 0.1, neckL: 0.42, neckA: 42, neckW: 0.22, hr: 0.26, sh: 0.85, ml: 1.45, mt: -0.3, mtip: -0.05, lip: 0.38, lipT: 0.3,
-    ear: { k: 'drop', len: 1.5, w: 0.75, x: -0.35, y: -0.35 }, tail: { k: 'whip', len: 0.95, w: 0.075, a: 5, curl: 18 }, nap: 'curl' },
-  pug: { len: 1.02, chest: 0.58, tuck: 0.03, hip: 0.9, bone: 0.09, neckL: 0.22, neckA: 50, neckW: 0.28, hr: 0.31, sh: 1, ml: 0.2, mt: -0.1, mtip: -0.02, lip: 0.6, lipT: 0.58, flew: 0.16, jd: 0.32,
-    ex: 0.5, ey: -0.12, es: 0.2, wrinkle: 1,
-    ear: { k: 'button', len: 0.56, w: 0.46, x: -0.4, y: -0.56 }, tail: { k: 'whip', len: 0.5, w: 0.06, a: 120, curl: 320 } },
-  frenchie: { mtip: -0.05, len: 1.12, chest: 0.58, tuck: 0.1, hip: 0.74, dip: -0.12, bone: 0.1, neckL: 0.22, neckA: 48, neckW: 0.3, hr: 0.32, sh: 0.98, ml: 0.26, mt: -0.12, lip: 0.62, lipT: 0.6, flew: 0.18, jd: 0.34,
-    ex: 0.5, ey: -0.14, es: 0.18, wrinkle: 1,
-    ear: { k: 'bat', len: 1.25, w: 0.85, x: -0.05, y: -0.75, tilt: 4 }, tail: { k: 'nub', len: 0.07, w: 0.07, a: -10 }, nap: 'sploot' },
-  chihuahua: { jd: 0.22, mtip: 0, len: 1.15, chest: 0.46, tuck: 0.12, bone: 0.05, neckL: 0.3, neckA: 56, neckW: 0.14, hr: 0.31, sl: 0.98, sh: 1, dome: 0.1, ml: 0.58, mt: -0.14, lip: 0.36, lipT: 0.3,
-    ex: 0.48, ey: -0.12, es: 0.2,
-    ear: { k: 'erect', len: 1.5, w: 0.9, x: -0.3, y: -0.6, tilt: 30 }, tail: { k: 'whip', len: 0.62, w: 0.045, a: 65, curl: 75 }, nap: 'curl' },
+  dachshund: { jd: 0.24, len: 1.88, chest: 0.62, tuck: 0.05, hip: 0.82, fore: 0.26, bone: 0.098, neckL: 0.38, neckA: 44, neckW: 0.22, hr: 0.248, sh: 0.86, ml: 1.28, mt: -0.28, mtip: -0.05, lip: 0.38, lipT: 0.3,
+    ear: { k: 'drop', len: 1.42, w: 0.72, x: -0.35, y: -0.35 }, tail: { k: 'whip', len: 0.78, w: 0.07, a: 8, curl: 20 }, nap: 'curl' },
+  pug: { len: 1.0, chest: 0.58, tuck: 0.02, hip: 0.92, bone: 0.092, neckL: 0.22, neckA: 50, neckW: 0.28, hr: 0.32, sh: 1, ml: 0.19, mt: -0.1, mtip: -0.02, lip: 0.58, lipT: 0.56, flew: 0.14, jd: 0.3,
+    ex: 0.5, ey: -0.12, es: 0.21, wrinkle: 1,
+    ear: { k: 'button', len: 0.56, w: 0.48, x: -0.4, y: -0.56 }, tail: { k: 'whip', len: 0.48, w: 0.075, a: 122, curl: 295 } },
+  frenchie: { mtip: -0.05, len: 1.08, chest: 0.58, tuck: 0.08, hip: 0.82, dip: -0.04, bone: 0.102, neckL: 0.23, neckA: 50, neckW: 0.3, hr: 0.30, sh: 0.98, ml: 0.25, mt: -0.12, lip: 0.6, lipT: 0.58, flew: 0.16, jd: 0.32,
+    ex: 0.5, ey: -0.14, es: 0.19, wrinkle: 1,
+    ear: { k: 'bat', len: 1.32, w: 0.86, x: -0.06, y: -0.75, tilt: 4 }, tail: { k: 'nub', len: 0.07, w: 0.07, a: -10 }, nap: 'sploot' },
+  chihuahua: { jd: 0.22, mtip: 0, len: 1.04, chest: 0.46, tuck: 0.12, bone: 0.052, neckL: 0.29, neckA: 58, neckW: 0.14, hr: 0.31, sl: 0.98, sh: 1.02, dome: 0.2, ml: 0.54, mt: -0.14, lip: 0.36, lipT: 0.3,
+    ex: 0.48, ey: -0.1, es: 0.21,
+    ear: { k: 'erect', len: 1.48, w: 0.88, x: -0.28, y: -0.62, tilt: 22 }, tail: { k: 'whip', len: 0.6, w: 0.045, a: 68, curl: 75 }, nap: 'curl' },
   schnauzer: { jd: 0.26, len: 1.0, chest: 0.5, tuck: 0.1, bone: 0.065, neckL: 0.36, neckA: 60, neckW: 0.17, hr: 0.2, sh: 0.88, ml: 1.2, mt: -0.45, mtip: -0.36, lip: 0.4, lipT: 0.36,
     ear: { k: 'button', len: 0.85, w: 0.62, x: -0.2, y: -0.8 }, tail: { k: 'dock', len: 0.26, w: 0.06, a: 78 },
     legFur: 3, beard: 1, brows: 1 },
-  pomeranian: { jd: 0.2, mtip: -0.04, len: 0.98, chest: 0.57, tuck: 0, hip: 0.95, fore: 0.25, bone: 0.06, neckL: 0.2, neckA: 55, neckW: 0.3, hr: 0.29, sl: 0.95, ml: 0.55, mt: -0.18, lip: 0.3, lipT: 0.24,
-    ear: { k: 'erect', len: 0.8, w: 0.62, x: -0.2, y: -0.78, tilt: 5 }, tail: { k: 'plume', len: 0.7, w: 0.15, a: 118, curl: 75, fu: 1, fo: 0.7 },
-    fur: 4, famp: 0.075, fsp: 0.15, fBack: 0.8, fChest: 1.2, fBelly: 0.4, fRump: 1.1, cheek: 1.1, legFur: 1, legL: 0.55, nap: 'curl' },
-  yorkie: { jd: 0.2, mtip: -0.04, len: 1.15, chest: 0.62, tuck: 0, bone: 0.06, neckL: 0.28, neckA: 56, neckW: 0.2, hr: 0.29, sl: 0.95, ml: 0.58, mt: -0.16, lip: 0.32, lipT: 0.28,
-    ear: { k: 'erect', len: 0.8, w: 0.55, x: -0.25, y: -0.78, tilt: 10 }, tail: { k: 'plume', len: 0.5, w: 0.06, a: 62, curl: 20, fu: 1, fo: 0 },
-    fur: 3, famp: 0.06, fBelly: 1.3, fChest: 0.8, fRump: 0.8, beard: 1, bow: 1, legFur: 3, skirt: 1 },
-  labradoodle: { ex: 0.46, bone: 0.07, jd: 0.28, mtip: -0.1, len: 1.04, chest: 0.43, tuck: 0.1, neckL: 0.33, neckA: 54, neckW: 0.19, hr: 0.178, ml: 1, mt: -0.3, lip: 0.5, lipT: 0.44,
-    ear: { k: 'drop', len: 1.35, w: 0.66, x: -0.45, y: -0.38, fur: 2 }, tail: { k: 'plume', len: 0.6, w: 0.075, a: 22, curl: 40, fu: 0.8, fo: 0.4 },
-    fur: 2, famp: 0.028, fsp: 0.1, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.7, fringe: 1 },
+  pomeranian: { jd: 0.2, mtip: -0.04, len: 0.96, chest: 0.58, tuck: 0, hip: 0.96, fore: 0.24, bone: 0.058, neckL: 0.21, neckA: 56, neckW: 0.3, hr: 0.275, sl: 0.95, ml: 0.52, mt: -0.18, lip: 0.3, lipT: 0.24,
+    ear: { k: 'erect', len: 0.78, w: 0.6, x: -0.2, y: -0.78, tilt: 5 }, tail: { k: 'plume', len: 0.68, w: 0.14, a: 112, curl: 115, fu: 1, fo: 0.75 },
+    fur: 4, famp: 0.055, fsp: 0.11, fBack: 0.75, fChest: 1.2, fBelly: 0.5, fRump: 1.1, cheek: 1.0, legFur: 1, legL: 0.55, nap: 'curl' },
+  yorkie: { jd: 0.2, mtip: -0.04, len: 1.12, chest: 0.68, tuck: 0, bone: 0.06, neckL: 0.28, neckA: 56, neckW: 0.22, hr: 0.285, sl: 0.95, ml: 0.56, mt: -0.16, lip: 0.32, lipT: 0.28,
+    ear: { k: 'erect', len: 0.82, w: 0.56, x: -0.25, y: -0.78, tilt: 8 }, tail: { k: 'plume', len: 0.48, w: 0.065, a: 62, curl: 25, fu: 1, fo: 0.2 },
+    fur: 3, famp: 0.065, fBelly: 1.5, fChest: 1.0, fRump: 1.1, cheek: 0.7, beard: 1.1, bow: 1, legFur: 3, skirt: 1 },
+  labradoodle: { ex: 0.46, bone: 0.072, jd: 0.28, mtip: -0.1, len: 1.06, chest: 0.46, tuck: 0.1, neckL: 0.33, neckA: 52, neckW: 0.19, hr: 0.18, ml: 0.98, mt: -0.3, lip: 0.5, lipT: 0.44,
+    ear: { k: 'drop', len: 1.35, w: 0.68, x: -0.42, y: -0.38, fur: 2 }, tail: { k: 'plume', len: 0.62, w: 0.068, a: 14, curl: 44, fu: 0.85, fo: 0.35 },
+    fur: 2, famp: 0.028, fsp: 0.095, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.7, fringe: 1 },
   cockapoo: { jd: 0.26, mtip: -0.04, len: 1.1, chest: 0.52, tuck: 0.06, neckL: 0.28, neckA: 54, neckW: 0.22, hr: 0.235, sl: 0.98, sh: 0.98, dome: 0.03, ml: 0.7, mt: -0.2, lip: 0.46, lipT: 0.4,
     ear: { k: 'drop', len: 1.5, w: 0.85, x: -0.42, y: -0.25, fur: 2 }, tail: { k: 'plume', len: 0.5, w: 0.07, a: 35, curl: 30, fu: 0.9, fo: 0.3 },
     fur: 2, famp: 0.036, fsp: 0.09, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.6, topknot: 0.5 },
@@ -238,32 +248,32 @@ var DA_B = {
     ear: { k: 'drop', len: 1.7, w: 0.85, x: -0.4, y: -0.5, fur: 3, lobe: 0.5 }, tail: { k: 'plume', len: 0.62, w: 0.06, a: 18, curl: 25, fu: 1, fo: 0.2 },
     fur: 3, famp: 0.05, fsp: 0.09, fChest: 1, fBelly: 1.2, fRump: 0.8, legFur: 1, skirt: 0.5, nap: 'curl' },
   // Boxer: square, deep-chested athlete; short blunt upturned muzzle with an underbite
-  boxer: { len: 1.0, chest: 0.5, tuck: 0.15, hip: 0.84, fore: 0.16, bone: 0.082, neckL: 0.38, neckA: 56, neckW: 0.19, hr: 0.19, sl: 0.95, sh: 0.95, dome: 0.12, ml: 0.55, mt: -0.4, mtip: -0.34, lip: 0.66, lipT: 0.6, flew: 0.14, jd: 0.36, under: 0.08,
-    ex: 0.5, ey: -0.28, es: 0.17, wrinkle: 0.6,
-    ear: { k: 'drop', len: 0.85, w: 0.62, x: -0.25, y: -0.62 }, tail: { k: 'whip', len: 0.42, w: 0.065, a: 30, curl: 18 } },
+  boxer: { len: 1.02, chest: 0.5, tuck: 0.15, hip: 0.84, fore: 0.16, bone: 0.082, neckL: 0.37, neckA: 54, neckW: 0.19, hr: 0.19, sl: 0.95, sh: 0.95, dome: 0.1, ml: 0.55, mt: -0.38, mtip: -0.3, lip: 0.64, lipT: 0.58, flew: 0.14, jd: 0.34, under: 0.08,
+    ex: 0.5, ey: -0.26, es: 0.18, wrinkle: 0.6,
+    ear: { k: 'drop', len: 0.9, w: 0.62, x: -0.25, y: -0.62 }, tail: { k: 'whip', len: 0.44, w: 0.06, a: 22, curl: 28 } },
   // Australian Shepherd: medium, a bit longer than tall, feathered double coat, tipped ears, bobbed tail
   aussie: { len: 1.12, chest: 0.5, tuck: 0.1, bone: 0.072, neckL: 0.34, neckA: 48, neckW: 0.19, hr: 0.18, ml: 1.0, mt: -0.3, mtip: -0.08, lip: 0.44, lipT: 0.34, jd: 0.25,
     ear: { k: 'tipped', len: 1.05, w: 0.72, x: -0.25, y: -0.7, tilt: 16 }, tail: { k: 'nub', len: 0.16, w: 0.1, a: 15 },
     fur: 1, famp: 0.05, fsp: 0.08, fChest: 1.2, fBelly: 0.9, fRump: 1.1, legFur: 1, cheek: 0.6 },
-  // English Bulldog: wide, low, heavy-boned; roach back, narrow rear, huge head, pushed-in undershot face
-  bulldog: { len: 1.22, chest: 0.66, tuck: 0.14, hip: 0.72, croup: 1.06, fore: 0.36, dip: -0.16, bone: 0.125, ang: 0.5, neckL: 0.12, neckA: 38, neckW: 0.38, hr: 0.39, sl: 1.05, sh: 0.86, ml: 0.15, mt: -0.06, mtip: 0.0, lip: 0.74, lipT: 0.7, flew: 0.36, jd: 0.46, under: 0.2,
-    ex: 0.55, ey: -0.22, es: 0.15, wrinkle: 1, droop: 0.35,
-    ear: { k: 'rose', len: 0.46, w: 0.38, x: -0.42, y: -0.65 }, tail: { k: 'nub', len: 0.1, w: 0.08, a: -35 }, nap: 'sploot' },
-  // Greyhound: built for speed - deep chest, dramatic tuck-up, arched loin, long legs, long narrow head, rose ears
-  greyhound: { len: 1.06, chest: 0.5, tuck: 0.34, hip: 0.72, croup: 0.96, fore: 0.1, dip: -0.12, bone: 0.05, ang: 1.4, neckL: 0.5, neckA: 42, neckW: 0.13, hr: 0.14, sl: 1.08, sh: 0.78, ml: 1.55, mt: -0.22, mtip: -0.06, lip: 0.4, lipT: 0.34, jd: 0.2,
-    ex: 0.44, ey: -0.22, es: 0.16, gal: 1.3,
-    ear: { k: 'rose', len: 0.7, w: 0.5, x: -0.55, y: -0.55 }, tail: { k: 'whip', len: 1.0, w: 0.042, a: -62, curl: 55 } },
+  // English Bulldog: wide, low, heavy-boned; balanced stout stance, broad wrinkled head, rose ears, short undershot muzzle
+  bulldog: { len: 1.18, chest: 0.62, tuck: 0.08, hip: 0.8, croup: 0.97, fore: 0.26, dip: -0.08, bone: 0.112, ang: 0.7, neckL: 0.20, neckA: 46, neckW: 0.34, hr: 0.295, sl: 1.02, sh: 0.92, ml: 0.24, mt: -0.08, mtip: 0.0, lip: 0.64, lipT: 0.6, flew: 0.24, jd: 0.36, under: 0.14,
+    ex: 0.52, ey: -0.2, es: 0.17, wrinkle: 1, droop: 0.2,
+    ear: { k: 'rose', len: 0.56, w: 0.44, x: -0.38, y: -0.64 }, tail: { k: 'nub', len: 0.12, w: 0.08, a: -25 }, nap: 'sploot' },
+  // Greyhound: built for speed - deep chest, sleek tuck-up, long legs, graceful narrow head, rose ears, curved whip tail
+  greyhound: { len: 1.08, chest: 0.49, tuck: 0.28, hip: 0.74, croup: 0.96, fore: 0.12, dip: -0.08, bone: 0.052, ang: 1.35, neckL: 0.44, neckA: 44, neckW: 0.135, hr: 0.15, sl: 1.06, sh: 0.82, ml: 1.4, mt: -0.22, mtip: -0.06, lip: 0.4, lipT: 0.34, jd: 0.2,
+    ex: 0.44, ey: -0.22, es: 0.17, gal: 1.3,
+    ear: { k: 'rose', len: 0.72, w: 0.52, x: -0.52, y: -0.55 }, tail: { k: 'whip', len: 0.72, w: 0.044, a: -56, curl: 48 } },
   // Jack Russell: compact, sturdy little terrier, button ears, straight upright tail
   jackrussell: { len: 1.06, chest: 0.5, tuck: 0.1, bone: 0.072, neckL: 0.3, neckA: 56, neckW: 0.19, hr: 0.22, sl: 0.98, sh: 0.92, ml: 0.82, mt: -0.3, mtip: -0.08, lip: 0.42, lipT: 0.34, jd: 0.25,
     ear: { k: 'button', len: 0.78, w: 0.6, x: -0.2, y: -0.72 }, tail: { k: 'dock', len: 0.36, w: 0.07, a: 82 }, fur: 1, famp: 0.02, fsp: 0.07, fChest: 0.5, fBelly: 0.3 },
   // Samoyed: big white fluffy spitz, smiling face, erect rounded ears, plume tail curled over the back
-  samoyed: { len: 1.06, chest: 0.52, tuck: 0.06, bone: 0.08, neckL: 0.3, neckA: 56, neckW: 0.24, hr: 0.19, ml: 0.85, mt: -0.3, mtip: -0.08, lip: 0.42, lipT: 0.3, jd: 0.24,
-    ear: { k: 'erect', len: 0.95, w: 0.78, x: -0.2, y: -0.74, tilt: 4, round: 0.35 }, tail: { k: 'plume', len: 0.75, w: 0.15, a: 112, curl: 120, fu: 1, fo: 0.7 },
-    fur: 4, famp: 0.075, fsp: 0.13, fBack: 0.6, fChest: 1.3, fBelly: 1, fRump: 1.2, cheek: 1.3, legFur: 3, nap: 'curl' },
-  // Great Dane: giant and square, long arched neck, long rectangular head with a deep stop, natural drop ears
-  greatdane: { len: 1.0, chest: 0.48, tuck: 0.17, hip: 0.82, bone: 0.078, ang: 1.1, neckL: 0.52, neckA: 58, neckW: 0.16, hr: 0.155, sl: 1.12, sh: 0.95, ml: 1.28, mt: -0.52, mtip: -0.46, lip: 0.68, lipT: 0.62, flew: 0.14, jd: 0.3,
-    ex: 0.52, ey: -0.3, es: 0.15,
-    ear: { k: 'drop', len: 0.95, w: 0.6, x: -0.28, y: -0.66 }, tail: { k: 'whip', len: 0.85, w: 0.055, a: -45, curl: 25 } },
+  samoyed: { len: 1.06, chest: 0.52, tuck: 0.06, bone: 0.08, neckL: 0.3, neckA: 56, neckW: 0.24, hr: 0.195, ml: 0.85, mt: -0.3, mtip: -0.08, lip: 0.42, lipT: 0.3, jd: 0.24,
+    ear: { k: 'erect', len: 0.95, w: 0.78, x: -0.2, y: -0.74, tilt: 4, round: 0.35 }, tail: { k: 'plume', len: 0.74, w: 0.145, a: 112, curl: 120, fu: 1, fo: 0.7 },
+    fur: 4, famp: 0.055, fsp: 0.105, fBack: 0.55, fChest: 1.25, fBelly: 0.95, fRump: 1.15, cheek: 1.2, legFur: 3, nap: 'curl' },
+  // Great Dane: giant and square, long arched neck, chiselled noble head, natural drop ears
+  greatdane: { len: 1.02, chest: 0.48, tuck: 0.16, hip: 0.82, bone: 0.078, ang: 1.1, neckL: 0.48, neckA: 56, neckW: 0.165, hr: 0.165, sl: 1.08, sh: 0.95, ml: 1.12, mt: -0.42, mtip: -0.32, lip: 0.62, lipT: 0.56, flew: 0.12, jd: 0.28,
+    ex: 0.5, ey: -0.28, es: 0.16,
+    ear: { k: 'drop', len: 1.1, w: 0.62, x: -0.28, y: -0.62 }, tail: { k: 'whip', len: 0.72, w: 0.055, a: -35, curl: 22 } },
   // Cocker Spaniel: compact, domed head, long low-set silky ears, feathered skirt and legs, docked tail
   cocker: { len: 1.04, chest: 0.54, tuck: 0.06, croup: 0.95, bone: 0.072, neckL: 0.32, neckA: 56, neckW: 0.19, hr: 0.22, sl: 0.98, sh: 1.0, dome: 0.12, ml: 0.78, mt: -0.2, mtip: -0.02, lip: 0.52, lipT: 0.46, flew: 0.1, jd: 0.26,
     ex: 0.44, ey: -0.18, es: 0.19,
@@ -278,19 +288,81 @@ var DA_B = {
     ex: 0.46, ey: -0.26, es: 0.15,
     ear: { k: 'drop', len: 0.78, w: 0.66, x: -0.3, y: -0.62 }, tail: { k: 'otter', len: 0.55, w: 0.075, a: 20, curl: 25 } },
   // Bichon Frise: small white powder puff, rounded head of hair, dark round eyes, plumed tail over the back
-  bichon: { len: 1.02, chest: 0.54, tuck: 0.05, bone: 0.062, neckL: 0.3, neckA: 60, neckW: 0.2, hr: 0.25, sl: 0.95, sh: 0.98, ml: 0.55, mt: -0.2, mtip: -0.06, lip: 0.4, lipT: 0.34, jd: 0.22,
-    ex: 0.42, ey: -0.16, es: 0.19,
-    ear: { k: 'drop', len: 1.25, w: 0.85, x: -0.35, y: -0.45, fur: 2 }, tail: { k: 'plume', len: 0.55, w: 0.1, a: 95, curl: 100, fu: 1, fo: 1 },
-    fur: 2, famp: 0.06, fsp: 0.1, fBack: 1, fChest: 1.2, fBelly: 1.1, fRump: 1.1, legFur: 2, topknot: 1.2, beard: 0.6, cheek: 0.8, nap: 'curl' },
-  // Basset Hound: very long and very low, heavy bone, long droopy head, huge ears, loose flews, sad eyes, white-tipped sabre tail
-  basset: { len: 2.05, chest: 0.66, tuck: 0.02, hip: 0.92, croup: 1.0, fore: 0.32, bone: 0.12, ang: 0.8, neckL: 0.4, neckA: 36, neckW: 0.26, hr: 0.29, sl: 1.12, sh: 0.88, dome: 0.05, ml: 1.25, mt: -0.3, mtip: -0.06, lip: 0.7, lipT: 0.62, flew: 0.34, jd: 0.3,
-    ex: 0.4, ey: -0.18, es: 0.17, droop: 0.55, wrinkle: 0.6,
-    ear: { k: 'drop', len: 2.5, w: 0.9, x: -0.35, y: -0.2, lobe: 0.5 }, tail: { k: 'whip', len: 0.85, w: 0.085, a: 62, curl: 25 }, nap: 'sploot' },
+  bichon: { len: 1.02, chest: 0.54, tuck: 0.04, bone: 0.064, neckL: 0.28, neckA: 60, neckW: 0.21, hr: 0.265, sl: 0.95, sh: 0.98, ml: 0.54, mt: -0.2, mtip: -0.06, lip: 0.4, lipT: 0.34, jd: 0.22,
+    ex: 0.42, ey: -0.16, es: 0.2,
+    ear: { k: 'drop', len: 1.2, w: 0.82, x: -0.35, y: -0.45, fur: 2 }, tail: { k: 'plume', len: 0.55, w: 0.105, a: 96, curl: 105, fu: 1, fo: 1 },
+    fur: 2, famp: 0.048, fsp: 0.09, fBack: 1, fChest: 1.2, fBelly: 1.1, fRump: 1.1, legFur: 2, topknot: 1.1, beard: 0.55, cheek: 0.8, nap: 'curl' },
+  // Basset Hound: long and low, heavy bone, soulful head, long velvet drop ears, white-tipped sabre tail
+  basset: { len: 1.85, chest: 0.65, tuck: 0.02, hip: 0.9, croup: 0.99, fore: 0.28, bone: 0.112, ang: 0.8, neckL: 0.36, neckA: 38, neckW: 0.25, hr: 0.235, sl: 1.08, sh: 0.9, dome: 0.05, ml: 1.05, mt: -0.28, mtip: -0.06, lip: 0.66, lipT: 0.58, flew: 0.26, jd: 0.28,
+    ex: 0.42, ey: -0.18, es: 0.17, droop: 0.5, wrinkle: 0.55,
+    ear: { k: 'drop', len: 1.85, w: 0.85, x: -0.34, y: -0.22, lobe: 0.5 }, tail: { k: 'whip', len: 0.72, w: 0.075, a: 58, curl: 25 }, nap: 'sploot' },
   // West Highland White Terrier: compact white terrier, round furnished head, small pricked ears, carrot tail
   westie: { len: 1.04, chest: 0.54, tuck: 0.05, bone: 0.07, neckL: 0.26, neckA: 58, neckW: 0.22, hr: 0.26, sl: 0.95, sh: 0.95, ml: 0.6, mt: -0.24, mtip: -0.08, lip: 0.4, lipT: 0.34, jd: 0.24,
     ex: 0.44, es: 0.16,
-    ear: { k: 'erect', len: 0.75, w: 0.6, x: -0.18, y: -0.8, tilt: 6 }, tail: { k: 'brush', len: 0.42, w: 0.1, a: 82, curl: 10, fu: 0.6, fo: 0.6 },
-    fur: 1, famp: 0.06, fsp: 0.07, fBack: 0.6, fChest: 1.2, fBelly: 1.2, fRump: 1, cheek: 1.3, legFur: 3, beard: 0.35 },
+    ear: { k: 'erect', len: 0.78, w: 0.6, x: -0.18, y: -0.8, tilt: 6 }, tail: { k: 'brush', len: 0.42, w: 0.1, a: 82, curl: 10, fu: 0.6, fo: 0.6 },
+    fur: 1, famp: 0.052, fsp: 0.07, fBack: 0.6, fChest: 1.2, fBelly: 1.2, fRump: 1, cheek: 1.15, legFur: 3, beard: 0.35 },
+  // ---- fourth batch: 14 iconic new breeds ----
+  // Doberman Pinscher: sleek, square, aristocratic athlete; deep chest, arched neck, tall alert ears, sleek docked tail
+  doberman: { len: 1.02, chest: 0.46, tuck: 0.22, hip: 0.78, croup: 0.94, fore: 0.18, bone: 0.068, ang: 1.2, neckL: 0.46, neckA: 60, neckW: 0.155, hr: 0.165, sl: 1.06, sh: 0.88, ml: 1.32, mt: -0.34, mtip: -0.14, lip: 0.44, lipT: 0.36, jd: 0.24,
+    ex: 0.46, ey: -0.24, es: 0.16,
+    ear: { k: 'erect', len: 1.38, w: 0.62, x: -0.22, y: -0.76, tilt: 2 }, tail: { k: 'dock', len: 0.18, w: 0.055, a: 62 } },
+  // St. Bernard: massive Alpine rescue giant; heavy bone, huge broad head, gentle flews, heavy feathered tail
+  stbernard: { len: 1.16, chest: 0.55, tuck: 0.04, hip: 0.9, fore: 0.22, bone: 0.112, neckL: 0.3, neckA: 42, neckW: 0.26, hr: 0.215, sl: 1.06, sh: 1.0, dome: 0.06, ml: 0.88, mt: -0.36, mtip: -0.16, lip: 0.68, lipT: 0.6, flew: 0.24, jd: 0.34,
+    ex: 0.45, ey: -0.22, es: 0.15, droop: 0.35, wrinkle: 0.6,
+    ear: { k: 'drop', len: 1.15, w: 0.75, x: -0.32, y: -0.48, lobe: 0.3 }, tail: { k: 'plume', len: 0.78, w: 0.11, a: -42, curl: 26, fu: 0.9, fo: 0.4 },
+    fur: 1, famp: 0.048, fsp: 0.08, fChest: 1.1, fBelly: 0.8, fRump: 1.0, legFur: 1 },
+  // Shih Tzu: sturdy little imperial lion-dog, long flowing coat skirt, round sweet face, high plumed tail curled over back, bow
+  shihtzu: { len: 1.2, chest: 0.68, tuck: 0, hip: 0.9, bone: 0.075, neckL: 0.24, neckA: 56, neckW: 0.24, hr: 0.28, sl: 0.95, sh: 0.98, ml: 0.3, mt: -0.14, mtip: -0.04, lip: 0.46, lipT: 0.42, jd: 0.26,
+    ex: 0.46, ey: -0.12, es: 0.2,
+    ear: { k: 'drop', len: 1.55, w: 0.88, x: -0.35, y: -0.38, fur: 3 }, tail: { k: 'plume', len: 0.68, w: 0.13, a: 118, curl: 110, fu: 1, fo: 0.8 },
+    fur: 3, famp: 0.062, fsp: 0.09, fChest: 1.1, fBelly: 1.4, fRump: 1.1, cheek: 0.9, beard: 0.85, bow: 1, legFur: 3, skirt: 1, nap: 'curl' },
+  // Alaskan Malamute: bigger, heavier, woollier Arctic freight dog with broad skull, rounded ears, huge curled plume tail
+  malamute: { len: 1.14, chest: 0.52, tuck: 0.06, hip: 0.9, bone: 0.098, neckL: 0.31, neckA: 52, neckW: 0.24, hr: 0.195, sl: 1.02, sh: 0.98, ml: 0.95, mt: -0.34, mtip: -0.12, lip: 0.5, lipT: 0.42, jd: 0.28,
+    ear: { k: 'erect', len: 0.98, w: 0.78, x: -0.22, y: -0.74, tilt: 4, round: 0.32 }, tail: { k: 'plume', len: 0.72, w: 0.145, a: 105, curl: 155, fu: 1, fo: 0.7 },
+    fur: 4, famp: 0.052, fsp: 0.1, fBack: 0.4, fChest: 1.25, fBelly: 0.8, fRump: 1.1, cheek: 1.2, legFur: 3, nap: 'curl' },
+  // Akita Inu: large, heavy-boned Japanese spitz; broad bear skull, small thick forward-pitched ears, massive curled tail
+  akita: { len: 1.1, chest: 0.51, tuck: 0.08, hip: 0.88, bone: 0.096, neckL: 0.3, neckA: 56, neckW: 0.24, hr: 0.205, sl: 1.04, sh: 0.96, ml: 0.86, mt: -0.34, mtip: -0.12, lip: 0.48, lipT: 0.4, jd: 0.28,
+    ear: { k: 'erect', len: 0.85, w: 0.72, x: -0.14, y: -0.76, tilt: -14, round: 0.22 }, tail: { k: 'brush', len: 0.68, w: 0.135, a: 112, curl: 200 },
+    fur: 1, famp: 0.048, fsp: 0.09, fChest: 1.0, fBelly: 0.5, fRump: 0.95, cheek: 1.0, nap: 'curl' },
+  // Chow Chow: square, plush lion-ruffed bear; small thick rounded ears, deep broad muzzle, tight curled plume tail, blue-black tongue
+  chow: { len: 1.02, chest: 0.55, tuck: 0.02, hip: 0.92, fore: 0.24, bone: 0.102, ang: 0.65, neckL: 0.26, neckA: 56, neckW: 0.3, hr: 0.24, sl: 1.02, sh: 1.0, ml: 0.65, mt: -0.26, mtip: -0.1, lip: 0.58, lipT: 0.52, flew: 0.12, jd: 0.32,
+    ex: 0.48, ey: -0.2, es: 0.14, wrinkle: 0.6,
+    ear: { k: 'erect', len: 0.66, w: 0.62, x: -0.15, y: -0.8, tilt: -10, round: 0.45 }, tail: { k: 'plume', len: 0.62, w: 0.15, a: 122, curl: 145, fu: 1, fo: 0.8 },
+    fur: 4, famp: 0.06, fsp: 0.11, fBack: 0.65, fChest: 1.4, fBelly: 0.7, fRump: 1.1, cheek: 1.3, legFur: 3, nap: 'curl' },
+  // Australian Cattle Dog (Blue/Red Heeler): compact muscular herder, broad skull, medium pricked ears, low brush tail
+  heeler: { len: 1.12, chest: 0.5, tuck: 0.09, hip: 0.88, bone: 0.082, neckL: 0.31, neckA: 48, neckW: 0.21, hr: 0.20, sl: 1.0, sh: 0.94, ml: 0.92, mt: -0.32, mtip: -0.1, lip: 0.44, lipT: 0.36, jd: 0.26,
+    ear: { k: 'erect', len: 1.08, w: 0.74, x: -0.2, y: -0.72, tilt: 6, round: 0.16 }, tail: { k: 'brush', len: 0.62, w: 0.08, a: -42, curl: 28 },
+    fur: 1, famp: 0.025, fsp: 0.08, fChest: 0.65, fBelly: 0.3, fRump: 0.6, cheek: 0.4 },
+  // Whippet: graceful medium sighthound; deep chest, arched loin, long slender legs, rose ears, curved whip tail
+  whippet: { len: 1.06, chest: 0.49, tuck: 0.28, hip: 0.74, croup: 0.96, fore: 0.12, dip: -0.1, bone: 0.05, ang: 1.35, neckL: 0.44, neckA: 46, neckW: 0.135, hr: 0.165, sl: 1.05, sh: 0.84, ml: 1.32, mt: -0.22, mtip: -0.06, lip: 0.38, lipT: 0.32, jd: 0.2,
+    ex: 0.44, ey: -0.2, es: 0.18, gal: 1.25,
+    ear: { k: 'rose', len: 0.75, w: 0.54, x: -0.5, y: -0.54 }, tail: { k: 'whip', len: 0.74, w: 0.044, a: -54, curl: 52 }, nap: 'curl' },
+  // Weimaraner: athletic Silver Ghost pointer; sleek smooth coat, noble head, long velvety drop ears, amber eyes
+  weimaraner: { len: 1.08, chest: 0.47, tuck: 0.16, hip: 0.82, bone: 0.072, ang: 1.15, neckL: 0.42, neckA: 52, neckW: 0.165, hr: 0.175, sl: 1.05, sh: 0.92, ml: 1.22, mt: -0.32, mtip: -0.1, lip: 0.52, lipT: 0.44, flew: 0.08, jd: 0.26,
+    ex: 0.46, ey: -0.24, es: 0.17,
+    ear: { k: 'drop', len: 1.48, w: 0.72, x: -0.32, y: -0.45, lobe: 0.4 }, tail: { k: 'whip', len: 0.65, w: 0.056, a: 8, curl: 18 } },
+  // Newfoundland: massive fluffy water-rescue bear; broad skull, heavy bone, thick double coat, broad feathered tail
+  newfoundland: { len: 1.14, chest: 0.55, tuck: 0.03, hip: 0.92, fore: 0.22, bone: 0.114, neckL: 0.29, neckA: 44, neckW: 0.26, hr: 0.21, sl: 1.06, sh: 1.02, dome: 0.08, ml: 0.88, mt: -0.34, mtip: -0.14, lip: 0.64, lipT: 0.56, flew: 0.18, jd: 0.32,
+    ear: { k: 'drop', len: 1.15, w: 0.76, x: -0.34, y: -0.46, fur: 1, lobe: 0.3 }, tail: { k: 'plume', len: 0.76, w: 0.115, a: -38, curl: 28, fu: 1, fo: 0.45 },
+    fur: 1, famp: 0.055, fsp: 0.085, fBack: 0.4, fChest: 1.2, fBelly: 1.0, fRump: 1.15, cheek: 0.8, legFur: 1 },
+  // Papillon: dainty toy spaniel with huge fringed butterfly-wing ears, silky feathered coat, high plumed tail
+  papillon: { len: 1.1, chest: 0.48, tuck: 0.1, bone: 0.055, neckL: 0.32, neckA: 56, neckW: 0.16, hr: 0.265, sl: 0.96, sh: 0.94, dome: 0.08, ml: 0.68, mt: -0.22, mtip: -0.05, lip: 0.36, lipT: 0.3, jd: 0.2,
+    ex: 0.46, ey: -0.14, es: 0.21,
+    ear: { k: 'erect', len: 1.65, w: 1.08, x: -0.24, y: -0.62, tilt: 22, round: 0.48 }, tail: { k: 'plume', len: 0.74, w: 0.11, a: 112, curl: 95, fu: 1, fo: 0.65 },
+    fur: 3, famp: 0.048, fsp: 0.08, fChest: 1.1, fBelly: 0.9, fRump: 1.0, legFur: 1, nap: 'curl' },
+  // Shar Pei: compact velvety wrinkled guardian; broad hippo-muzzle, tiny folded forward ears, high curled tail, blue-black tongue
+  sharpei: { len: 1.02, chest: 0.54, tuck: 0.06, hip: 0.86, bone: 0.09, neckL: 0.27, neckA: 52, neckW: 0.26, hr: 0.245, sl: 1.04, sh: 0.98, ml: 0.76, mt: -0.22, mtip: -0.06, lip: 0.62, lipT: 0.58, flew: 0.18, jd: 0.34,
+    ex: 0.46, ey: -0.22, es: 0.13, wrinkle: 1, droop: 0.3,
+    ear: { k: 'button', len: 0.45, w: 0.42, x: -0.22, y: -0.78 }, tail: { k: 'whip', len: 0.56, w: 0.085, a: 118, curl: 220 } },
+  // Shetland Sheepdog (Sheltie): miniature Lassie with refined fox muzzle, lush snowy mane/ruff, tipped ears, low plumed tail
+  sheltie: { len: 1.15, chest: 0.5, tuck: 0.08, bone: 0.064, neckL: 0.36, neckA: 54, neckW: 0.21, hr: 0.195, sl: 1.0, sh: 0.9, ml: 1.25, mt: -0.32, mtip: -0.1, lip: 0.38, lipT: 0.3, jd: 0.22,
+    ear: { k: 'tipped', len: 1.05, w: 0.68, x: -0.22, y: -0.72, tilt: 6 }, tail: { k: 'plume', len: 0.76, w: 0.095, a: -45, curl: 55, fu: 1, fo: 0.3 },
+    fur: 1, famp: 0.055, fsp: 0.08, fChest: 1.4, fBelly: 1.1, fRump: 1.2, cheek: 0.8, legFur: 1, nap: 'curl' },
+  // Maltese: tiny pure-white silky lap dog, floor-length coat, dark button eyes, red topknot bow, plumed tail over back
+  maltese: { len: 1.14, chest: 0.68, tuck: 0, hip: 0.9, bone: 0.058, neckL: 0.26, neckA: 58, neckW: 0.2, hr: 0.275, sl: 0.96, sh: 0.98, dome: 0.06, ml: 0.52, mt: -0.16, mtip: -0.04, lip: 0.36, lipT: 0.3, jd: 0.2,
+    ex: 0.44, ey: -0.14, es: 0.21,
+    ear: { k: 'drop', len: 1.5, w: 0.82, x: -0.34, y: -0.4, fur: 3 }, tail: { k: 'plume', len: 0.62, w: 0.11, a: 112, curl: 95, fu: 1, fo: 0.7 },
+    fur: 3, famp: 0.055, fsp: 0.085, fChest: 1.0, fBelly: 1.45, fRump: 1.1, cheek: 0.7, beard: 0.75, bow: 1, legFur: 3, skirt: 1, nap: 'curl' },
   // ---- crosses (see DA_CROSS below: they start from a blend of the parents) ----
   chiweenie: { len: 1.6, chest: 0.56, fore: 0.2, ear: { k: 'erect', len: 1.35, w: 0.88, x: -0.3, y: -0.6, tilt: 32 }, tail: { k: 'whip', len: 0.8, w: 0.055, a: 25, curl: 35 }, nap: 'curl' },
   mutt: { len: 1.12, chest: 0.5, tuck: 0.1, bone: 0.075, neckL: 0.33, neckA: 50, neckW: 0.19, hr: 0.19, ml: 0.95, mt: -0.3, mtip: -0.08, lip: 0.48, lipT: 0.4, flew: 0.04, jd: 0.26,
@@ -310,15 +382,15 @@ var DA_B = {
 var DA_CROSS = {
   cavapoo: ['cavalier', 'poodle', 0.35, { fur: 2, famp: 0.04, fsp: 0.085, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, skirt: 0, topknot: 0.4, beard: 0.45, ml: 0.68, len: 1.06,
     ear: { k: 'drop', len: 1.55, w: 0.85, x: -0.4, y: -0.42, fur: 2 }, tail: { k: 'plume', len: 0.55, w: 0.07, a: 40, curl: 40, fu: 0.9, fo: 0.4 }, nap: 'curl' }],
-  goldendoodle: ['golden', 'poodle', 0.45, { fur: 2, famp: 0.038, fsp: 0.095, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.8, fringe: 1, topknot: 0.3,
-    ear: { k: 'drop', len: 1.35, w: 0.7, x: -0.42, y: -0.38, fur: 2 }, tail: { k: 'plume', len: 0.66, w: 0.08, a: 24, curl: 40, fu: 1, fo: 0.5 } }],
+  goldendoodle: ['golden', 'poodle', 0.45, { fur: 2, famp: 0.032, fsp: 0.095, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.8, fringe: 1, topknot: 0.3,
+    ear: { k: 'drop', len: 1.35, w: 0.7, x: -0.42, y: -0.38, fur: 2 }, tail: { k: 'plume', len: 0.64, w: 0.072, a: 14, curl: 44, fu: 0.9, fo: 0.4 } }],
   maltipoo: ['poodle', 'poodle', 0, { len: 1.04, chest: 0.56, tuck: 0.05, bone: 0.062, neckL: 0.26, neckA: 60, neckW: 0.2, hr: 0.26, sl: 0.95, sh: 0.98, dome: 0.06, ml: 0.52, mt: -0.18, mtip: -0.05, lip: 0.38, lipT: 0.32, jd: 0.22,
-    ex: 0.44, ey: -0.16, es: 0.2, fur: 2, famp: 0.05, fsp: 0.095, legFur: 2, topknot: 0.8, beard: 0.6,
+    ex: 0.44, ey: -0.16, es: 0.2, fur: 2, famp: 0.045, fsp: 0.095, legFur: 2, topknot: 0.8, beard: 0.6,
     ear: { k: 'drop', len: 1.4, w: 0.85, x: -0.38, y: -0.42, fur: 2 }, tail: { k: 'plume', len: 0.5, w: 0.08, a: 82, curl: 70, fu: 1, fo: 0.8 }, nap: 'curl' }],
-  bernedoodle: ['bernese', 'poodle', 0.35, { fur: 2, famp: 0.04, fsp: 0.1, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.55, topknot: 0.25,
-    ear: { k: 'drop', len: 1.25, w: 0.72, x: -0.38, y: -0.45, fur: 2 }, tail: { k: 'plume', len: 0.7, w: 0.085, a: 8, curl: 35, fu: 1, fo: 0.5 } }],
-  sheepadoodle: ['poodle', 'bernese', 0.45, { fur: 2, famp: 0.05, fsp: 0.1, fBack: 1, fChest: 1.1, fBelly: 1.1, fRump: 1.1, legFur: 2, beard: 0.9, fringe: 1.3, topknot: 0.5, cheek: 0.8, bone: 0.085, ml: 0.85,
-    ear: { k: 'drop', len: 1.3, w: 0.8, x: -0.4, y: -0.42, fur: 2 }, tail: { k: 'plume', len: 0.6, w: 0.1, a: 10, curl: 30, fu: 1, fo: 0.6 } }],
+  bernedoodle: ['bernese', 'poodle', 0.35, { fur: 2, famp: 0.035, fsp: 0.1, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.55, topknot: 0.25,
+    ear: { k: 'drop', len: 1.25, w: 0.72, x: -0.38, y: -0.45, fur: 2 }, tail: { k: 'plume', len: 0.66, w: 0.078, a: 6, curl: 38, fu: 0.9, fo: 0.4 } }],
+  sheepadoodle: ['poodle', 'bernese', 0.45, { fur: 2, famp: 0.04, fsp: 0.1, fBack: 1, fChest: 1.1, fBelly: 1.1, fRump: 1.1, legFur: 2, beard: 0.9, fringe: 1.3, topknot: 0.5, cheek: 0.8, bone: 0.085, ml: 0.85,
+    ear: { k: 'drop', len: 1.3, w: 0.8, x: -0.4, y: -0.42, fur: 2 }, tail: { k: 'plume', len: 0.58, w: 0.085, a: 12, curl: 40, fu: 0.9, fo: 0.45 } }],
   chiweenie: ['chihuahua', 'dachshund', 0.45, {}],
   aussiedoodle: ['aussie', 'poodle', 0.4, { fur: 2, famp: 0.036, fsp: 0.09, fBack: 1, fChest: 1, fBelly: 1, fRump: 1, legFur: 2, beard: 0.6, topknot: 0.3,
     ear: { k: 'drop', len: 1.25, w: 0.7, x: -0.38, y: -0.48, fur: 2 }, tail: { k: 'plume', len: 0.55, w: 0.075, a: 45, curl: 45, fu: 1, fo: 0.5 } }]
@@ -1181,6 +1253,15 @@ function DA_bodyMarks(c) {
       c.fillStyle = Q.light; c.beginPath(); DA_cpoly(c, DA_C_BIB_RIM); DA_npoly(c, DA_N_COLLAR); c.fill(); break;
     case 'parti':
       c.fillStyle = co.mark ? Q.mark : Q.base; c.beginPath(); DA_uell(c, 0.45 + DA_rnd(seed) * 0.2, -0.6, 0.36, 0.95); DA_uell(c, -0.35, -0.3, 0.3, 0.9); DA_npoly(c, DA_N_TOP); c.fill(); break;
+    case 'stbernard':
+      c.fillStyle = Q.mark; c.beginPath(); DA_upoly(c, DA_M_SADDLE_BIG); c.fill();
+      c.fillStyle = Q.light; c.beginPath(); DA_cpoly(c, DA_C_BIB_RIM); DA_npoly(c, DA_N_COLLAR); DA_upoly(c, DA_M_UNDER); DA_cpoly(c, DA_C_UNDER); c.fill();
+      break;
+    case 'heeler':
+      DA_blobs(c, DA_mix(Q.base, Q.light, 0.55), seed + 9, 10, 0.06, 0.11);
+      DA_blobs(c, DA_mix(Q.base, Q.mark, 0.55), seed + 23, 9, 0.05, 0.1);
+      c.fillStyle = co.tan || '#c77c3e'; c.beginPath(); DA_cpoly(c, DA_C_BIB); DA_upoly(c, DA_M_UNDER_LOW); c.fill();
+      break;
     case 'alfie':
       c.fillStyle = Q.mark; c.beginPath();
       DA_uell(c, 0.1, -0.52, 0.36, 0.72);
@@ -1314,6 +1395,17 @@ function DA_headMarks(c) {
       c.fill(); break;
     case 'boston':
       c.fillStyle = Q.light; blaze(0.06); break;
+    case 'stbernard':
+      c.fillStyle = '#261d19'; c.beginPath(); c.ellipse(ex + 0.04, ey + 0.04, b.es * 2.15, b.es * 1.9, 0, 0, DA_TAU); c.fill();
+      c.fillStyle = Q.light; blaze(0.06);
+      c.beginPath(); c.ellipse(sl * 0.62, b.lip + 0.12, 0.72, 0.45, -0.1, 0, DA_TAU); c.fill();
+      break;
+    case 'heeler':
+      c.fillStyle = Q.mark; c.beginPath(); c.ellipse(ex + 0.02, ey + 0.02, b.es * 2.1, b.es * 1.9, 0, 0, DA_TAU); c.fill();
+      c.fillStyle = Q.light; c.beginPath(); c.ellipse(-0.08, -sh * 0.72, 0.24, 0.18, 0, 0, DA_TAU); c.fill();
+      c.fillStyle = co.tan || '#c77c3e'; c.beginPath(); c.ellipse(sl * 0.52, b.lip * 0.72, 0.42, 0.34, -0.2, 0, DA_TAU);
+      c.moveTo(ex + 0.18, ey - b.es - 0.18); c.ellipse(ex + 0.04, ey - b.es - 0.18, 0.14, 0.1, -0.2, 0, DA_TAU); c.fill();
+      break;
     case 'alfie':
       c.fillStyle = '#332016'; c.beginPath(); c.ellipse(ex + 0.02, ey + 0.02, b.es * 1.9, b.es * 1.65, -0.1, 0, DA_TAU); c.fill();
       c.fillStyle = Q.light; blaze(0.06);

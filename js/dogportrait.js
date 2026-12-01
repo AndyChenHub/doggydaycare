@@ -276,28 +276,28 @@ var DP_SPECS = {
     ear: { type: 'erect', bx: 15.5, by: -11.5, hw: 10.5, tx: 23.5, ty: -41, round: 0.5, fluff: 0 }, neck: [19, 30], fur: 'fluffy', cheek: [2, 6, 5] },
   shiba: { hy: 48, hs: 1.05, sk: [26, 18.5, 16.5, 1.0, 12, 3], eye: [10, -3.5, 3.3, 0.6, 0.3, 0.3], mz: [5.5, -2.5, 9.4, 7.5, 14.5], nose: [4.7, 3.7], jaw: [6.8, 7.5],
     ear: { type: 'erect', bx: 16.5, by: -13, hw: 7.8, tx: 20.5, ty: -33, round: 0.25, fluff: 0, thick: 1 }, neck: [20, 31], fur: 'fluffy', cheek: [2, 5, 8] },
-  dachshund: { hy: 40, hs: 1.12, sk: [19, 20.5, 14.5, 0.8, 12, -1], eye: [8.2, -6, 3.5, 0.85, 0.05, 0], mz: [4.8, -7, 8.6, 14.5, 22], nose: [5, 4], jaw: [6.3, 7.5],
-    ear: { type: 'drop', ax: 16, ay: -12.5, w: 10, wb: 13.5, len: 35, out: 6, lift: 2 }, neck: [13, 26], fur: 'smooth' },
+  dachshund: { hy: 42, hs: 1.12, sk: [19.5, 20.5, 15.5, 0.84, 12, -1], eye: [8.4, -3.5, 3.9, 0.9, 0.04, 0], mz: [5.2, -4.5, 9.2, 11.5, 19], nose: [5.2, 4.1], jaw: [6.8, 7.5],
+    ear: { type: 'drop', ax: 16.5, ay: -12, w: 10.5, wb: 13.5, len: 33, out: 6, lift: 2 }, neck: [13.5, 26], fur: 'smooth' },
   pug: { hy: 45, hs: 1.08, sk: [27, 22, 21, 1.0, 20, 4], eye: [12.5, -0.5, 5.2, 1, 0, 0], mz: [9.5, 1, 14, 5, 15.5], nose: [4.6, 3.2], jaw: [10.5, 5],
     ear: { type: 'button', fx: 20.5, fy: -17, fw: 7, tx: 27.5, ty: -3 }, neck: [21, 32], fur: 'smooth', wrinkles: 2, flat: 1, maskUp: 1 },
   frenchie: { hy: 53, hs: 0.98, sk: [26, 19.5, 20.5, 1.08, 20, 3], eye: [12.8, 0.5, 4.5, 1, 0, 0], mz: [9.5, 2, 15, 6.5, 17.5], nose: [5.4, 3.6], jaw: [11.5, 5.5],
     ear: { type: 'erect', bx: 15.5, by: -14, hw: 11.5, tx: 21, ty: -42, round: 0.9, fluff: 0, pink: 1 }, neck: [22, 32], fur: 'smooth', wrinkles: 1, flat: 1, maskUp: 0.35 },
-  chihuahua: { hy: 53, hs: 1.0, sk: [22.5, 23.5, 14.5, 0.86, 8, -4], eye: [10.8, 0, 5.2, 1, 0.04, 0], mz: [4, 2, 7.4, 8.5, 14], nose: [3.6, 2.9], jaw: [5, 5],
-    ear: { type: 'erect', bx: 17, by: -13, hw: 10.5, tx: 37, ty: -38, round: 0.3, fluff: 0, pink: 1 }, neck: [11, 24], fur: 'smooth' },
+  chihuahua: { hy: 53, hs: 1.0, sk: [22.5, 23, 15, 0.88, 9, -3], eye: [10.6, 0, 5.3, 1, 0.04, 0], mz: [4.2, 2, 7.4, 8.5, 14], nose: [3.6, 2.9], jaw: [5.2, 5],
+    ear: { type: 'erect', bx: 16.5, by: -13, hw: 10.2, tx: 32, ty: -39, round: 0.28, fluff: 0, pink: 1 }, neck: [11, 24], fur: 'smooth' },
   schnauzer: { hy: 46, hs: 1.06, sk: [20, 20.5, 12, 1.02, 14, -2], eye: [8.6, -3.5, 3.4, 0.9, 0, 0], mz: [6, -1, 13.5, 6.5, 15], nose: [5.6, 4.2], jaw: [10.5, 6],
     ear: { type: 'button', fx: 15, fy: -18, fw: 7.5, tx: 24, ty: -4 }, neck: [15, 28], fur: 'wire', beard: 1, brows: 1 },
-  pomeranian: { hy: 52, hs: 1.0, sk: [19.5, 16.5, 13.5, 0.95, 10, 1], eye: [8.4, -1.5, 3.8, 1, 0.04, 0], mz: [4.4, 0, 7.8, 6.2, 12], nose: [3.9, 3.1], jaw: [5.6, 5.5],
-    ear: { type: 'erect', bx: 11.5, by: -12, hw: 6.5, tx: 15.5, ty: -30, round: 0.25, fluff: 1 }, neck: [22, 31], fur: 'fluffy', cheek: [2, 6, 3], ruff: { cy: 3, rx: 36, ry: 33, n: 13, d: 7, big: 1 } },
+  pomeranian: { hy: 51, hs: 1.02, sk: [20, 17, 14, 0.95, 10.5, 1], eye: [8.6, -1.5, 4.1, 1, 0.04, 0], mz: [4.4, 0, 7.8, 6.2, 12], nose: [3.9, 3.1], jaw: [5.6, 5.5],
+    ear: { type: 'erect', bx: 11.5, by: -12, hw: 6.4, tx: 16.5, ty: -31, round: 0.22, fluff: 1 }, neck: [22, 31], fur: 'fluffy', cheek: [2, 5.5, 3], ruff: { cy: 5, rx: 30, ry: 27, n: 15, d: 3.6, big: 1, curl: 1 } },
   yorkie: { hy: 52, hs: 1.05, sk: [19, 17.5, 14, 0.95, 10, 0], eye: [8, -0.5, 3.9, 1, 0, 0], mz: [4.6, 1, 8, 7.5, 13.5], nose: [4, 3.2], jaw: [5.6, 5.5],
     ear: { type: 'erect', bx: 13, by: -12, hw: 7, tx: 20, ty: -33, round: 0.2, fluff: 0 }, neck: [15, 31], fur: 'silky', silk: 1 },
   labradoodle: { hy: 44, hs: 1.08, sk: [24.5, 22.5, 19, 0.95, 15, 1], eye: [10, -2.5, 3.8, 1, 0, 0], mz: [7, -2, 13, 8.5, 18], nose: [5.9, 4.6], jaw: [9, 7.5],
     ear: { type: 'shaggy', ax: 22.5, ay: -13, w: 12.5, len: 30 }, top: { type: 'fringe' }, neck: [19, 32], fur: 'shaggy', skullFur: 'tuft', mzFur: 1 },
   cockapoo: { hy: 44, hs: 1.06, sk: [22, 21, 17, 0.95, 13, 1], eye: [9.6, -1.5, 4.5, 1, 0, 0], mz: [6, -1, 11.5, 7.5, 15.5], nose: [5, 4], jaw: [7.5, 6.5],
     ear: { type: 'curly', cx: 24, cy: 12, rx: 10, ry: 21, n: 10, low: 1 }, top: { type: 'curls' }, neck: [16, 29], fur: 'curly', skullFur: 'curl' },
-  puggle: { hy: 42, hs: 1.12, sk: [24.5, 21.5, 19.5, 0.97, 16, 3], eye: [11.2, -1.5, 4.7, 1, 0, 0], mz: [8, -0.5, 12.5, 7, 16], nose: [5.2, 3.8], jaw: [9.2, 6.5],
-    ear: { type: 'drop', ax: 20.5, ay: -13.5, w: 10.5, wb: 10, len: 25, out: 4, lift: 3 }, neck: [18, 30], fur: 'smooth', wrinkles: 1, maskUp: 0.15 },
-  pomsky: { hy: 52, hs: 1.04, sk: [20.5, 17, 14, 0.92, 10, 0], eye: [8.6, -2.5, 3.8, 0.7, 0.18, 0], mz: [5, -1.5, 8.6, 7.5, 14], nose: [4.2, 3.4], jaw: [6.2, 7],
-    ear: { type: 'erect', bx: 12.5, by: -12, hw: 7.2, tx: 15.5, ty: -33, round: 0.2, fluff: 1 }, neck: [22, 31], fur: 'fluffy', cheek: [2, 6, 4], ruff: { cy: 6, rx: 31, ry: 27, n: 12, d: 6.5, big: 1 } },
+  puggle: { hy: 42, hs: 1.12, sk: [24, 21.5, 19, 0.95, 15.5, 2], eye: [10.8, -1.5, 4.8, 1, 0, 0], mz: [7.6, -1, 12.2, 7.2, 16], nose: [5.2, 3.8], jaw: [9, 6.5],
+    ear: { type: 'drop', ax: 20, ay: -12.5, w: 10.5, wb: 11.5, len: 28, out: 4.5, lift: 2.5 }, neck: [17, 30], fur: 'smooth', wrinkles: 1, maskUp: 0.15 },
+  pomsky: { hy: 50, hs: 1.04, sk: [21.5, 17.5, 14.5, 0.92, 10.5, 0], eye: [9.0, -2.5, 3.9, 0.72, 0.18, 0], mz: [5.2, -1.5, 8.8, 7.5, 14.2], nose: [4.3, 3.5], jaw: [6.4, 7],
+    ear: { type: 'erect', bx: 12.5, by: -12, hw: 7.4, tx: 16, ty: -34, round: 0.2, fluff: 1 }, neck: [20, 31], fur: 'fluffy', cheek: [3, 7, 3], ruff: { cy: 20, rx: 28, ry: 17, n: 12, d: 4.2, jit: 0.15 } },
   // ---------- third batch ----------
   cavalier: { hy: 44, hs: 1.04, sk: [22, 21, 16, 0.92, 12, 1], eye: [10.2, -1.5, 4.9, 1, 0, 0], mz: [5.6, -1, 10.4, 7.5, 15], nose: [5, 3.9], jaw: [7.4, 6.5],
     ear: { type: 'drop', ax: 18.5, ay: -15.5, w: 12, wb: 16, len: 41, out: 6.5, lift: 3, feather: 1, wavy: 1 }, neck: [16, 29], fur: 'fluffy', cheek: [2, 6, 6] },
@@ -305,31 +305,31 @@ var DP_SPECS = {
     ear: { type: 'drop', ax: 18, ay: -19, w: 8.5, wb: 6.5, len: 17, out: 4.5, lift: 4.5 }, neck: [17, 31], fur: 'smooth', wrinkles: 1, flews: 1.1, underbite: 1, flat: 1 },
   aussie: { hy: 47, hs: 1.04, sk: [22, 19.5, 16, 0.86, 13, 0], eye: [9.2, -3.5, 3.8, 0.8, 0.1, 0], mz: [5.8, -4, 10, 10.5, 18.5], nose: [5.2, 4.1], jaw: [7.4, 8.5],
     ear: { type: 'tipped', bx: 15, by: -13, hw: 9.5, tx: 23, ty: -35, fold: 0.42 }, neck: [19, 31], fur: 'fluffy', cheek: [3, 8.5, 2], ruff: { cy: 25, rx: 28, ry: 15, n: 11, d: 5, jit: 0.15 } },
-  bulldog: { hy: 47, hs: 1.0, sk: [30, 21, 15, 0.98, 24, 3], eye: [14.5, 0, 4.2, 1, 0, 0.1], mz: [10, 2, 15.5, 5.5, 14.5], nose: [6.2, 3.9], jaw: [17.5, 4.5],
-    ear: { type: 'rose', bx: 20, by: -17, tx: 33.5, ty: -16, hw: 7 }, neck: [28, 38], fur: 'smooth', wrinkles: 2, flews: 2.2, underbite: 1.4 },
-  greyhound: { hy: 40, hs: 1.08, sk: [16.5, 20, 16, 0.7, 9, -3], eye: [8, -6.5, 3.3, 0.7, 0.14, 0], mz: [4.1, -8.5, 6.9, 15.5, 22.5], nose: [4.3, 3.6], jaw: [5.2, 7],
-    ear: { type: 'rose', bx: 11, by: -17, tx: 23, ty: -18, hw: 5.5 }, neck: [11.5, 28], fur: 'smooth' },
+  bulldog: { hy: 46, hs: 1.02, sk: [27.5, 20.5, 17, 0.92, 21.5, 3], eye: [13, -1, 4.4, 1, 0, 0.08], mz: [9.5, 1.5, 14.5, 5.5, 14.5], nose: [5.8, 3.8], jaw: [15.5, 5],
+    ear: { type: 'rose', bx: 20.5, by: -15, tx: 31, ty: -12, hw: 7.5 }, neck: [24, 36], fur: 'smooth', wrinkles: 2, flews: 1.45, underbite: 1.0 },
+  greyhound: { hy: 42, hs: 1.08, sk: [18.5, 20, 15.5, 0.78, 10.5, -2], eye: [8.4, -4.5, 3.8, 0.76, 0.12, 0], mz: [4.6, -6, 7.8, 12.5, 19.5], nose: [4.5, 3.7], jaw: [5.8, 7],
+    ear: { type: 'rose', bx: 12.5, by: -16.5, tx: 24.5, ty: -17, hw: 5.8 }, neck: [13, 27], fur: 'smooth' },
   jackrussell: { hy: 48, hs: 1.03, sk: [21.5, 19.5, 15.5, 0.9, 11.5, 0], eye: [9.3, -2.5, 3.8, 0.9, 0.06, 0], mz: [5.5, -3, 9.8, 9, 16.5], nose: [5, 4], jaw: [7.2, 7.5],
     ear: { type: 'button', fx: 15.5, fy: -17, fw: 7.5, tx: 25, ty: -4 }, neck: [15, 28], fur: 'smooth' },
-  samoyed: { hy: 47, hs: 1.02, sk: [22, 19.5, 15, 0.92, 11, 0], eye: [9.4, -3, 3.4, 0.62, 0.18, 0.25], mz: [5.5, -3, 9.6, 8.5, 15.5], nose: [4.8, 3.9], jaw: [7, 7.5],
-    ear: { type: 'erect', bx: 14, by: -14, hw: 8, tx: 18.5, ty: -35, round: 0.35, fluff: 1, thick: 1 }, neck: [22, 33], fur: 'fluffy', cheek: [3, 8, 3], smile: 1.5, rims: 1,
-    ruff: { cy: 13, rx: 33, ry: 27, n: 15, d: 6.5, big: 1 } },
-  greatdane: { hy: 38, hs: 1.08, sk: [20, 23, 19, 1.1, 16, -3], eye: [9.4, -8.5, 3.5, 0.85, 0.06, 0], mz: [10, -9.5, 13.5, 12.5, 25], nose: [6.8, 5.1], jaw: [11.5, 8],
-    ear: { type: 'drop', ax: 16.5, ay: -20.5, w: 9.5, wb: 8, len: 22, out: 4.5, lift: 4.5 }, neck: [15, 30], fur: 'smooth', flews: 1.2, maskUp: 0.35 },
+  samoyed: { hy: 47, hs: 1.02, sk: [22.5, 19.5, 15.5, 0.92, 11.5, 0], eye: [9.5, -3, 3.6, 0.65, 0.18, 0.22], mz: [5.5, -3, 9.6, 8.5, 15.5], nose: [4.9, 3.9], jaw: [7.2, 7.5],
+    ear: { type: 'erect', bx: 14, by: -14, hw: 8.2, tx: 18.5, ty: -35, round: 0.35, fluff: 1, thick: 1 }, neck: [22, 33], fur: 'fluffy', cheek: [3, 7, 3], smile: 1.5, rims: 1,
+    ruff: { cy: 14, rx: 31, ry: 25, n: 16, d: 3.6, big: 1, curl: 1 } },
+  greatdane: { hy: 41, hs: 1.08, sk: [22, 22, 18, 1.02, 15.5, -1], eye: [9.8, -5.5, 3.9, 0.86, 0.05, 0], mz: [8.8, -6.5, 13, 10, 20.5], nose: [6.4, 4.8], jaw: [10.5, 8],
+    ear: { type: 'drop', ax: 18, ay: -18, w: 10.5, wb: 8.5, len: 26, out: 5, lift: 4 }, neck: [16, 31], fur: 'smooth', flews: 0.9, maskUp: 0.18 },
   cocker: { hy: 42, hs: 1.08, sk: [21, 22, 16, 0.92, 11, 0], eye: [9.6, -2, 4.8, 1, 0, 0], mz: [5.6, -2.5, 10.2, 8.5, 16.5], nose: [5.4, 4.2], jaw: [7.6, 7],
     ear: { type: 'drop', ax: 18.5, ay: -10, w: 12.5, wb: 17, len: 43, out: 6, lift: 2.5, feather: 1 }, neck: [15, 29], fur: 'fluffy', cheek: [2, 6, 6] },
   boston: { hy: 51, hs: 1.0, sk: [24, 20, 18, 1.05, 17, 2], eye: [12, -1, 5.3, 1, 0, 0], mz: [8, 1.5, 12.5, 6, 14.5], nose: [5.2, 3.6], jaw: [9.5, 5],
     ear: { type: 'erect', bx: 16.5, by: -12.5, hw: 10.5, tx: 28, ty: -40, round: 0.55, fluff: 0, pink: 1 }, neck: [18, 30], fur: 'smooth', flat: 1 },
   rottweiler: { hy: 43, hs: 1.1, sk: [26, 22, 19, 1.0, 16, 1], eye: [10.5, -4, 3.5, 0.78, 0.06, 0], mz: [8.5, -4, 13.5, 8.5, 18.5], nose: [6.6, 4.9], jaw: [10.5, 8],
     ear: { type: 'drop', ax: 20, ay: -17, w: 10.5, wb: 8, len: 21, out: 5, lift: 4 }, neck: [20, 34], fur: 'smooth', flews: 0.6 },
-  bichon: { hy: 50, hs: 0.98, sk: [19, 17, 13.5, 0.95, 10, 0], eye: [8.2, -1, 4.1, 1, 0, 0], mz: [4.6, 0, 8.2, 6.5, 12.5], nose: [4.3, 3.4], jaw: [5.6, 5.5],
-    ear: { type: 'none' }, neck: [18, 30], fur: 'curly', skullFur: 'curl', mzFur: 1, rims: 1,
-    ruff: { cy: -2, rx: 36, ry: 36, n: 15, d: 6, big: 1, curl: 1 } },
-  basset: { hy: 38, hs: 1.08, sk: [20, 22, 16, 0.8, 13, 0], eye: [9.4, -3.5, 3.8, 0.9, 0, 0], droopy: 1, mz: [7, -4, 12.5, 10.5, 19.5], nose: [6.4, 4.7], jaw: [9, 7],
-    ear: { type: 'drop', ax: 16.5, ay: -8, w: 11, wb: 17, len: 58, out: 7, lift: 2 }, neck: [16, 32], fur: 'smooth', flews: 1.4, wrinkles: 1 },
-  westie: { hy: 50, hs: 1.0, sk: [19, 17, 13, 0.95, 11, 0], eye: [8.2, -2, 3.4, 0.95, 0, 0], mz: [5, -1, 9, 6.5, 13], nose: [4.7, 3.7], jaw: [6.5, 5.5],
-    ear: { type: 'erect', bx: 12, by: -13, hw: 6.2, tx: 15.5, ty: -33, round: 0.15, fluff: 1 }, neck: [17, 30], fur: 'wire', skullFur: 'tuft', mzFur: 1, rims: 1,
-    ruff: { cy: 2, rx: 33, ry: 30, n: 14, d: 6.5, big: 1 } },
+  bichon: { hy: 49, hs: 1.0, sk: [20, 18, 14.5, 0.95, 11, 0], eye: [8.4, -1, 4.3, 1, 0, 0], mz: [4.8, 0, 8.4, 6.5, 12.8], nose: [4.6, 3.6], jaw: [6, 5.5],
+    ear: { type: 'curly', cx: 22, cy: 5, rx: 8.5, ry: 14, n: 8 }, neck: [18, 30], fur: 'curly', skullFur: 'curl', mzFur: 1, rims: 1,
+    ruff: { cy: -1, rx: 29, ry: 28, n: 16, d: 3.8, big: 1, curl: 1 } },
+  basset: { hy: 39, hs: 1.08, sk: [20.5, 22, 16, 0.82, 13, 0], eye: [9.4, -3.5, 3.9, 0.9, 0, 0], droopy: 1, mz: [7, -4, 12.5, 10.5, 19.5], nose: [6.4, 4.7], jaw: [9, 7],
+    ear: { type: 'drop', ax: 16.5, ay: -8, w: 11, wb: 16.5, len: 48, out: 6.5, lift: 2 }, neck: [16, 32], fur: 'smooth', flews: 1.3, wrinkles: 1 },
+  westie: { hy: 50, hs: 1.02, sk: [20, 17.5, 13.5, 0.95, 11.5, 0], eye: [8.4, -2, 3.7, 0.95, 0, 0], mz: [5, -1, 9.2, 6.5, 13.2], nose: [4.8, 3.7], jaw: [6.8, 5.5],
+    ear: { type: 'erect', bx: 12, by: -13, hw: 6.4, tx: 16, ty: -35, round: 0.12, fluff: 1 }, neck: [17, 30], fur: 'wire', skullFur: 'tuft', mzFur: 1, rims: 1,
+    ruff: { cy: 4, rx: 26, ry: 23, n: 14, d: 3.2, big: 1 } },
   cavapoo: { hy: 45, hs: 1.04, sk: [22, 21, 16.5, 0.95, 12.5, 1], eye: [9.8, -1.5, 4.7, 1, 0, 0], mz: [5.8, -1, 10.6, 7.5, 15], nose: [5, 4], jaw: [7.4, 6.5],
     ear: { type: 'curly', cx: 23.5, cy: 10, rx: 10, ry: 20, n: 10, low: 1 }, top: { type: 'curls' }, neck: [16, 29], fur: 'curly', skullFur: 'curl' },
   goldendoodle: { hy: 44, hs: 1.08, sk: [24.5, 22.5, 19, 0.95, 15, 1], eye: [10, -2, 3.9, 1, 0, 0], mz: [7, -2, 13, 8.5, 18], nose: [5.9, 4.6], jaw: [9, 7.5],
@@ -346,6 +346,38 @@ var DP_SPECS = {
     ear: { type: 'curly', cx: 24, cy: 11, rx: 10, ry: 20, n: 10, low: 1 }, top: { type: 'curls' }, neck: [17, 30], fur: 'curly', skullFur: 'curl' },
   mutt: { hy: 46, hs: 1.05, sk: [23, 21, 17, 0.92, 13, 1], eye: [10, -2.5, 4.2, 0.95, 0.04, 0], mz: [6, -3, 11, 9, 17], nose: [5.5, 4.3], jaw: [8.2, 8],
     ear: { type: 'tipped', bx: 15, by: -13, hw: 9.5, tx: 24, ty: -34, fold: 0.42, odd: 1 }, neck: [17, 30], fur: 'smooth' },
+  // ---------- fourth batch: 14 iconic breeds ----------
+  doberman: { hy: 50, hs: 1.02, sk: [20, 19.5, 16, 0.88, 11, -2], eye: [8.8, -4.5, 3.6, 0.68, 0.16, 0], mz: [5.6, -5.5, 9.6, 12, 20.5], nose: [5.3, 4.2], jaw: [7.6, 8],
+    ear: { type: 'erect', bx: 12, by: -15, hw: 7.2, tx: 14.5, ty: -44, round: 0.08, fluff: 0 }, neck: [14, 29], fur: 'smooth' },
+  stbernard: { hy: 42, hs: 1.08, sk: [27, 23, 20, 0.95, 17.5, 1], eye: [11, -3, 3.9, 0.88, 0.04, 0], droopy: 0.85, mz: [7.8, -3.5, 14, 9, 18.5], nose: [6.8, 5], jaw: [11, 7.5],
+    ear: { type: 'drop', ax: 21.5, ay: -13.5, w: 12, wb: 11, len: 31, out: 5, lift: 3 }, neck: [22, 35], fur: 'fluffy', cheek: [2, 6, 8], flews: 1.35, wrinkles: 1 },
+  shihtzu: { hy: 50, hs: 1.04, sk: [21, 18, 15, 0.96, 12.5, 1], eye: [9.2, -1, 4.5, 1, 0, 0], mz: [5.4, 1, 9.8, 6.2, 13.5], nose: [4.5, 3.3], jaw: [7.2, 5.5],
+    ear: { type: 'drop', ax: 18.5, ay: -10, w: 11.5, wb: 14, len: 33, out: 5, lift: 2, feather: 1 }, neck: [18, 31], fur: 'silky', silk: 1, mzFur: 1 },
+  malamute: { hy: 48, hs: 1.04, sk: [25, 20, 16.5, 0.94, 12.5, 0], eye: [10.2, -3.5, 3.7, 0.62, 0.24, 0], mz: [6.5, -3.5, 11.4, 9.5, 17.8], nose: [5.5, 4.3], jaw: [8.4, 8.5],
+    ear: { type: 'erect', bx: 15.5, by: -13, hw: 8.6, tx: 19, ty: -36, round: 0.34, fluff: 1, thick: 1 }, neck: [21, 33], fur: 'fluffy', cheek: [3, 8, 3],
+    ruff: { cy: 20, rx: 31, ry: 19, n: 14, d: 4.5, jit: 0.15 } },
+  akita: { hy: 48, hs: 1.05, sk: [26.5, 19.5, 17.5, 1.0, 13.5, 2], eye: [10.6, -3.5, 3.3, 0.58, 0.28, 0.22], mz: [6.6, -2.5, 11.2, 8.2, 16], nose: [5.4, 4.1], jaw: [8.2, 7.5],
+    ear: { type: 'erect', bx: 16.5, by: -13, hw: 8.2, tx: 20, ty: -32, round: 0.26, fluff: 0, thick: 1 }, neck: [22, 34], fur: 'fluffy', cheek: [2, 6, 7] },
+  chow: { hy: 49, hs: 1.02, sk: [24, 19, 17, 0.98, 15, 2], eye: [10.4, -2.5, 3.1, 0.65, 0.15, 0.35], mz: [7.5, -1, 12.5, 7, 15.5], nose: [5.6, 4.1], jaw: [9.5, 6.5],
+    ear: { type: 'erect', bx: 14.5, by: -14.5, hw: 6.5, tx: 17.5, ty: -28.5, round: 0.65, fluff: 1, thick: 1 }, neck: [24, 35], fur: 'fluffy', cheek: [3, 7, 4], wrinkles: 1,
+    ruff: { cy: 6, rx: 33, ry: 30, n: 16, d: 4.4, big: 1, curl: 1 } },
+  heeler: { hy: 49, hs: 1.04, sk: [23.5, 19.5, 16, 0.92, 11.5, 0], eye: [9.6, -3, 3.8, 0.78, 0.12, 0], mz: [5.8, -3, 10.2, 9, 17], nose: [5.1, 4], jaw: [7.6, 8],
+    ear: { type: 'erect', bx: 14.5, by: -13.5, hw: 8.8, tx: 20, ty: -38.5, round: 0.18, fluff: 1 }, neck: [18, 31], fur: 'fluffy', cheek: [2, 5, 6] },
+  whippet: { hy: 43, hs: 1.08, sk: [19, 20, 15.5, 0.8, 10.5, -1.5], eye: [8.6, -4, 4.0, 0.8, 0.1, 0], mz: [4.6, -5.5, 7.8, 11.5, 18.5], nose: [4.4, 3.6], jaw: [5.8, 7],
+    ear: { type: 'rose', bx: 13, by: -16, tx: 25, ty: -16, hw: 6 }, neck: [13, 27], fur: 'smooth' },
+  weimaraner: { hy: 41, hs: 1.1, sk: [22.5, 22, 17.5, 0.88, 13, 0], eye: [9.6, -3.5, 4.0, 0.88, 0.06, 0], mz: [6.4, -4.5, 11.6, 10.5, 19.2], nose: [5.9, 4.6], jaw: [8.6, 8],
+    ear: { type: 'drop', ax: 18.5, ay: -14.5, w: 11.5, wb: 12, len: 36, out: 5.5, lift: 3 }, neck: [15.5, 29], fur: 'smooth' },
+  newfoundland: { hy: 42, hs: 1.08, sk: [27, 23.5, 20, 0.96, 17, 1], eye: [11, -3, 3.8, 0.88, 0.04, 0], mz: [7.6, -3.5, 13.8, 9, 18.5], nose: [6.7, 5], jaw: [10.6, 8],
+    ear: { type: 'drop', ax: 21.5, ay: -14, w: 12, wb: 11, len: 30, out: 4.5, lift: 3, feather: 1 }, neck: [22, 35], fur: 'fluffy', cheek: [3, 7.5, 7], flews: 0.85 },
+  papillon: { hy: 52, hs: 1.0, sk: [20, 19, 14.5, 0.9, 10, -1], eye: [8.8, -1.5, 4.5, 1, 0.04, 0], mz: [4.5, -1, 8.0, 7.5, 14], nose: [4.0, 3.2], jaw: [5.6, 6],
+    ear: { type: 'erect', bx: 15, by: -12, hw: 10.5, tx: 33, ty: -38, round: 0.55, fluff: 1, wing: 1 }, neck: [15, 27], fur: 'fluffy', cheek: [2, 5.5, 5] },
+  sharpei: { hy: 46, hs: 1.06, sk: [25.5, 21, 18.5, 0.96, 18.5, 2], eye: [11.2, -3, 3.2, 0.72, 0.14, 0.38], mz: [9.4, -1.5, 15, 6.5, 16.5], nose: [6.0, 4.2], jaw: [12.5, 6],
+    ear: { type: 'button', fx: 17.5, fy: -18, fw: 5.5, tx: 23.5, ty: -9 }, neck: [22, 34], fur: 'smooth', wrinkles: 2, flews: 0.95 },
+  sheltie: { hy: 47, hs: 1.04, sk: [20.5, 19.5, 15.5, 0.84, 11.5, -1], eye: [8.6, -4, 3.7, 0.76, 0.14, 0], mz: [4.8, -5, 8.6, 11.5, 19], nose: [4.6, 3.7], jaw: [6.6, 8],
+    ear: { type: 'tipped', bx: 13, by: -14, hw: 8.2, tx: 18, ty: -39, fold: 0.65 }, neck: [19, 32], fur: 'fluffy', cheek: [3, 8.5, 2],
+    ruff: { cy: 23, rx: 30, ry: 18, n: 14, d: 5.2, jit: 0.15 } },
+  maltese: { hy: 50, hs: 1.04, sk: [20, 18, 14.5, 0.95, 11, 0], eye: [8.6, -1, 4.5, 1, 0, 0], mz: [4.6, 0.5, 8.2, 6.8, 13], nose: [4.4, 3.5], jaw: [5.8, 5.5],
+    ear: { type: 'drop', ax: 17, ay: -10, w: 11, wb: 13.5, len: 33, out: 5, lift: 2, feather: 1 }, neck: [16, 29], fur: 'silky', silk: 1, rims: 1 },
   alfie_terrier: { hy: 50, hs: 1.02, sk: [22, 20, 15.5, 0.9, 11, -1], eye: [9.6, -2, 4.3, 0.95, 0.05, 0], mz: [5.2, -2, 9.4, 8.5, 16], nose: [4.8, 3.8], jaw: [7.0, 7.5],
     ear: { type: 'erect', bx: 15, by: -13, hw: 9.8, tx: 26, ty: -42, round: 0.22, fluff: 0, pink: 1 }, neck: [15, 27], fur: 'smooth' },
   teddy_terrier: { hy: 46, hs: 1.05, sk: [21, 20, 14, 0.98, 13.5, -1], eye: [8.8, -2.5, 3.7, 0.92, 0, 0], mz: [6, -1, 12.8, 6.8, 15.2], nose: [5.4, 4.1], jaw: [10, 6],
@@ -393,6 +425,12 @@ function DP_palette(coat, sp) {
     case 'harlequin': q.muz = base; q.jaw = base; q.ear = mark; break;
     case 'boston': q.muz = light; q.jaw = light; q.ear = base; break;
     case 'pied-fawn': q.muz = DP_mix(base, light, 0.6); q.jaw = DP_mix(base, light, 0.75); q.ear = DP_mix(base, shade, 0.5); q.chest = light; break;
+    case 'stbernard':
+      q.skull = mark; q.muz = light; q.jaw = light; q.ear = DP_mix(mark, '#1f1714', 0.55); q.cheek = mark; q.eyeArea = '#261d19';
+      q.chest = light; q.ruff = light; q.top = mark; break;
+    case 'heeler':
+      q.skull = base; q.muz = coat.tan || '#c77c3e'; q.jaw = coat.tan || '#c77c3e'; q.ear = mark; q.cheek = coat.tan || '#c77c3e'; q.eyeArea = mark;
+      q.chest = base; q.ruff = base; break;
     case 'alfie':
       q.skull = mark; q.muz = light; q.jaw = light; q.ear = mark; q.cheek = light; q.eyeArea = '#332016';
       q.chest = light; q.ruff = light; q.top = mark; break;
@@ -684,6 +722,30 @@ function DP_paintSkull(c, g) {
     case 'schnauzer':
       if (DP_lum(light) - DP_lum(base) > 0.15) { for (s = -1; s <= 1; s += 2) DP_ellInto(A, s * sw * 0.7, ey + 9, 7, 6, 0); fa(DP_mix(base, light, 0.3)); }
       break;
+    case 'stbernard':
+      for (s = -1; s <= 1; s += 2) DP_ellInto(B, s * ex * 0.98, ey + er * 0.05, er * 2.25, er * 1.95, -s * 0.12);
+      fb('#261d19');
+      DP_curve(A, DP_blazePts(g, 3.8, 4.8), true);
+      for (s = -1; s <= 1; s += 2) DP_ellInto(A, s * (mw + 3.4), y1 - 0.5, 8.2, 9.0, 0);
+      DP_ellInto(A, 0, sb, sw * 0.85, 9.5, 0);
+      fa(light);
+      break;
+    case 'heeler':
+      var rhc = DP_rng(320 + g.seed * 19);
+      DP_spotsInto(B, rhc, 18, -sw * 1.05, -st * 1.05, sw * 1.05, sb, 1.0, 2.3, null);
+      fb(DP_mix(base, light, 0.55));
+      for (s = -1; s <= 1; s += 2) {
+        DP_ellInto(A, s * ex * 1.02, ey - er * 0.1, er * 2.35, er * 2.1, -s * 0.1);
+      }
+      fa(mark);
+      B = new Path2D();
+      for (s = -1; s <= 1; s += 2) {
+        DP_ellInto(B, s * ex * 0.92, ey - er * 2.45, er * 0.95, er * 0.65, -s * 0.25);
+        DP_ellInto(B, s * (mw + 3.6), ny + 3.5, 6.2, 8.5, s * 0.3);
+      }
+      fb(g.coat.tan || '#c77c3e');
+      DP_ell(c, 0, -st * 0.58, 3.6, 3.8, 0, light);   // classic Bentley Star on forehead!
+      break;
     case 'alfie':
       for (s = -1; s <= 1; s += 2) DP_ellInto(B, s * ex * 0.96, ey + er * 0.05, er * 1.9, er * 1.65, -s * 0.12);
       fb('#332016');
@@ -811,6 +873,17 @@ function DP_paintChest(c, g, yTop) {
       for (s = -1; s <= 1; s += 2) DP_ellInto(A, s * sh * 1.0, 90, sh * 0.52, 22, 0);
       fa(mark);
       break;
+    case 'stbernard':
+      for (s = -1; s <= 1; s += 2) DP_ellInto(A, s * sh * 1.05, 92, sh * 0.42, 16, 0);
+      fa(mark);
+      break;
+    case 'heeler':
+      DP_spotsInto(A, DP_rng(820 + g.seed * 7), 16, -sh, yTop, sh, 102, 1.0, 2.4, null);
+      fa(DP_mix(base, light, 0.55));
+      A = new Path2D();
+      for (s = -1; s <= 1; s += 2) DP_curve(A, [[s * 2.5, 84], [s * sh * 0.38, 81], [s * sh * 0.48, 87], [s * sh * 0.22, 92]], true);
+      fa(g.coat.tan || '#c77c3e');
+      break;
     case 'teddy':
       DP_furPatch(c, 0, 91, sh * 0.46, 12, 'curl', light);
       break;
@@ -865,6 +938,13 @@ function DP_earErect(c, g) {
     DP_curve(PO, DP_xf(pts, s, e.bx, e.by, rot), true);
     DP_curve(PI, DP_xf(inner, s, e.bx, e.by, rot), true);
     DP_curve(PD, DP_xf(deep, s, e.bx, e.by, rot), true);
+    if (e.wing) {   // Papillon butterfly ear fringes cascading down outer edge!
+      var wpts = [[0.25, 0.72, 1.15, 0.46], [0.55, 0.88, 1.38, 0.56], [0.8, 0.98, 1.56, 0.52]];
+      for (i = 0; i < 3; i++) {
+        var wx = e.bx + dx * wpts[i][0] + px * hw * 0.7 - e.bx, wy = e.by + dy * wpts[i][0] + py * hw * 0.7 - e.by;
+        DP_lockInto(PO, e.bx + wx * ca - wy * sa, e.by + wx * sa + wy * ca, wpts[i][2] + rot, L * wpts[i][3], hw * 0.32, 0.14, s < 0);
+      }
+    }
     if (e.fluff && g.M) {   // fur tufts in the ear opening
       var fl = [[-0.36, 1, 0.1, 0.4, 0.05], [0.02, 1, 0.22, 0.32, -0.05], [0.36, 2, 0.42, 0.24, -0.06]];
       for (i = 0; i < 3; i++) {
@@ -1222,9 +1302,9 @@ function DP_head(c, g, opt) {
     c.fillStyle = '#6f2730'; c.fill(DP_shape(DP_symPts(DP_mouthPts(g))));
     var tpts = DP_tonguePts(g), tb = y1 + g.openU + (g.tongue - 0.7) * 3.4, tw = tpts[2][0];
     P = DP_shape(DP_symPts(tpts));
-    c.fillStyle = '#f08d9c'; c.fill(P);
+    c.fillStyle = g.coat.tongue || '#f08d9c'; c.fill(P);
     if (g.M) { P.moveTo(0, y1 + 0.5); P.lineTo(0, tb - 2.2); }
-    c.strokeStyle = '#8a3346'; c.lineWidth = lw * 0.6; c.stroke(P);
+    c.strokeStyle = g.coat.tongue ? '#2c2f48' : '#8a3346'; c.lineWidth = lw * 0.6; c.stroke(P);
   }
   if (flewP) {
     DP_fillRim(c, flewP, q.muz, lw);
