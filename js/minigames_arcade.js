@@ -316,13 +316,17 @@
 
   function openArcadeModal(titleHtml, diffHtml, scoreTxt, timeSec, hudLeft, hudMid, hudRight, subHtml, extraControlsHtml, ch) {
     var h = ch || CH;
+    var isUntimed = (timeSec === null || timeSec === undefined || typeof timeSec === 'string');
+    var timerHtml = isUntimed
+      ? '<span class="mg-timer untimed" id="mgTimer">' + (typeof timeSec === 'string' ? timeSec : '♾️ Free') + '</span>'
+      : '<span class="mg-timer" id="mgTimer">' + timeSec.toFixed(1) + 's</span>';
     openModal(
       '<div class="mg-head">' +
         '<span>' + titleHtml + '</span>' + diffHtml +
         '<span class="mg-score" id="mgScore">' + scoreTxt + '</span>' +
-        '<span class="mg-timer" id="mgTimer">' + timeSec.toFixed(1) + 's</span>' +
+        timerHtml +
       '</div>' +
-      '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
+      '<div class="mg-tbar"><div id="mgTbarFill" style="width:' + (isUntimed ? '0%' : '100%') + '"></div></div>' +
       '<div class="mg-arcade-hud">' +
         '<span class="hearts" id="mgHudL">' + hudLeft + '</span>' +
         '<span class="stage" id="mgHudM">' + hudMid + '</span>' +
@@ -337,22 +341,28 @@
     requestAnimationFrame(fitArcadeCanvas);
   }
 
-  function setHud(l, m, r, sc) {
+  function setProgress(cur, goal) {
+    var f = document.getElementById('mgTbarFill');
+    if (f) f.style.width = Math.max(0, Math.min(100, (cur / Math.max(1, goal)) * 100)).toFixed(1) + '%';
+  }
+
+  function setHud(l, m, r, sc, timerTxt) {
     var el;
     if (l != null && (el = document.getElementById('mgHudL'))) el.textContent = l;
     if (m != null && (el = document.getElementById('mgHudM'))) el.textContent = m;
     if (r != null && (el = document.getElementById('mgHudR'))) el.textContent = r;
     if (sc != null && (el = document.getElementById('mgScore'))) el.textContent = sc;
+    if (timerTxt != null && (el = document.getElementById('mgTimer'))) el.textContent = timerTxt;
   }
 
   // ============================================================================================
   // 1. DOG SHOP — 💎 PAW-SWAP MATCH-3 (Full-Screen 360x460 · Cheering Pups + Laser Blasts!)
   // ============================================================================================
   var MATCH3_CFG = {
-    easy:   { goal: 320, time: 30, types: 5, cash: 65,  hearts: 4,  rep: 0.12, shave: 950,  fine: 25,  failRep: -0.10 },
-    medium: { goal: 480, time: 32, types: 5, cash: 110, hearts: 6,  rep: 0.18, shave: 1650, fine: 50,  failRep: -0.18 },
-    hard:   { goal: 650, time: 34, types: 6, cash: 185, hearts: 9,  rep: 0.26, shave: 2800, fine: 85,  failRep: -0.26 },
-    expert: { goal: 840, time: 34, types: 6, cash: 295, hearts: 15, rep: 0.38, shave: 4600, fine: 135, failRep: -0.36 },
+    easy:   { goal: 320, moves: 16, types: 5, cash: 65,  hearts: 4,  rep: 0.12, shave: 950,  fine: 25,  failRep: -0.10 },
+    medium: { goal: 480, moves: 18, types: 5, cash: 110, hearts: 6,  rep: 0.18, shave: 1650, fine: 50,  failRep: -0.18 },
+    hard:   { goal: 650, moves: 20, types: 6, cash: 185, hearts: 9,  rep: 0.26, shave: 2800, fine: 85,  failRep: -0.26 },
+    expert: { goal: 840, moves: 22, types: 6, cash: 295, hearts: 15, rep: 0.38, shave: 4600, fine: 135, failRep: -0.36 },
   };
   var M3_TILES = [
     { ico: '🦴', bg: '#f59e0b', rim: '#b45309' },
@@ -368,6 +378,8 @@
     title: 'Paw-Swap Match-3',
     warn: '💎 Dog Shop Arcade: Paw-Swap Match-3 in {s}…',
     area: 'dog_shop',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = MATCH3_CFG[diff.id];
       var N = 6, CELL = 52, OX = (CW - N * CELL) / 2, OY = 122;
@@ -388,15 +400,15 @@
       var a = {
         kind: 'shop_match3', diff: diff, cfg: cfg, cw: CW, ch: CH,
         N: N, CELL: CELL, OX: OX, OY: OY, board: board, cheerPups: pickBreeds(2),
-        score: 0, chain: 0, bestChain: 0, sel: null, dragStart: null,
+        score: 0, movesLeft: cfg.moves, chain: 0, bestChain: 0, sel: null, dragStart: null,
         swapAnim: null, settleT: 0, parts: [], floats: [], rings: [], beams: [], confetti: [], shake: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
       openArcadeModal(
-        '💎 Paw-Swap Match-3', api.diffPill(diff), '0 / ' + cfg.goal, cfg.time,
+        '💎 Paw-Swap Match-3', api.diffPill(diff), '0 / ' + cfg.goal, cfg.moves + ' Moves',
         '🎯 Goal ' + cfg.goal, '🔥 Chain x1', '⚡ 4-Match = Laser!',
-        '<b>Drag any tile into a neighbor</b> to match 3+! Match 4+ for a <b>⚡ Cross-Laser Bone</b>!'
+        '<b>No timer!</b> Drag any tile into a neighbor to match 3+ before running out of moves! Match 4+ for a <b>⚡ Cross-Laser Bone</b>!'
       );
 
       function findMatches() {
@@ -490,10 +502,11 @@
         });
         var pts = count * 18 * a.chain;
         a.score += pts;
+        setProgress(a.score, cfg.goal);
         if (a.chain >= 2) { addConfetti(a, CW / 2, 84, 14); a.shake = 0.16; }
         api.playNote(480 + Math.min(8, a.chain) * 75, 0.11, 0.22);
         addFloat(a, CW / 2, 100, '+' + pts + (a.chain > 1 ? ' CASCADE x' + a.chain + '!' : '!'), a.chain > 1 ? '#ffeb3b' : '#7ef27a', a.chain > 1);
-        setHud('🎯 ' + a.score + '/' + cfg.goal, '🔥 Chain x' + a.chain, '🏆 Best x' + a.bestChain, a.score + ' / ' + cfg.goal);
+        setHud('🎯 ' + a.score + '/' + cfg.goal, '🔥 Chain x' + a.chain, '🏆 Best x' + a.bestChain, a.score + ' / ' + cfg.goal, a.movesLeft + ' Moves');
 
         for (var col = 0; col < N; col++) {
           var writeR = N - 1;
@@ -577,6 +590,9 @@
             if (!a._resolve()) {
               if (typeof sfx === 'function') sfx('error');
               a.swapAnim = { r1: sa.r1, c1: sa.c1, r2: sa.r2, c2: sa.c2, t: 0, dur: 0.14, reverting: true };
+            } else {
+              a.movesLeft = Math.max(0, a.movesLeft - 1);
+              setHud(null, null, null, null, a.movesLeft + ' Moves');
             }
           }
         }
@@ -594,7 +610,19 @@
           if (cell.scale > 1) cell.scale = Math.max(1, cell.scale - 2.6 * dt);
         }
       }
-      if (a.settleT > 0 && !falling) { a.settleT -= dt; if (a.settleT <= 0 && !a.finished) a._resolve(); }
+      if (a.settleT > 0 && !falling) {
+        a.settleT -= dt;
+        if (a.settleT <= 0 && !a.finished) {
+          var more = a._resolve();
+          if (!more && a.movesLeft <= 0 && a.score < a.cfg.goal && !a.finished) {
+            api.finish(false, {
+              headline: 'Out of Moves!', detail: 'Scored ' + a.score + ' / ' + a.cfg.goal + ' pts in ' + a.cfg.moves + ' swaps!',
+              fine: a.cfg.fine, fineLabel: 'Shelf Restock', rep: a.cfg.failRep, failRepMsg: '💎 Ran out of swaps in Match-3!',
+            });
+            return;
+          }
+        }
+      }
 
       var cv = document.getElementById('mgCanvas');
       if (cv) {
@@ -690,6 +718,8 @@
     title: 'Paw-Paddle Brick Breaker',
     warn: '🧱 Dog Shop Arcade: Brick Breaker in {s}…',
     area: 'dog_shop',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = BRICK_CFG[diff.id];
       var cols = 7, bw = 44, bh = 22, gap = 4;
@@ -714,13 +744,13 @@
         padX: CW / 2, padW: cfg.padW, wideT: 0, padRecoil: 0,
         balls: [{ x: CW / 2, y: CH - 64, vx: cfg.spd * 0.48, vy: -cfg.spd * 0.88, r: 8, trail: [] }],
         pups: [], parts: [], floats: [], rings: [], confetti: [], shake: 0, combo: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
       openArcadeModal(
-        '🧱 Paw-Paddle Breaker', api.diffPill(diff), '0 / ' + cfg.goal, cfg.time,
+        '🧱 Paw-Paddle Breaker', api.diffPill(diff), '0 / ' + cfg.goal, '♾️ 3 Balls',
         heartsStr(3, 3), '🎾 Balls: 1', '🔥 Power-Ups ON',
-        '<b>Slide left &amp; right</b> to bounce Tennis Balls into Treat Crates! Catch falling <b>🔥 Multi-Ball</b> &amp; <b>📏 Wide Paddle</b> power-ups!'
+        '<b>No timer!</b> Slide left &amp; right to smash ' + cfg.goal + ' Treat Crates without losing all 3 balls!'
       );
       var cv = document.getElementById('mgCanvas');
       if (cv) {
@@ -766,6 +796,7 @@
           a.pups.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, vy: 115, kind: Math.random() < 0.55 ? 'multi' : 'wide' });
         }
         setHud(heartsStr(a.lives, a.maxLives), '🎾 Balls: ' + a.balls.length, '🔥 x' + a.combo, a.broken + ' / ' + cfg.goal);
+        setProgress(a.broken, cfg.goal);
         if (a.broken >= cfg.goal) {
           addConfetti(a, CW / 2, CH / 2, 32);
           api.finish(true, {
@@ -911,10 +942,10 @@
   // 3. DOG SHOP — 🎯 TREAT SLINGSHOT (Full-Screen 360x460 · Parallax Clouds + Wood Splinters!)
   // ============================================================================================
   var SLING_CFG = {
-    easy:   { stages: 3, time: 30, cash: 65,  hearts: 4,  rep: 0.12, shave: 950,  fine: 25,  failRep: -0.10 },
-    medium: { stages: 4, time: 32, cash: 110, hearts: 6,  rep: 0.18, shave: 1650, fine: 50,  failRep: -0.18 },
-    hard:   { stages: 5, time: 34, cash: 185, hearts: 9,  rep: 0.26, shave: 2800, fine: 85,  failRep: -0.26 },
-    expert: { stages: 6, time: 34, cash: 295, hearts: 15, rep: 0.38, shave: 4600, fine: 135, failRep: -0.36 },
+    easy:   { stages: 3, ammo: 12, cash: 65,  hearts: 4,  rep: 0.12, shave: 950,  fine: 25,  failRep: -0.10 },
+    medium: { stages: 4, ammo: 14, cash: 110, hearts: 6,  rep: 0.18, shave: 1650, fine: 50,  failRep: -0.18 },
+    hard:   { stages: 5, ammo: 16, cash: 185, hearts: 9,  rep: 0.26, shave: 2800, fine: 85,  failRep: -0.26 },
+    expert: { stages: 6, ammo: 18, cash: 295, hearts: 15, rep: 0.38, shave: 4600, fine: 135, failRep: -0.36 },
   };
 
   MINIGAMES.register('shop_slingshot', {
@@ -922,16 +953,18 @@
     title: 'Treat Slingshot',
     warn: '🎯 Dog Shop Arcade: Treat Slingshot in {s}…',
     area: 'dog_shop',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = SLING_CFG[diff.id];
       var SLX = 72, SLY = CH - 118, GRAV = 450;
       var a = {
         kind: 'shop_slingshot', diff: diff, cfg: cfg, cw: CW, ch: CH,
-        slX: SLX, slY: SLY, grav: GRAV, stageIdx: 0, shots: 0,
+        slX: SLX, slY: SLY, grav: GRAV, stageIdx: 0, shots: 0, ammoLeft: cfg.ammo,
         pulling: false, pullX: SLX, pullY: SLY,
         projs: [], targets: [], crates: [], bumpers: [],
         parts: [], floats: [], rings: [], confetti: [], shake: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
 
@@ -947,20 +980,21 @@
         lay.t.forEach(function (tp, i) { a.targets.push({ x: tp.x, y: tp.y, baseY: tp.y, vy: tp.vy, r: 23, fed: false, pup: pups[i % pups.length], ph: i * 1.7, hop: 0 }); });
         lay.cr.forEach(function (cr) { a.crates.push({ x: cr.x, y: cr.y, w: cr.w, h: cr.h, alive: true }); });
         lay.bm.forEach(function (bm) { a.bumpers.push({ x: bm.x, y: bm.y, r: bm.r, flash: 0 }); });
-        setHud('🎯 Stage ' + (idx + 1) + '/' + cfg.stages, '🐶 Feed all pups!', '✨ Ricochet Bonus', idx + ' / ' + cfg.stages);
+        setHud('🎯 Stage ' + (idx + 1) + '/' + cfg.stages, '🐶 Feed all pups!', '✨ Ricochet Bonus', idx + ' / ' + cfg.stages, '🦴 ' + a.ammoLeft);
+        setProgress(idx, cfg.stages);
       }
       a._buildStage = buildStage;
       openArcadeModal(
-        '🎯 Treat Slingshot', api.diffPill(diff), '0 / ' + cfg.stages, cfg.time,
+        '🎯 Treat Slingshot', api.diffPill(diff), '0 / ' + cfg.stages, '🦴 ' + cfg.ammo,
         '🎯 Stage 1/' + cfg.stages, '🐶 Feed all pups!', '✨ Ricochet Bonus',
-        '<b>Pull back the slingshot &amp; release</b> to launch bouncing biscuits! Smash wooden crates &amp; bank off bumpers!'
+        '<b>No timer!</b> Take aim, pull back &amp; launch bouncing biscuits to feed every pup before running out of biscuits!'
       );
       buildStage(0);
 
       var cv = document.getElementById('mgCanvas');
       if (cv) {
         cv.addEventListener('pointerdown', function (ev) {
-          if (!a || a.finished) return;
+          if (!a || a.finished || a.ammoLeft <= 0) return;
           if (typeof initAudio === 'function') initAudio();
           var p = canvasPt(cv, ev, CW, CH);
           a.pulling = true; a.pullX = p.x; a.pullY = p.y;
@@ -977,8 +1011,9 @@
           if (!a || !a.pulling || a.finished) return;
           a.pulling = false;
           var dx = SLX - a.pullX, dy = SLY - a.pullY;
-          if (Math.hypot(dx, dy) < 10) { a.pullX = SLX; a.pullY = SLY; return; }
-          a.shots++;
+          if (Math.hypot(dx, dy) < 10 || a.ammoLeft <= 0) { a.pullX = SLX; a.pullY = SLY; return; }
+          a.shots++; a.ammoLeft--;
+          setHud(null, null, null, null, '🦴 ' + a.ammoLeft);
           a.projs.push({ x: SLX, y: SLY, vx: dx * 9.2, vy: dy * 9.2, r: 10, rot: 0, bounces: 0, life: 3.4, trail: [] });
           if (a.projs.length > 5) a.projs.shift();
           addRing(a, SLX, SLY, '#ffeb3b', 34, 3);
@@ -1137,10 +1172,10 @@
         if (api.stage) api.stage.drawCanvasOverlay(ctx, a, CW, CH);
         ctx.restore();
       }
-      if (a.timeLeft <= 0) {
+      if (!a.finished && a.ammoLeft <= 0 && a.projs.length === 0) {
         api.finish(false, {
-          headline: 'Treats Ran Short!', detail: 'Cleared ' + a.stageIdx + ' / ' + a.cfg.stages + ' Slingshot stages!',
-          fine: a.cfg.fine, fineLabel: 'Missed Snacks', rep: a.cfg.failRep, failRepMsg: '🎯 Slingshot timed out!',
+          headline: 'Out of Biscuits!', detail: 'Cleared ' + a.stageIdx + ' / ' + a.cfg.stages + ' Slingshot stages!',
+          fine: a.cfg.fine, fineLabel: 'Missed Snacks', rep: a.cfg.failRep, failRepMsg: '🎯 Ran out of slingshot biscuits!',
         });
       }
     },
@@ -1325,7 +1360,7 @@
     addSplat: addSplat, triggerFlash: triggerFlash, addFloat: addFloat,
     stepJuice: stepJuice, drawSplats: drawSplats, drawAmbientSparkles: drawAmbientSparkles,
     drawFeverAura: drawFeverAura, drawJuice: drawJuice, applyShake: applyShake,
-    canvasPt: canvasPt, heartsStr: heartsStr, openArcadeModal: openArcadeModal, setHud: setHud,
+    canvasPt: canvasPt, heartsStr: heartsStr, openArcadeModal: openArcadeModal, setHud: setHud, setProgress: setProgress,
   };
 })();
 
@@ -1341,7 +1376,7 @@
   var triggerFlash = H.triggerFlash, addFloat = H.addFloat, stepJuice = H.stepJuice;
   var drawSplats = H.drawSplats, drawAmbientSparkles = H.drawAmbientSparkles;
   var drawFeverAura = H.drawFeverAura, drawJuice = H.drawJuice, applyShake = H.applyShake;
-  var canvasPt = H.canvasPt, heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud;
+  var canvasPt = H.canvasPt, heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud, setProgress = H.setProgress;
 
   function segCircleHit(x1, y1, x2, y2, cx, cy, r) {
     var dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
@@ -1368,6 +1403,8 @@
     title: 'Chef Ninja: Slicing Frenzy',
     warn: '👩‍🍳 Cooking Mama: Chef Ninja Slicing in {s}…',
     area: 'kitchen',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = CHOP_CFG[diff.id];
       var a = {
@@ -1375,13 +1412,13 @@
         score: 0, lives: 3, maxLives: 3, slowT: 0, spawnT: 0.22,
         items: [], halves: [], trail: [], slashing: false, lastPt: null, swipeHits: 0,
         parts: [], floats: [], rings: [], splats: [], confetti: [], shake: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
       openArcadeModal(
-        '🔪 Chef Ninja Slicing', api.diffPill(diff), '0 / ' + cfg.goal, cfg.time,
+        '🔪 Chef Ninja Slicing', api.diffPill(diff), '0 / ' + cfg.goal, '♾️ 3 Hearts',
         heartsStr(3, 3), '✨ Multi-Slice Bonus', '⭐ Gold = Slow-Mo',
-        '<b>Swipe your finger through flying ingredients</b> like a Fruit Ninja! Multi-slice combos score huge — dodge <b>💣 Bombs</b> &amp; <b>🐾 Paws</b>!'
+        '<b>No timer!</b> Swipe through ' + cfg.goal + ' flying ingredients — dodge <b>💣 Bombs</b> &amp; <b>🐾 Paws</b>!'
       );
       var cv = document.getElementById('mgCanvas');
       if (cv) {
@@ -1439,6 +1476,7 @@
                   a.halves.push({ x: it.x - 8, y: it.y, vx: it.vx - 85, vy: it.vy - 45, rot: it.rot, vr: -8, ico: it.ico, side: -1, life: 1.0 });
                   a.halves.push({ x: it.x + 8, y: it.y, vx: it.vx + 85, vy: it.vy - 45, rot: it.rot, vr: 8, ico: it.ico, side: 1, life: 1.0 });
                   setHud(heartsStr(a.lives, a.maxLives), a.slowT > 0 ? '⭐ SLOW-MO!' : '🔪 Combo x' + a.swipeHits, '🍽️ Sliced ' + a.score, a.score + ' / ' + cfg.goal);
+                  setProgress(a.score, cfg.goal);
                   if (a.score >= cfg.goal) {
                     addConfetti(a, CW / 2, CH / 2, 34);
                     api.finish(true, {
@@ -2061,6 +2099,8 @@
     title: 'Kibble Factory Overdrive',
     warn: '🏭 Kitchen Factory: Kibble Overdrive in {s}…',
     area: 'kitchen',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = SORT_CFG[diff.id];
       var a = {
@@ -2068,7 +2108,7 @@
         score: 0, lives: 3, maxLives: 3, beltOff: 0, slowT: 0,
         items: [], drag: null, spawnT: 0.2, jam: null, jamT: 5.2,
         parts: [], floats: [], rings: [], confetti: [], shake: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
       function spawnItem() {
@@ -2079,9 +2119,9 @@
       spawnItem(); a._spawn = spawnItem;
 
       openArcadeModal(
-        '🏭 Kibble Factory', api.diffPill(diff), '0 / ' + cfg.goal, cfg.time,
+        '🏭 Kibble Factory', api.diffPill(diff), '0 / ' + cfg.goal, '♾️ 3 Hearts',
         heartsStr(3, 3), '⬅️Safe · ⬇️VIP · Trash➡️', '🔧 Watch for Jams!',
-        '<b>Grab &amp; fling snacks</b>: <b>⬅️ SAFE</b> left, <b>🗑️ TOXIC</b> right, <b>⭐ VIP STEAK</b> down! Tap blinking <b>🔧</b> to clear belt jams!'
+        '<b>No timer!</b> Fling ' + cfg.goal + ' snacks into the right chutes without losing 3 hearts! Tap blinking <b>🔧</b> to clear jams!'
       );
       var cv = document.getElementById('mgCanvas');
       if (cv) {
@@ -2141,6 +2181,7 @@
           addRing(a, it.x, it.y, it.kind === 'gold' ? '#ffeb3b' : '#7ef27a', 48, 3.5);
           addFloat(a, it.x, it.y - 14, it.kind === 'gold' ? '⭐ VIP +2 SLOW-MO!' : '✓ +1', '#7ef27a', it.kind === 'gold');
           setHud(heartsStr(a.lives, a.maxLives), a.slowT > 0 ? '⭐ SLOW-MO!' : '⬅️Safe · ⬇️VIP · Trash➡️', null, a.score + ' / ' + cfg.goal);
+          setProgress(a.score, cfg.goal);
           if (a.score >= cfg.goal) {
             addConfetti(a, CW / 2, CH / 2, 30);
             api.finish(true, {
@@ -2255,7 +2296,7 @@
   var triggerFlash = H.triggerFlash, addFloat = H.addFloat, stepJuice = H.stepJuice;
   var drawAmbientSparkles = H.drawAmbientSparkles, drawFeverAura = H.drawFeverAura;
   var drawJuice = H.drawJuice, applyShake = H.applyShake, canvasPt = H.canvasPt;
-  var heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud;
+  var heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud, setProgress = H.setProgress;
 
   // ============================================================================================
   // 9. YARD — 🐕 SUPER HERDING ARENA (360x460 · Paw Dust Trails, Ball Spin & Goal Confetti!)
@@ -2494,6 +2535,8 @@
     title: 'Pac-Pup Maze Chase',
     warn: '🧭 Yard Arcade: Pac-Pup Maze Chase in {s}…',
     area: 'yard',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = PAC_CFG[diff.id];
       var COLS = 11, ROWS = 11, TS = 31, OX = (CW - COLS * TS) / 2, OY = 76;
@@ -2527,13 +2570,13 @@
         keys: keys, keysGot: 0, powers: powers, powerT: 0, pellets: pellets,
         ghosts: ghosts, lives: 3, maxLives: 3, steer: null,
         parts: [], floats: [], rings: [], confetti: [], shake: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
       openArcadeModal(
-        '🧭 Pac-Pup Maze Chase', api.diffPill(diff), '🔑 0/2', cfg.time,
+        '🧭 Pac-Pup Maze Chase', api.diffPill(diff), '🔑 0/2', '♾️ 3 Hearts',
         heartsStr(3, 3), '🦴 Grab Power-Bones!', '🔓 Unlock Gate',
-        '<b>Drag anywhere to steer your pup!</b> Grab <b>🔑 2 Keys</b> to unlock the bottom gate — eat <b>🦴 Power-Bones</b> to scare &amp; bonk <b>🦝 Raccoons</b>!'
+        '<b>No timer!</b> Steer your pup to grab both <b>🔑 Keys</b> &amp; rescue the pup — eat <b>🦴 Power-Bones</b> to scare &amp; bonk <b>🦝 Raccoons</b>!'
       );
       var cv = document.getElementById('mgCanvas');
       if (cv) {
@@ -2593,6 +2636,7 @@
           api.playNote(740 + a.keysGot * 120, 0.14, 0.24);
           addFloat(a, k.x, k.y - 16, a.keysGot >= a.keys.length ? '🔓 GATE OPEN!' : '🔑 KEY!', '#ffeb3b', true);
           setHud(null, a.keysGot >= a.keys.length ? '🐶 Rescue the Pup!' : 'Grab 2nd Key!', null, '🔑 ' + a.keysGot + '/2');
+          setProgress(a.keysGot, 3);
         }
       });
 
@@ -2741,6 +2785,8 @@
     title: 'Turbo Puppy Dash',
     warn: '🏃 Yard Runner: Turbo Puppy Dash in {s}…',
     area: 'yard',
+    customTimer: true,
+    noTimer: true,
     start: function (diff, api) {
       var cfg = DASH_CFG[diff.id];
       var a = {
@@ -2750,13 +2796,13 @@
         lives: 3, maxLives: 3, score: 0, magT: 0, invuln: 0, roadOff: 0,
         objs: [], spawnT: 0.28, swipe: null,
         parts: [], floats: [], rings: [], beams: [], confetti: [], shake: 0,
-        timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+        timeLeft: 99, maxTime: 99, finished: false,
       };
       api.setActive(a);
       openArcadeModal(
-        '🏃 Turbo Puppy Dash', api.diffPill(diff), '0 / ' + cfg.goal, cfg.time,
+        '🏃 Turbo Puppy Dash', api.diffPill(diff), '0 / ' + cfg.goal, '♾️ 3 Hearts',
         heartsStr(3, 3), '◀️ Swipe Lanes ▶️', '⬆️ Tap/Swipe = Jump',
-        '<b>Swipe LEFT/RIGHT</b> across 3 park lanes &amp; <b>TAP / SWIPE UP</b> to leap hurdles (🚧)! Collect 🦴 Treats &amp; 🧲 Magnets — dodge 🌲 Trees!'
+        '<b>No timer!</b> Swipe lanes &amp; leap hurdles to collect ' + cfg.goal + ' treats without crashing 3 times!'
       );
       function doJump() {
         if (a.jumpZ <= 1) {
@@ -2824,6 +2870,7 @@
             addBurst(a, o.x, o.y, '#ffeb3b', 8); addRing(a, o.x, o.y, '#ffeb3b', 28, 3);
             a.objs.splice(i, 1);
             setHud(heartsStr(a.lives, a.maxLives), a.magT > 0 ? '🧲 MAGNET ON!' : '◀️ Swipe · Tap Jump', '🦴 ' + a.score, a.score + ' / ' + cfg.goal);
+            setProgress(a.score, cfg.goal);
             if (a.score >= cfg.goal) {
               addConfetti(a, CW / 2, CH / 2, 30);
               api.finish(true, {

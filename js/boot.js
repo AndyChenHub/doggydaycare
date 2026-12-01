@@ -6,8 +6,8 @@
    - Automatically falls back to bundled IPA assets if no OTA update is active or if a newer IPA is installed
    ============================================================================================ */
 (function () {
-  var BUNDLED_VER = 47;
-  var APP_MAJOR_VERSION = '2.2.0';
+  var BUNDLED_VER = 48;
+  var APP_MAJOR_VERSION = '2.3.0';
   window.__PAWS_APP_VERSION__ = APP_MAJOR_VERSION;
   var DEFAULT_SCRIPTS = [
     'js/config.js',
@@ -28,7 +28,7 @@
     'js/minigames.js',
     'js/minigames_extra.js',
     'js/minigames_arcade.js',
-    'js/minigames_ios.js',
+    'js/minigames_marioparty.js',
     'js/ui.js'
   ];
 

@@ -2840,84 +2840,81 @@ var MINIGAMES = (function () {
             'Do NOT tap red pepper bubbles (🌶️ = −2 pts)!',
           ],
         };
-      case 'ios_block_blast':
+      case 'mp_booksquirm':
         return {
-          goal: 'Score ' + (c.goal || 160) + '+ points by clearing rows & columns on the 6×6 crate grid in ' + (c.time || 34) + 's.',
+          goal: 'Survive ' + (c.goal || 6) + ' giant descending storybook pages without getting squished 3 times (No Timer!).',
           steps: [
-            'Touch and DRAG any dog-block shape from the bottom 3-piece tray onto the 6×6 kennel grid.',
-            'Complete any full horizontal row OR vertical column to blast it with golden lasers & combo multipliers!',
+            'Touch & DRAG anywhere to steer your pup in 360° across the open Doggy Breed Storybook.',
+            'Dash inside one of the glowing cutout holes BEFORE the giant falling page slams shut!',
           ],
         };
-      case 'ios_cut_rope':
+      case 'mp_camera_shy':
         return {
-          goal: 'Feed the swinging giant steak to the hungry pup across ' + (c.stages || 3) + ' rope puzzles in ' + (c.time || 30) + 's.',
+          goal: 'Snap ' + (c.goal || 8) + ' photo points before using all ' + (c.film || 12) + ' film shots (No Timer!).',
           steps: [
-            'SWIPE across any taut rope to snip it with scissors in real time!',
-            'Time your cuts with pendulum momentum & bouncy pads to collect floating ⭐ Stars and drop the steak into the pup\'s mouth!',
+            'Drag the DSLR camera viewfinder over peeking pups in the studio, then RELEASE to snap the shutter!',
+            'Golden sparkle poses score +2 pts! Avoid snapping photobombing cats (🐱)!',
           ],
         };
-      case 'ios_suika':
+      case 'mp_sizzling_stakes':
         return {
-          goal: 'Merge puppy treats in the mixing bowl to reach ' + (c.goal || 180) + '+ points in ' + (c.time || 34) + 's.',
+          goal: 'Sear all 6 sides of ' + (c.steaks || 2) + ' gourmet steak cubes without charring 3 sides (No Timer!).',
           steps: [
-            'Slide your finger left/right to aim and release to drop treats into the glass mixing bowl.',
-            'When 2 identical treats touch, they POP & MERGE into the next bigger tier (🫐→🍪→🥕→🍎→🍗→🥩→🎂)!',
-            'Don\'t let treats pile up above the red overflow line!',
+            'Watch the sizzle gauge at the bottom as the current face sears on the cast-iron skillet.',
+            'SWIPE any direction when it hits ✨ GOLDEN (72%–96%) to flip the 3D steak cube onto its next raw side!',
           ],
         };
-      case 'ios_2048':
+      case 'mp_fast_food':
         return {
-          goal: 'Slide & merge evolving dog treat tiles to score ' + (c.goal || 180) + '+ points in ' + (c.time || 34) + 's.',
+          goal: 'Slide & serve ' + (c.goal || 8) + ' hungry cafe pups without 3 mistakes or walk-outs (No Timer!).',
           steps: [
-            'SWIPE UP, DOWN, LEFT, or RIGHT anywhere on the 4×4 tray to slide all tiles.',
-            'Matching treats collide and double (2 🫐 → 4 🍪 → 8 🦴 → 16 🥕 → 32 🍗 → 64 🥩 → 128 🎂)!',
+            'Check the dish in each waiting pup\'s order bubble (🍔, 🌭, 🍟, 🥤).',
+            'DRAG the matching dish from the bottom kitchen bar straight up that pup\'s lane to slide the tray to them!',
           ],
         };
-      case 'ios_flappy':
+      case 'mp_bumper_balls':
         return {
-          goal: 'Flap through agility pipes and score ' + (c.goal || 10) + ' points in ' + (c.time || 26) + 's (3 Hearts).',
+          goal: 'Knock every rival pup off the island across ' + (c.rounds || 2) + ' rounds without splashing 3 times (No Timer!).',
           steps: [
-            'TAP anywhere on the screen to flap your winged pup upward through the pipe gaps!',
-            'Scoop up floating 🦴 Golden Bones inside the gaps for +1 bonus points!',
+            'Touch & DRAG anywhere to roll your Bumper Ball and ram rival pups with elastic BOING! collisions.',
+            'Push every rival over the glowing red island edge into the pool to clear each round!',
           ],
         };
-      case 'ios_crossy':
+      case 'mp_hot_rope':
         return {
-          goal: 'Hop safely across ' + (c.goal || 12) + ' busy roads & rivers to the checkered finish in ' + (c.time || 28) + 's (3 Hearts).',
+          goal: 'Leap cleanly over ' + (c.goal || 12) + ' blazing fire-leash swings without getting singed 3 times (No Timer!).',
           steps: [
-            'TAP (or swipe UP) to hop forward 1 lane; swipe LEFT / RIGHT / DOWN to dodge traffic.',
-            'Hop onto drifting wooden 🪵 River Logs to ride across the water and grab 🪙 Coins (+2.0s)!',
+            'TAP anywhere right before the blazing fire leash sweeps under your pup\'s paws!',
+            'Stay sharp for sneaky ⚠️ Slow Feints and 🔥 Blazing Fast speed-ups!',
           ],
         };
       case 'shop_match3':
         return {
-          goal: 'Score ' + (c.goal || 320) + '+ points in ' + (c.time || 30) + 's on the 6×6 Match-3 board!',
+          goal: 'Score ' + (c.goal || 320) + '+ points within ' + (c.moves || 16) + ' swaps on the 6×6 Match-3 board (No Timer!).',
           steps: [
-            'Touch and DRAG any tile into an adjacent neighbor (or tap 2 adjacent tiles) to swap and match 3 or more!',
-            'Trigger gravity cascade chains (x2, x3, x4!) for huge bonus points.',
-            'Match 4+ in a row to forge an explosive ⚡ Cross-Blast Bone!',
+            'Touch and DRAG any tile into an adjacent neighbor to swap and match 3 or more!',
+            'Trigger gravity cascade chains (x2, x3, x4!) and match 4+ for an explosive ⚡ Cross-Laser Bone!',
           ],
         };
       case 'shop_brick':
         return {
-          goal: 'Smash ' + (c.goal || 18) + ' treat piñata crates in ' + (c.time || 30) + 's (3 Balls).',
+          goal: 'Smash ' + (c.goal || 18) + ' treat piñata crates without losing all 3 Tennis Balls (No Timer!).',
           steps: [
-            'Slide your finger left & right across the screen to bounce the Tennis Ball off your Dog-Bone Paddle.',
-            'Hit TNT Crates (💣) for 3×3 chain explosions and crack Armored Crates (🛡️) twice!',
-            'Catch falling 🔥 Multi-Ball and 📏 Wide Paddle power-ups!',
+            'Slide your finger left & right to bounce Tennis Balls off your Dog-Bone Paddle.',
+            'Hit TNT Crates (💣) for chain blasts and catch falling 🔥 Multi-Ball & 📏 Wide Paddle power-ups!',
           ],
         };
       case 'shop_slingshot':
         return {
-          goal: 'Feed every hungry pup across ' + (c.stages || 3) + ' slingshot stages in ' + (c.time || 30) + 's.',
+          goal: 'Feed every hungry pup across ' + (c.stages || 3) + ' stages using ' + (c.ammo || 12) + ' biscuits (No Timer!).',
           steps: [
-            'Pull back on the slingshot to aim with the dotted parabolic trajectory arc, then release to fire!',
-            'Smash through wooden crates and bank shots off pink rubber bumpers (BOING!) to reach pups on moving shelves!',
+            'Take your time aiming — pull back on the slingshot and release to fire bouncing biscuits!',
+            'Smash wooden crates and bank shots off pink rubber bumpers (BOING!) to reach pups on moving shelves!',
           ],
         };
       case 'bark_rhythm':
         return {
-          goal: 'Score ' + (c.goal || 18) + ' points on the 4-lane Paw-Hero concert stage in ' + (c.time || 22) + 's.',
+          goal: 'Score ' + (c.goal || 18) + ' points on the 4-lane Paw-Hero concert stage in ' + (c.time || 23) + 's.',
           steps: [
             'Tap each of the 4 neon highway lanes right as falling notes cross the glowing bottom bar.',
             'Hit PERFECT (+2) timing and build a 6+ combo streak to unleash ⭐ 2× STAR FEVER!',
@@ -2925,11 +2922,10 @@ var MINIGAMES = (function () {
         };
       case 'mama_chop':
         return {
-          goal: 'Mid-air Fruit-Ninja slice ' + (c.goal || 16) + ' flying ingredients in ' + (c.time || 24) + 's (3 Hearts).',
+          goal: 'Mid-air slice ' + (c.goal || 16) + ' flying ingredients without hitting 3 hazards (No Timer!).',
           steps: [
             'Swipe your finger straight through flying veggies, steaks & salmon to split them in half mid-air!',
-            'Slice 2+ ingredients in a single swipe for Multi-Slice Combos, and slice ⭐ Stars for Slow-Mo!',
-            'Avoid slicing 💣 Bombs and 🐾 Puppy Paws (−1 ❤️)!',
+            'Multi-slice combos score bonus pts, ⭐ Stars trigger Slow-Mo — avoid 💣 Bombs & 🐾 Paws!',
           ],
         };
       case 'mama_flip':
@@ -2937,8 +2933,7 @@ var MINIGAMES = (function () {
           goal: 'Toss & catch ' + (c.goal || 6) + ' golden pup-cakes on Mama\'s moving plate in ' + (c.time || 24) + 's.',
           steps: [
             'SWIPE UP (and angle left/right) on any skillet when it turns 🥞 GOLDEN (60%–86%) to launch a 360° flip!',
-            'You can also drag Mama\'s sliding serving plate at the top to catch falling pup-cakes mid-air!',
-            'Don\'t drop 3 pup-cakes or let skillets burn to 100%!',
+            'Drag Mama\'s sliding serving plate at the top to catch falling pup-cakes mid-air!',
           ],
         };
       case 'mama_stir':
@@ -2952,10 +2947,10 @@ var MINIGAMES = (function () {
         };
       case 'kibble_sort':
         return {
-          goal: 'Sort ' + (c.goal || 12) + ' factory snacks into the right chutes in ' + (c.time || 24) + 's (3 Hearts).',
+          goal: 'Sort ' + (c.goal || 12) + ' factory snacks into the right chutes without 3 errors (No Timer!).',
           steps: [
-            'Grab & fling snacks off the dual conveyor belts: ⬅️ SAFE left, 🗑️ TOXIC right, ⬇️ VIP GOLD STEAKS down (+2 pts + Slow-Mo!).',
-            'When the belt jams, tap the blinking red 🔧 Wrench immediately for a bonus point!',
+            'Grab & fling snacks off the dual conveyor belts: ⬅️ SAFE left, 🗑️ TOXIC right, ⬇️ VIP GOLD STEAKS down (+2 + Slow-Mo!).',
+            'Tap the blinking red 🔧 Wrench to clear belt jams for a bonus point!',
           ],
         };
       case 'poop_sweep':
@@ -2963,24 +2958,23 @@ var MINIGAMES = (function () {
           goal: 'Score ' + (c.goal || 5) + ' arena goals past the squirrel goalkeepers in ' + (c.time || 26) + 's.',
           steps: [
             'Touch and drag anywhere to steer your dog in 360° and ram bouncy toys into the moving right-side 🥅 GOAL!',
-            'Grab ⚡ Turbo Boosts for blazing speed, dodge slowing 🟤 Mud, and bump 🐿️ Squirrels to stun them!',
+            'Grab ⚡ Turbo Boosts, dodge slowing 🟤 Mud, and bump 🐿️ Squirrels to stun them!',
           ],
         };
       case 'leash_maze':
         return {
-          goal: 'Grab both 🔑 Keys and rescue the trapped pup in Pac-Pup Maze Chase within ' + (c.time || 30) + 's.',
+          goal: 'Grab both 🔑 Keys and rescue the trapped pup without losing 3 Hearts (No Timer!).',
           steps: [
-            'Drag to steer your pup smoothly through the Pac-Man hedge labyrinth while dodging patrolling 🦝 Raccoons!',
-            'Gobble 🦴 Power-Bones to turn raccoons scared blue so YOU can bonk them (+2s bonus)!',
-            'Collect both 🔑 Keys to unlock the gate and rescue the pup!',
+            'Drag to steer your pup smoothly through the hedge labyrinth while dodging patrolling 🦝 Raccoons!',
+            'Gobble 🦴 Power-Bones to turn raccoons scared blue so YOU can bonk them, then unlock the bottom gate!',
           ],
         };
       case 'agility_hop':
         return {
-          goal: 'Dash through 3 lanes and collect ' + (c.goal || 18) + ' treats in ' + (c.time || 24) + 's (3 Hearts).',
+          goal: 'Dash through 3 lanes and collect ' + (c.goal || 18) + ' treats without crashing 3 times (No Timer!).',
           steps: [
             'Swipe LEFT / RIGHT to switch lanes and dodge tall 🌲 Trees!',
-            'TAP or SWIPE UP to leap over 🚧 Hurdles (+1 bonus), and grab 🧲 Magnets to vacuum treats across all 3 lanes!',
+            'TAP or SWIPE UP to leap over 🚧 Hurdles (+1), and grab 🧲 Magnets to vacuum treats across all 3 lanes!',
           ],
         };
       case 'tug_war':
@@ -2988,8 +2982,7 @@ var MINIGAMES = (function () {
           goal: 'Win all ' + (c.rounds || 2) + ' stadium boss rounds in hand-over-hand Tug-of-War within ' + (c.time || 20) + 's.',
           steps: [
             'Rapidly ALTERNATE tapping LEFT HAND (🤛) and RIGHT HAND (🤜) to pull!',
-            'Every 6 alternating pulls unleashes a massive ⚡ SUPER HEAVE!',
-            'FREEZE immediately when the boss flashes ⚠️ SLACK FAKEOUT!',
+            'Every 6 alternating pulls unleashes a massive ⚡ SUPER HEAVE — FREEZE during ⚠️ SLACK FAKEOUT!',
           ],
         };
       case 'whack_mole':
@@ -3312,6 +3305,7 @@ var MINIGAMES = (function () {
       return '<li>' + esc(st) + '</li>';
     }).join('');
 
+    var isUntimed = !!(EXTRA_GAMES[active.kind] && EXTRA_GAMES[active.kind].noTimer);
     var introHtml =
       '<div class="mg-res-ico">' + meta.icon + '</div>' +
       '<div class="mg-res-pill">' + areaBadgeHtml(active.kind) + ' ' + diffPillHtml(diff) + '</div>' +
@@ -3321,7 +3315,7 @@ var MINIGAMES = (function () {
         '<ul class="mg-howto-list">' + stepsHtml + '</ul>' +
       '</div>' +
       (rewChips.length ? '<div class="mg-howto-rew"><small>🏆 Win Rewards:</small><div class="mg-rew-row">' + rewChips.join('') + '</div></div>' : '') +
-      '<div class="mg-mandatory-note">⏱ Timer is paused — hit Play when you\'re ready!</div>' +
+      '<div class="mg-mandatory-note">' + (isUntimed ? '♾️ No timer — play at your own pace until you win or lose!' : '⏱ Timer is paused — hit Play when you\'re ready!') + '</div>' +
       '<div class="row"><button type="button" id="mgPlayBtn" class="primary big mg-play-btn">▶ Play</button></div>';
 
     if (typeof document.createElement === 'function' && typeof card.appendChild === 'function' && card.firstChild !== undefined) {
