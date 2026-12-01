@@ -24,6 +24,7 @@
   var triggerFlash = H.triggerFlash, addFloat = H.addFloat, stepJuice = H.stepJuice;
   var drawAmbientSparkles = H.drawAmbientSparkles, drawFeverAura = H.drawFeverAura;
   var drawJuice = H.drawJuice, applyShake = H.applyShake, canvasPt = H.canvasPt;
+  var attachJoystick = H.attachJoystick, getJoyVec = H.getJoyVec, drawJoystick = H.drawJoystick;
   var heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud, setProgress = H.setProgress;
 
   // ============================================================================================
@@ -71,32 +72,22 @@
       openArcadeModal(
         '📖 Kennel Squirm', api.diffPill(diff), '0 / ' + cfg.goal, '♾️ 3 Hearts',
         heartsStr(3, 3), '📖 Page 1/' + cfg.goal, '🐾 Get in a hole!',
-        '<b>No timer!</b> Drag anywhere to steer your pup into the glowing storybook cutout hole before each giant page <b>SLAMS</b> down!'
+        '<b>No timer!</b> Use the <b>Virtual Joy-Con</b> (hold &amp; drag anywhere) to steer your pup into the glowing storybook cutout hole before each giant page <b>SLAMS</b> down!'
       );
       nextPage();
-
-      var cv = document.getElementById('mgCanvas');
-      if (cv) {
-        function setPt(ev) { if (a && !a.finished) a.steer = canvasPt(cv, ev, CW, CH); }
-        cv.addEventListener('pointerdown', function (ev) { if (typeof initAudio === 'function') initAudio(); setPt(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} });
-        cv.addEventListener('pointermove', function (ev) { if (ev.buttons > 0 || ev.pointerType === 'touch') setPt(ev); });
-        cv.addEventListener('pointerup', function () { a.steer = null; });
-        cv.addEventListener('pointercancel', function () { a.steer = null; });
-      }
+      attachJoystick(document.getElementById('mgCanvas'), a);
     },
     tick: function (a, dt, api) {
       var cfg = a.cfg, dog = a.dog;
       stepJuice(a, dt);
       dog.squish = Math.max(0, dog.squish - dt * 2.5);
 
-      if (a.steer && a.slamPause <= 0) {
-        var dx = a.steer.x - dog.x, dy = a.steer.y - dog.y, d = Math.hypot(dx, dy);
-        if (d > 3) {
-          var spd = Math.min(d, 255 * dt);
-          dog.x = clamp(dog.x + (dx / d) * spd, 38, CW - 38);
-          dog.y = clamp(dog.y + (dy / d) * spd, 68, CH - 48);
-          if (Math.random() < 0.28) addBurst(a, dog.x, dog.y + 12, '#ffe0b2', 1);
-        }
+      var jv = getJoyVec(a);
+      if (jv.mag > 0 && a.slamPause <= 0) {
+        var spd = 250 * dt;
+        dog.x = clamp(dog.x + jv.x * spd, 38, CW - 38);
+        dog.y = clamp(dog.y + jv.y * spd, 68, CH - 48);
+        if (Math.random() < 0.28) addBurst(a, dog.x, dog.y + 12, '#ffe0b2', 1);
       }
 
       if (a.slamPause > 0) {
@@ -214,6 +205,7 @@
           ctx.fillText('⚠️ PAGE SLAMMING!', CW / 2, 47);
         }
         drawJuice(ctx, a, CW, CH);
+        drawJoystick(ctx, a);
         if (api.stage) api.stage.drawCanvasOverlay(ctx, a, CW, CH);
         ctx.restore();
       }
@@ -663,6 +655,7 @@
   var triggerFlash = H.triggerFlash, addFloat = H.addFloat, stepJuice = H.stepJuice;
   var drawAmbientSparkles = H.drawAmbientSparkles, drawFeverAura = H.drawFeverAura;
   var drawJuice = H.drawJuice, applyShake = H.applyShake, canvasPt = H.canvasPt;
+  var attachJoystick = H.attachJoystick, getJoyVec = H.getJoyVec, drawJoystick = H.drawJoystick;
   var heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud, setProgress = H.setProgress;
 
   // ============================================================================================
@@ -942,30 +935,20 @@
       openArcadeModal(
         '🏐 Bumper Pups', api.diffPill(diff), 'Rd 1/' + cfg.rounds, '♾️ 3 Hearts',
         heartsStr(3, 3), '🏆 Round 1/' + cfg.rounds, '🏐 Knock em off!',
-        '<b>No timer!</b> Touch &amp; drag to roll your Bumper Ball and <b>ram every rival pup off the island</b> into the pool!'
+        '<b>No timer!</b> Use the <b>Virtual Joy-Con</b> (hold &amp; drag anywhere) to roll your Bumper Ball and <b>ram every rival pup off the island</b>!'
       );
       setupRound(0);
-
-      var cv = document.getElementById('mgCanvas');
-      if (cv) {
-        function setPt(ev) { if (a && !a.finished) a.steer = canvasPt(cv, ev, CW, CH); }
-        cv.addEventListener('pointerdown', function (ev) { if (typeof initAudio === 'function') initAudio(); setPt(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} });
-        cv.addEventListener('pointermove', function (ev) { if (ev.buttons > 0 || ev.pointerType === 'touch') setPt(ev); });
-        cv.addEventListener('pointerup', function () { a.steer = null; });
-        cv.addEventListener('pointercancel', function () { a.steer = null; });
-      }
+      attachJoystick(document.getElementById('mgCanvas'), a);
     },
     tick: function (a, dt, api) {
       var cfg = a.cfg, pl = a.player;
       stepJuice(a, dt);
 
-      // Player rolling acceleration (authentic Bumper Balls momentum!)
-      if (a.steer) {
-        var dx = a.steer.x - pl.x, dy = a.steer.y - pl.y, d = Math.hypot(dx, dy);
-        if (d > 6) {
-          pl.vx += (dx / d) * 440 * dt;
-          pl.vy += (dy / d) * 440 * dt;
-        }
+      // Player rolling acceleration (authentic Bumper Balls momentum via Virtual Joy-Con!)
+      var jv = getJoyVec(a);
+      if (jv.mag > 0) {
+        pl.vx += jv.x * 480 * dt;
+        pl.vy += jv.y * 480 * dt;
       }
       pl.vx *= Math.pow(0.18, dt); pl.vy *= Math.pow(0.18, dt);
       pl.x += pl.vx * dt; pl.y += pl.vy * dt;
@@ -1099,6 +1082,7 @@
         drawBumperBall(pl, '#42a5f5', true);
 
         drawJuice(ctx, a, CW, CH);
+        drawJoystick(ctx, a);
         if (api.stage) api.stage.drawCanvasOverlay(ctx, a, CW, CH);
         ctx.restore();
       }

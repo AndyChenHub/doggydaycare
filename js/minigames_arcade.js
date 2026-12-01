@@ -308,6 +308,118 @@
     };
   }
 
+  // ---- Shared Floating Virtual Joy-Con Joystick (mirrors main game's UI.joy!) ----
+  // Touch anywhere -> that spot becomes the origin (ox, oy). Drag left of it = move left, etc.!
+  var ARCADE_KEYS = {};
+  if (typeof window !== 'undefined' && !window.__ARCADE_KEYS_WIRED__) {
+    window.__ARCADE_KEYS_WIRED__ = true;
+    window.addEventListener('keydown', function (e) { ARCADE_KEYS[e.key] = true; });
+    window.addEventListener('keyup', function (e) { ARCADE_KEYS[e.key] = false; });
+    window.addEventListener('blur', function () { ARCADE_KEYS = {}; });
+  }
+
+  function attachJoystick(cv, a, opts) {
+    var maxR = (opts && opts.maxR) || 40;
+    a.joy = { active: false, id: null, ox: 0, oy: 0, cx: 0, cy: 0, dx: 0, dy: 0, mag: 0, maxR: maxR, hintT: 3.0 };
+    if (!cv) return;
+    cv.addEventListener('pointerdown', function (ev) {
+      if (!a || a.finished) return;
+      if (typeof initAudio === 'function') initAudio();
+      var p = canvasPt(cv, ev, CW, CH);
+      if (opts && opts.onButton && opts.onButton(p, ev)) return;
+      if (a.joy.active && a.joy.id !== ev.pointerId) return;
+      a.joy.active = true;
+      a.joy.id = ev.pointerId;
+      a.joy.ox = p.x; a.joy.oy = p.y;
+      a.joy.cx = p.x; a.joy.cy = p.y;
+      a.joy.dx = 0; a.joy.dy = 0; a.joy.mag = 0;
+      a.joy.hintT = 0;
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    cv.addEventListener('pointermove', function (ev) {
+      if (!a || a.finished || !a.joy || !a.joy.active) return;
+      if (a.joy.id !== null && ev.pointerId !== a.joy.id) return;
+      var p = canvasPt(cv, ev, CW, CH);
+      var rx = p.x - a.joy.ox, ry = p.y - a.joy.oy, d = Math.hypot(rx, ry);
+      if (d > maxR) {
+        a.joy.ox = p.x - (rx / d) * maxR;
+        a.joy.oy = p.y - (ry / d) * maxR;
+        rx = p.x - a.joy.ox; ry = p.y - a.joy.oy; d = maxR;
+      }
+      a.joy.cx = p.x; a.joy.cy = p.y;
+      if (d < 3.5) {
+        a.joy.dx = 0; a.joy.dy = 0; a.joy.mag = 0;
+      } else {
+        a.joy.dx = rx / maxR;
+        a.joy.dy = ry / maxR;
+        a.joy.mag = Math.min(1, d / maxR);
+      }
+    });
+    function releaseJoy(ev) {
+      if (!a || !a.joy) return;
+      if (a.joy.id !== null && ev.pointerId !== a.joy.id) return;
+      a.joy.active = false; a.joy.id = null;
+      a.joy.dx = 0; a.joy.dy = 0; a.joy.mag = 0;
+      if (opts && opts.onRelease) opts.onRelease();
+    }
+    cv.addEventListener('pointerup', releaseJoy);
+    cv.addEventListener('pointercancel', releaseJoy);
+  }
+
+  function getJoyVec(a) {
+    if (a && a.joy && a.joy.active && a.joy.mag > 0.02) {
+      return { x: a.joy.dx, y: a.joy.dy, mag: a.joy.mag };
+    }
+    var kx = (ARCADE_KEYS.ArrowRight || ARCADE_KEYS.d || ARCADE_KEYS.D ? 1 : 0) - (ARCADE_KEYS.ArrowLeft || ARCADE_KEYS.a || ARCADE_KEYS.A ? 1 : 0);
+    var ky = (ARCADE_KEYS.ArrowDown || ARCADE_KEYS.s || ARCADE_KEYS.S ? 1 : 0) - (ARCADE_KEYS.ArrowUp || ARCADE_KEYS.w || ARCADE_KEYS.W ? 1 : 0);
+    if (kx || ky) {
+      var kd = Math.hypot(kx, ky);
+      return { x: kx / kd, y: ky / kd, mag: 1 };
+    }
+    return { x: 0, y: 0, mag: 0 };
+  }
+
+  function drawJoystick(c, a) {
+    if (!a || !a.joy) return;
+    var j = a.joy;
+    if (j.active) {
+      c.save();
+      // Outer Joy-Con floating ring at touch origin
+      c.fillStyle = 'rgba(255,248,230,0.16)';
+      c.strokeStyle = 'rgba(255,240,200,0.68)';
+      c.lineWidth = 2.5;
+      c.beginPath(); c.arc(j.ox, j.oy, j.maxR, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Subtle compass pips (N/S/E/W)
+      c.fillStyle = 'rgba(255,235,180,0.5)';
+      var pr = j.maxR - 7;
+      [[0, -pr], [0, pr], [-pr, 0], [pr, 0]].forEach(function (pt) {
+        c.beginPath(); c.arc(j.ox + pt[0], j.oy + pt[1], 2.2, 0, Math.PI * 2); c.fill();
+      });
+      // Tether line
+      if (j.mag > 0.08) {
+        c.strokeStyle = 'rgba(255,235,59,0.55)'; c.lineWidth = 3; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(j.ox, j.oy); c.lineTo(j.cx, j.cy); c.stroke();
+      }
+      // Tactile glowing thumbstick knob
+      c.fillStyle = 'rgba(255,244,210,0.88)';
+      c.strokeStyle = '#3b2a20'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(j.cx, j.cy, 15.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.6)';
+      c.beginPath(); c.arc(j.cx - 4, j.cy - 4, 4.5, 0, Math.PI * 2); c.fill();
+      c.restore();
+    } else if (j.hintT > 0) {
+      j.hintT = Math.max(0, j.hintT - 0.016);
+      c.save();
+      c.globalAlpha = clamp(j.hintT, 0, 0.82);
+      rrect(c, 16, CH - 40, 166, 26, 13);
+      c.fillStyle = 'rgba(24,14,10,0.72)'; c.fill();
+      c.strokeStyle = 'rgba(255,224,130,0.65)'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#fff6dc'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('🕹️ Drag Anywhere = Joy-Con', 99, CH - 27);
+      c.restore();
+    }
+  }
+
   function heartsStr(hp, maxHp) {
     var s = '';
     for (var i = 0; i < (maxHp || 3); i++) s += i < hp ? '❤️' : '🖤';
@@ -1360,7 +1472,8 @@
     addSplat: addSplat, triggerFlash: triggerFlash, addFloat: addFloat,
     stepJuice: stepJuice, drawSplats: drawSplats, drawAmbientSparkles: drawAmbientSparkles,
     drawFeverAura: drawFeverAura, drawJuice: drawJuice, applyShake: applyShake,
-    canvasPt: canvasPt, heartsStr: heartsStr, openArcadeModal: openArcadeModal, setHud: setHud, setProgress: setProgress,
+    canvasPt: canvasPt, attachJoystick: attachJoystick, getJoyVec: getJoyVec, drawJoystick: drawJoystick,
+    heartsStr: heartsStr, openArcadeModal: openArcadeModal, setHud: setHud, setProgress: setProgress,
   };
 })();
 
@@ -2296,6 +2409,7 @@
   var triggerFlash = H.triggerFlash, addFloat = H.addFloat, stepJuice = H.stepJuice;
   var drawAmbientSparkles = H.drawAmbientSparkles, drawFeverAura = H.drawFeverAura;
   var drawJuice = H.drawJuice, applyShake = H.applyShake, canvasPt = H.canvasPt;
+  var attachJoystick = H.attachJoystick, getJoyVec = H.getJoyVec, drawJoystick = H.drawJoystick;
   var heartsStr = H.heartsStr, openArcadeModal = H.openArcadeModal, setHud = H.setHud, setProgress = H.setProgress;
 
   // ============================================================================================
@@ -2337,16 +2451,9 @@
       openArcadeModal(
         '🐕 Super Herding Arena', api.diffPill(diff), '0 / ' + cfg.goal, cfg.time,
         '⚽ Goals: 0', '🐿️ Squirrels: ' + cfg.squirrels, '⚡ Grab Boosts!',
-        '<b>Touch &amp; drag anywhere</b> to steer your dog in 360°! Ram toys into the moving <b>🥅 GOAL</b> while stunning goalkeeper <b>🐿️ Squirrels</b>!'
+        '<b>Hold &amp; drag anywhere (Joy-Con!)</b> to steer your dog in 360°! Ram toys into the moving <b>🥅 GOAL</b> while stunning goalkeeper <b>🐿️ Squirrels</b>!'
       );
-      var cv = document.getElementById('mgCanvas');
-      if (cv) {
-        function setDir(ev) { if (a && !a.finished) a.target = canvasPt(cv, ev, CW, CH); }
-        cv.addEventListener('pointerdown', function (ev) { if (typeof initAudio === 'function') initAudio(); setDir(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} });
-        cv.addEventListener('pointermove', function (ev) { if (ev.buttons > 0 || ev.pointerType === 'touch') setDir(ev); });
-        cv.addEventListener('pointerup', function () { a.target = null; });
-        cv.addEventListener('pointercancel', function () { a.target = null; });
-      }
+      attachJoystick(document.getElementById('mgCanvas'), a);
     },
     tick: function (a, dt, api) {
       var cfg = a.cfg, dog = a.dog;
@@ -2361,11 +2468,11 @@
       if (a.boostT <= 0 && !a.boost) { a.boost = { x: rand(76, 236), y: rand(56, CH - 56), r: 18 }; a.boostT = 6.8; }
 
       var inMud = a.muds.some(function (m) { return Math.hypot(dog.x - m.x, dog.y - m.y) < m.r + 8; });
-      var maxSpd = (dog.turbo > 0 ? 355 : 255) * (inMud ? 0.52 : 1.0);
-      if (a.target) {
-        var dx = a.target.x - dog.x, dy = a.target.y - dog.y, d = Math.hypot(dx, dy);
-        if (d > 4) { var s = Math.min(maxSpd, d * 9.5); dog.vx = (dx / d) * s; dog.vy = (dy / d) * s; }
-        else { dog.vx *= 0.6; dog.vy *= 0.6; }
+      var maxSpd = (dog.turbo > 0 ? 355 : 260) * (inMud ? 0.52 : 1.0);
+      var jv = getJoyVec(a);
+      if (jv.mag > 0) {
+        dog.vx = jv.x * maxSpd;
+        dog.vy = jv.y * maxSpd;
       } else { dog.vx *= Math.pow(0.05, dt); dog.vy *= Math.pow(0.05, dt); }
       dog.x = clamp(dog.x + dog.vx * dt, 24, CW - 58);
       dog.y = clamp(dog.y + dog.vy * dt, 24, CH - 24);
@@ -2495,6 +2602,7 @@
         drawPup(ctx, a.pupArt, dog.x, dog.y, 44, dog.turbo > 0 ? 'excited' : 'happy');
         drawFeverAura(ctx, CW, CH, t, dog.turbo > 0, 'rgba(255,235,59,0.5)');
         drawJuice(ctx, a, CW, CH);
+        drawJoystick(ctx, a);
         if (api.stage) api.stage.drawCanvasOverlay(ctx, a, CW, CH);
         ctx.restore();
       }
@@ -2576,16 +2684,9 @@
       openArcadeModal(
         '🧭 Pac-Pup Maze Chase', api.diffPill(diff), '🔑 0/2', '♾️ 3 Hearts',
         heartsStr(3, 3), '🦴 Grab Power-Bones!', '🔓 Unlock Gate',
-        '<b>No timer!</b> Steer your pup to grab both <b>🔑 Keys</b> &amp; rescue the pup — eat <b>🦴 Power-Bones</b> to scare &amp; bonk <b>🦝 Raccoons</b>!'
+        '<b>No timer!</b> Use the <b>Virtual Joy-Con</b> (hold &amp; drag anywhere) to grab both <b>🔑 Keys</b> &amp; rescue the pup — eat <b>🦴 Power-Bones</b> to scare &amp; bonk <b>🦝 Raccoons</b>!'
       );
-      var cv = document.getElementById('mgCanvas');
-      if (cv) {
-        function setSteer(ev) { if (a && !a.finished) a.steer = canvasPt(cv, ev, CW, CH); }
-        cv.addEventListener('pointerdown', function (ev) { if (typeof initAudio === 'function') initAudio(); setSteer(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} });
-        cv.addEventListener('pointermove', function (ev) { if (ev.buttons > 0 || ev.pointerType === 'touch') setSteer(ev); });
-        cv.addEventListener('pointerup', function () { a.steer = null; });
-        cv.addEventListener('pointercancel', function () { a.steer = null; });
-      }
+      attachJoystick(document.getElementById('mgCanvas'), a);
     },
     tick: function (a, dt, api) {
       var cfg = a.cfg, dog = a.dog;
@@ -2605,16 +2706,14 @@
         return false;
       }
 
-      if (a.steer) {
-        var dx = a.steer.x - dog.x, dy = a.steer.y - dog.y, d = Math.hypot(dx, dy);
-        if (d > 3) {
-          var spd = (a.powerT > 0 ? 172 : 144) * dt;
-          var mx = (dx / d) * Math.min(d, spd), my = (dy / d) * Math.min(d, spd);
-          if (!hitsWall(dog.x + mx, dog.y, dog.r)) dog.x += mx;
-          if (!hitsWall(dog.x, dog.y + my, dog.r)) dog.y += my;
-          dog.trail.push({ x: dog.x, y: dog.y });
-          if (dog.trail.length > 10) dog.trail.shift();
-        }
+      var jv = getJoyVec(a);
+      if (jv.mag > 0) {
+        var spd = (a.powerT > 0 ? 180 : 152) * dt;
+        var mx = jv.x * spd, my = jv.y * spd;
+        if (!hitsWall(dog.x + mx, dog.y, dog.r)) dog.x += mx;
+        if (!hitsWall(dog.x, dog.y + my, dog.r)) dog.y += my;
+        dog.trail.push({ x: dog.x, y: dog.y });
+        if (dog.trail.length > 10) dog.trail.shift();
       }
 
       a.pellets.forEach(function (pl) { if (!pl.eaten && Math.hypot(dog.x - pl.x, dog.y - pl.y) < 14) pl.eaten = true; });
@@ -2757,6 +2856,7 @@
 
         drawFeverAura(ctx, CW, CH, t, a.powerT > 0, 'rgba(79,195,247,0.55)');
         drawJuice(ctx, a, CW, CH);
+        drawJoystick(ctx, a);
         if (api.stage) api.stage.drawCanvasOverlay(ctx, a, CW, CH);
         ctx.restore();
       }

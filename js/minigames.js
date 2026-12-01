@@ -2844,7 +2844,7 @@ var MINIGAMES = (function () {
         return {
           goal: 'Survive ' + (c.goal || 6) + ' giant descending storybook pages without getting squished 3 times (No Timer!).',
           steps: [
-            'Touch & DRAG anywhere to steer your pup in 360° across the open Doggy Breed Storybook.',
+            'Use the Floating Virtual Joy-Con (touch anywhere as your center & drag left/right/up/down) to steer your pup.',
             'Dash inside one of the glowing cutout holes BEFORE the giant falling page slams shut!',
           ],
         };
@@ -2876,7 +2876,7 @@ var MINIGAMES = (function () {
         return {
           goal: 'Knock every rival pup off the island across ' + (c.rounds || 2) + ' rounds without splashing 3 times (No Timer!).',
           steps: [
-            'Touch & DRAG anywhere to roll your Bumper Ball and ram rival pups with elastic BOING! collisions.',
+            'Use the Floating Virtual Joy-Con (hold & drag from your touch point) to roll your Bumper Ball and ram rivals with BOING! physics.',
             'Push every rival over the glowing red island edge into the pool to clear each round!',
           ],
         };
@@ -2886,6 +2886,54 @@ var MINIGAMES = (function () {
           steps: [
             'TAP anywhere right before the blazing fire leash sweeps under your pup\'s paws!',
             'Stay sharp for sneaky ⚠️ Slow Feints and 🔥 Blazing Fast speed-ups!',
+          ],
+        };
+      case 'mp_wanted':
+        return {
+          goal: 'Spot all ' + (c.goal || 6) + ' WANTED pups hidden in the bustling theater crowd without 3 misses (No Timer!).',
+          steps: [
+            'Check the WANTED poster pinned at the top to see which exact dog breed you\'re hunting.',
+            'Scan the moving & spotlight-lit crowd below and TAP the matching pup!',
+          ],
+        };
+      case 'mp_hexagon_heat':
+        return {
+          goal: 'Survive ' + (c.goal || 6) + ' collapsing hexagon waves — or knock every rival pup into the pool (No Timer!).',
+          steps: [
+            'Watch the Host Pup\'s color flag at the top, then use the Floating Virtual Joy-Con to race onto that safe hexagon!',
+            'Ram rival pups (BOING!) off the safe tile right before the other 6 hexagons sink!',
+          ],
+        };
+      case 'mp_explosive_pass':
+        return {
+          goal: 'Be the Last Pup Standing across ' + (c.rounds || 1) + ' Explosive Exchange round(s) without getting blasted 3 times (No Timer!).',
+          steps: [
+            'Use the Floating Virtual Joy-Con to chase down rivals and RAM them to pass the sizzling 💣 Toy-Bomb!',
+            'Grab ⚡ Speed Boost orbs and dodge rivals when they hold the bomb until 💥 KABOOM knocks them out!',
+          ],
+        };
+      case 'mp_shy_guy_says':
+        return {
+          goal: 'Match ' + (c.goal || 8) + ' Captain Pup flag commands without 3 mistakes (No Timer!).',
+          steps: [
+            'Watch whether Captain Pup raises the 🔴 LEFT or 🔵 RIGHT flag, then tap the matching button when MATCH NOW! flashes.',
+            'Don\'t tap early during sneaky FAKE-OUTS or you\'ll walk the plank!',
+          ],
+        };
+      case 'mp_knockout_brawl':
+        return {
+          goal: 'Launch ' + (c.goal || 3) + ' rival pups off the shrinking rooftop ring without 3 ring-outs (No Timer!).',
+          steps: [
+            'Use the Floating Virtual Joy-Con to steer and tap the bottom-right ⚡ BONK! button to dash-smash opponents!',
+            'Hits build rivals\' Smash % (0% → 150%) so they fly farther on impact — grab 🦴 Mega-Bones for giant knockback!',
+          ],
+        };
+      case 'mp_spike_dodge':
+        return {
+          goal: 'Survive ' + (c.goal || 5) + ' neon Laser & Saw waves — or outlast every rival pup (No Timer!).',
+          steps: [
+            'Use the Floating Virtual Joy-Con to weave around the spinning 🔥 Flame Laser, ⚠️ Floor Spikes & rolling tennis boulders!',
+            'Shove rival pups right into hazards for instant K.O.s!',
           ],
         };
       case 'shop_match3':
@@ -2957,7 +3005,7 @@ var MINIGAMES = (function () {
         return {
           goal: 'Score ' + (c.goal || 5) + ' arena goals past the squirrel goalkeepers in ' + (c.time || 26) + 's.',
           steps: [
-            'Touch and drag anywhere to steer your dog in 360° and ram bouncy toys into the moving right-side 🥅 GOAL!',
+            'Use the Floating Virtual Joy-Con (hold & drag from your touch point) to steer your dog and ram bouncy toys into the moving 🥅 GOAL!',
             'Grab ⚡ Turbo Boosts, dodge slowing 🟤 Mud, and bump 🐿️ Squirrels to stun them!',
           ],
         };
@@ -2965,8 +3013,8 @@ var MINIGAMES = (function () {
         return {
           goal: 'Grab both 🔑 Keys and rescue the trapped pup without losing 3 Hearts (No Timer!).',
           steps: [
-            'Drag to steer your pup smoothly through the hedge labyrinth while dodging patrolling 🦝 Raccoons!',
-            'Gobble 🦴 Power-Bones to turn raccoons scared blue so YOU can bonk them, then unlock the bottom gate!',
+            'Use the Floating Virtual Joy-Con (hold & drag from your touch point) to steer smoothly through the hedge labyrinth!',
+            'Gobble 🦴 Power-Bones to turn 🦝 Raccoons scared blue so YOU can bonk them, then unlock the bottom gate!',
           ],
         };
       case 'agility_hop':
@@ -3659,6 +3707,7 @@ var MINIGAMES = (function () {
     ROLL_INTERVAL: ROLL_INTERVAL,
     ROLL_CHANCE: ROLL_CHANCE,
     get isActive() { return !!active; },
+    getActive: function () { return active; },
     get isAwaitingStart() { return !!(active && active.awaitingStart); },
     get isPending() { return !!pending; },
     get activeKind() { return active ? active.kind : null; },

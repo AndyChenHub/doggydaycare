@@ -169,7 +169,7 @@ function enterPlayFromState(fresh) {
   else if (S.totalServed === 0 && !S.tutorial.checkin) toast('🐶 Tap 🔨 Shop at the bottom to select and place your first Kennel on the lawn!', 'good');
   if (!isJoiningRoom) saveGame();
 }
-var CURRENT_ASSET_VER = '49';
+var CURRENT_ASSET_VER = '50';
 var APP_VERSION = '2.0.0';
 function isOnlineAndSynced() {
   if (typeof MP !== 'undefined' && typeof MP.isCloudReady === 'function') {
@@ -499,7 +499,7 @@ function openPartyArcade(selDiff) {
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + btns + '</div>';
   }).join('');
   openModal(
-    '<h2>🎮 Paws &amp; Play Party Arcade <small style="font-size:12px;opacity:.7">v2.4</small></h2>' +
+    '<h2>🎮 Paws &amp; Play Party Arcade <small style="font-size:12px;opacity:.7">v2.5</small></h2>' +
     '<div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:6px">' + tierBtns + '</div>' +
     '<div style="max-height:54vh;overflow-y:auto;padding:2px 4px">' + secHtml + '</div>' +
     '<div class="row" style="margin-top:8px"><button data-act="back" class="primary">Back</button></div>',
