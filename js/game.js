@@ -361,29 +361,15 @@ function itemBuildTime(type) {
 }
 
 function ownedYardView() {
-  var x0 = 18, y0 = 18, x1 = 32, y1 = 32;
-  if (S && Array.isArray(PLOTS)) {
-    PLOTS.forEach(function (p) {
-      if (plotOwned(p) || plotPending(p)) {
-        x0 = Math.min(x0, p.x);
-        y0 = Math.min(y0, p.y);
-        x1 = Math.max(x1, p.x + p.w);
-        y1 = Math.max(y1, p.y + p.h);
-      }
-    });
-  }
-  var spanW = (x1 - x0 + 2.4) * TILE, spanH = (y1 - y0 + 2.8) * TILE;
-  var vw = (typeof VIEW !== 'undefined' && VIEW.w) ? VIEW.w : 390;
-  var vh = (typeof VIEW !== 'undefined' && VIEW.h) ? VIEW.h : 844;
-  var availW = Math.max(200, vw - 16);
-  var availH = Math.max(240, vh - 210);
-  var fitZ = Math.min(availW / spanW, availH / spanH);
-  var bz = (typeof baseZoom === 'function') ? baseZoom() : 1;
+  var px = (S && S.player) ? S.player.x : 21 * TILE;
+  var py = (S && S.player) ? S.player.y : 23 * TILE;
+  var cx = (typeof CAM !== 'undefined' && typeof CAM.buildAnchorX === 'number') ? CAM.buildAnchorX : px;
+  var cy = (typeof CAM !== 'undefined' && typeof CAM.buildAnchorY === 'number') ? CAM.buildAnchorY : py;
   var userBuildZoom = (typeof CAM !== 'undefined' && typeof CAM.buildZoom === 'number' && isFinite(CAM.buildZoom)) ? CAM.buildZoom : 1;
   return {
-    cx: ((x0 + x1) / 2) * TILE,
-    cy: ((y0 + y1) / 2) * TILE + 12,
-    zoomMul: clamp((fitZ / bz) * userBuildZoom, 0.22, 1.5)
+    cx: cx,
+    cy: cy,
+    zoomMul: clamp(0.85 * userBuildZoom, 0.42, 1.5)
   };
 }
 
@@ -414,19 +400,45 @@ function ownedYardBounds(w, h) {
 function defaultBuildSpot(type, rot) {
   var dims = objDims(type, rot), w = dims.w, h = dims.h;
   var b = ownedYardBounds(w, h);
-  var cx = clamp(Math.floor((b.minX + b.maxX) / 2), b.minX, b.maxX);
-  var cy = clamp(Math.floor((b.minY + b.maxY) / 2), b.minY, b.maxY);
-  if (typeof canPlace === 'function' && canPlace(type, cx, cy, dims.rot)) return { x: cx, y: cy };
+  var p = (S && S.player) ? S.player : { x: 21 * TILE, y: 23 * TILE, dir: 'down' };
+  var dv = (typeof DIRV !== 'undefined' && DIRV[p.dir]) ? DIRV[p.dir] : [0, 1];
+  var ptx = tileOf(p.x), pty = tileOf(p.y);
+  var startX = clamp(ptx + dv[0] - Math.floor((w - 1) / 2), b.minX, b.maxX);
+  var startY = clamp(pty + dv[1] - Math.floor((h - 1) / 2), b.minY, b.maxY);
+  if (typeof canPlace === 'function' && canPlace(type, startX, startY, dims.rot)) return { x: startX, y: startY };
   var best = null, bestD = 1e9;
+  var pfx = p.x / TILE, pfy = p.y / TILE;
   for (var y = b.minY; y <= b.maxY; y++) {
     for (var x = b.minX; x <= b.maxX; x++) {
       if (typeof canPlace === 'function' && canPlace(type, x, y, dims.rot)) {
-        var d = Math.abs(x - cx) + Math.abs(y - cy);
+        var dx = (x + w * 0.5) - pfx, dy = (y + h * 0.5) - pfy;
+        var d = dx * dx + dy * dy;
         if (d < bestD) { bestD = d; best = { x: x, y: y }; }
       }
     }
   }
-  return best || { x: cx, y: cy };
+  return best || { x: startX, y: startY };
+}
+
+function snapBuildSpot(type, rawX, rawY, rot, moveObj, maxRad) {
+  var dims = objDims(type, rot), w = dims.w, h = dims.h;
+  var b = ownedYardBounds(w, h);
+  var tx = clamp(rawX, b.minX, b.maxX), ty = clamp(rawY, b.minY, b.maxY);
+  var checkOk = function (x, y) {
+    return moveObj ? canMoveObject(moveObj, x, y, dims.rot) : canPlace(type, x, y, dims.rot);
+  };
+  if (checkOk(tx, ty)) return { x: tx, y: ty };
+  var limit = maxRad != null ? maxRad : 4;
+  var best = null, bestD = 1e9;
+  for (var y = Math.max(b.minY, ty - limit); y <= Math.min(b.maxY, ty + limit); y++) {
+    for (var x = Math.max(b.minX, tx - limit); x <= Math.min(b.maxX, tx + limit); x++) {
+      if (checkOk(x, y)) {
+        var dx = x - rawX, dy = y - rawY, d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = { x: x, y: y }; }
+      }
+    }
+  }
+  return best || { x: tx, y: ty };
 }
 
 function addObject(type, x, y, instant, paidCost, rot) {

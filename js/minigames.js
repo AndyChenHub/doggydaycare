@@ -30,10 +30,10 @@ var MINIGAMES = (function () {
   ];
 
   var DIFFICULTIES = [
-    { id: 'easy',   label: 'Easy',   badge: '🟢 Easy',   weight: 55 },
-    { id: 'medium', label: 'Medium', badge: '🟡 Medium', weight: 25 },
-    { id: 'hard',   label: 'Hard',   badge: '🔴 Hard',   weight: 15 },
-    { id: 'expert', label: 'Expert', badge: '🟣 Expert', weight: 5  },
+    { id: 'easy',   label: 'Easy',   badge: '🟢 Easy',   weight: 35 },
+    { id: 'medium', label: 'Medium', badge: '🟡 Medium', weight: 32 },
+    { id: 'hard',   label: 'Hard',   badge: '🔴 Hard',   weight: 23 },
+    { id: 'expert', label: 'Expert', badge: '🟣 Expert', weight: 10 },
   ];
 
   var DIFF_BY_ID = {};
@@ -111,6 +111,9 @@ var MINIGAMES = (function () {
   }
 
   function playNote(freq, dur, vol) {
+    if (active && !active.awaitingStart && !active.finished && typeof MG_STAGE !== 'undefined' && MG_STAGE && typeof MG_STAGE.onNote === 'function') {
+      MG_STAGE.onNote(active, freq);
+    }
     try {
       if (typeof AC === 'undefined' || !AC || typeof AU_S === 'undefined' || !AU_S) return;
       var t0 = AC.currentTime;
@@ -147,15 +150,15 @@ var MINIGAMES = (function () {
   }
 
   // Adaptive difficulty odds (normalized to 100%):
-  // Baseline (heat = 0): 55% Easy / 25% Medium / 15% Hard / 5% Expert
+  // Baseline (heat = 0): 35% Easy / 32% Medium / 23% Hard / 10% Expert
   // Passing Easy (+0.75), Medium (+1.0), Hard (+1.75), or Expert (+2.0) increases Expert & Hard chances
   // Failing Expert (-3.5), Hard (-2.5), Medium (-1.5), or Easy (-1.0) decreases Expert & Hard chances
   function getDifficultyWeights() {
     var h = getHeat();
-    var rawEasy   = Math.max(12, 55 - h * 3.6);
-    var rawMedium = Math.max(18, 25 - Math.max(0, h - 4) * 0.8);
-    var rawHard   = Math.max(10, 15 + h * 1.1);
-    var rawExpert = Math.max(1.25, 5 + h * 2.5);
+    var rawEasy   = Math.max(8, 35 - h * 3.2);
+    var rawMedium = Math.max(15, 32 - Math.max(0, h - 3) * 1.0);
+    var rawHard   = Math.max(14, 23 + h * 1.4);
+    var rawExpert = Math.max(2.5, 10 + h * 2.8);
     var tot = rawEasy + rawMedium + rawHard + rawExpert;
     return {
       easy:   (rawEasy / tot) * 100,
@@ -437,20 +440,20 @@ var MINIGAMES = (function () {
 
     if (diffId === 'easy') {
       var op = randInt(0, 3);
-      if (op === 0) { // simple multiply like 4 x 2
-        a = randInt(2, 9); b = randInt(2, 9); ans = a * b;
+      if (op === 0) { // multiply like 7 x 12
+        a = randInt(4, 12); b = randInt(4, 12); ans = a * b;
         expr = a + ' × ' + b;
         return { expr: expr, hint: hint, choices: makeIntChoices(ans, [ans + a, ans - b, a + b]) };
       } else if (op === 1) {
-        a = randInt(6, 28); b = randInt(4, 19); ans = a + b;
-        expr = a + ' + ' + b;
-        return { expr: expr, hint: hint, choices: makeIntChoices(ans, [ans + 10, ans - 2, ans + 1]) };
+        a = randInt(3, 9); b = randInt(3, 8); c = randInt(5, 19); ans = a * b + c;
+        expr = a + ' × ' + b + ' + ' + c;
+        return { expr: expr, hint: 'Multiply before adding', choices: makeIntChoices(ans, [a * (b + c), ans + 4, ans - 3]) };
       } else if (op === 2) {
-        a = randInt(14, 42); b = randInt(4, a - 3); ans = a - b;
+        a = randInt(28, 76); b = randInt(12, a - 6); ans = a - b;
         expr = a + ' − ' + b;
         return { expr: expr, hint: hint, choices: makeIntChoices(ans, [ans + 2, ans - 3, ans + 10]) };
       } else {
-        b = randInt(2, 8); ans = randInt(2, 9); a = b * ans;
+        b = randInt(4, 11); ans = randInt(4, 12); a = b * ans;
         expr = a + ' ÷ ' + b;
         return { expr: expr, hint: hint, choices: makeIntChoices(ans, [ans + 1, ans - 1, ans + 2]) };
       }
@@ -772,10 +775,10 @@ var MINIGAMES = (function () {
   // 1. COMPANY ACCOUNTS AUDIT (Math & Order of Operations)
   // ============================================================================================
   var AUDIT_CFG = {
-    easy:   { count: 4, time: 25, wrongPen: 2.0, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 30,  failRep: -0.08, loseHearts: 0 },
-    medium: { count: 5, time: 30, wrongPen: 2.5, cash: 90,  hearts: 5,  rep: 0.15, shave: 1500, fine: 60,  failRep: -0.15, loseHearts: 1 },
-    hard:   { count: 6, time: 40, wrongPen: 3.0, cash: 175, hearts: 9,  rep: 0.24, shave: 3000, fine: 105, failRep: -0.24, loseHearts: 2 },
-    expert: { count: 7, time: 42, wrongPen: 3.5, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 160, failRep: -0.35, loseHearts: 4 },
+    easy:   { count: 5, time: 22, wrongPen: 2.5, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 30,  failRep: -0.08, loseHearts: 0 },
+    medium: { count: 6, time: 26, wrongPen: 3.0, cash: 90,  hearts: 5,  rep: 0.15, shave: 1500, fine: 60,  failRep: -0.15, loseHearts: 1 },
+    hard:   { count: 7, time: 33, wrongPen: 3.5, cash: 175, hearts: 9,  rep: 0.24, shave: 3000, fine: 105, failRep: -0.24, loseHearts: 2 },
+    expert: { count: 8, time: 35, wrongPen: 4.0, cash: 280, hearts: 14, rep: 0.35, shave: 4500, fine: 160, failRep: -0.35, loseHearts: 4 },
   };
 
   function startAudit(diff) {
@@ -875,10 +878,10 @@ var MINIGAMES = (function () {
   // 2. SPEED PHOTO CHECK (Spot Target Dogs One at a Time)
   // ============================================================================================
   var FIND_CFG = {
-    easy:   { crowd: 10, targets: 3, perDogSec: 10.0, cash: 55,  hearts: 3,  rep: 0.10, shave: 900,  fine: 20,  failRep: -0.12, loseHearts: 1 },
-    medium: { crowd: 14, targets: 4, perDogSec: 8.5,  cash: 95,  hearts: 5,  rep: 0.15, shave: 1500, fine: 40,  failRep: -0.20, loseHearts: 2 },
-    hard:   { crowd: 16, targets: 5, perDogSec: 6.5,  cash: 165, hearts: 8,  rep: 0.22, shave: 2700, fine: 70,  failRep: -0.30, loseHearts: 3 },
-    expert: { crowd: 16, targets: 6, perDogSec: 5.2,  cash: 265, hearts: 13, rep: 0.34, shave: 4200, fine: 115, failRep: -0.40, loseHearts: 4 },
+    easy:   { crowd: 12, targets: 4, perDogSec: 7.5,  cash: 55,  hearts: 3,  rep: 0.10, shave: 900,  fine: 20,  failRep: -0.12, loseHearts: 1 },
+    medium: { crowd: 15, targets: 5, perDogSec: 6.2,  cash: 95,  hearts: 5,  rep: 0.15, shave: 1500, fine: 40,  failRep: -0.20, loseHearts: 2 },
+    hard:   { crowd: 16, targets: 6, perDogSec: 5.0,  cash: 165, hearts: 8,  rep: 0.22, shave: 2700, fine: 70,  failRep: -0.30, loseHearts: 3 },
+    expert: { crowd: 16, targets: 7, perDogSec: 4.0,  cash: 265, hearts: 13, rep: 0.34, shave: 4200, fine: 115, failRep: -0.40, loseHearts: 4 },
   };
 
   function startFindDog(diff) {
@@ -1007,7 +1010,7 @@ var MINIGAMES = (function () {
     var cv = document.getElementById('mgCanvas');
     if (!cv) return;
     var c = cv.getContext('2d');
-    var cw = active.cw, ch = active.ch;
+    var cw = active.cw, ch = active.ch, t = active._animT || 0;
     c.save(); c.scale(2, 2);
 
     var grd = c.createLinearGradient(0, 0, 0, ch);
@@ -1021,32 +1024,61 @@ var MINIGAMES = (function () {
       c.strokeStyle = '#4a3426'; c.lineWidth = 1; c.strokeRect(fx, 0, 12, 18);
     }
 
-    (active.bushes || []).forEach(function (b) {
-      c.fillStyle = b.col; c.beginPath(); c.ellipse(b.x, b.y, b.rx, b.ry, 0, 0, Math.PI * 2); c.fill();
+    (active.bushes || []).forEach(function (b, bi) {
+      var sw = Math.sin(t * 2.5 + bi) * 1.4;
+      c.fillStyle = b.col; c.beginPath(); c.ellipse(b.x + sw, b.y, b.rx, b.ry, 0, 0, Math.PI * 2); c.fill();
     });
-    (active.flowers || []).forEach(function (f) {
-      c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y, 2.3, 0, Math.PI * 2); c.fill();
+    (active.flowers || []).forEach(function (f, fi) {
+      var bob = Math.sin(t * 4 + fi) * 0.9;
+      c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y + bob, 2.5, 0, Math.PI * 2); c.fill();
     });
 
     var sorted = active.dogs.slice().sort(function (a, b) { return a.y - b.y; });
     sorted.forEach(function (dg) {
+      var phase = t * 4.2 + dg.id * 1.37;
+      var bobY = Math.sin(phase) * 2.2;
+      var tilt = Math.cos(phase * 0.8) * 0.055;
       c.fillStyle = 'rgba(30, 20, 10, 0.22)';
-      c.beginPath(); c.ellipse(dg.x, dg.y + 18, 17, 7, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(dg.x, dg.y + 18, 17 - bobY * 0.4, 7, 0, 0, Math.PI * 2); c.fill();
       var sz = 46;
+      c.save();
+      c.translate(dg.x, dg.y + bobY);
+      c.rotate(tilt);
       if (typeof drawDogPortrait === 'function') {
-        try { drawDogPortrait(c, dg.breed, dg.coat, dg.x - sz / 2, dg.y - sz / 2 - 2, sz, { mood: dg.mood, seed: dg.seed }); }
-        catch (e) { c.font = '26px sans-serif'; c.textAlign = 'center'; c.fillText('🐶', dg.x, dg.y + 8); }
+        try { drawDogPortrait(c, dg.breed, dg.coat, -sz / 2, -sz / 2 - 2, sz, { mood: dg.mood, seed: dg.seed }); }
+        catch (e) { c.font = '26px sans-serif'; c.textAlign = 'center'; c.fillText('🐶', 0, 8); }
       } else {
-        c.font = '26px sans-serif'; c.textAlign = 'center'; c.fillText('🐶', dg.x, dg.y + 8);
+        c.font = '26px sans-serif'; c.textAlign = 'center'; c.fillText('🐶', 0, 8);
       }
+      c.restore();
       if (dg.found) {
         c.strokeStyle = '#7ef27a'; c.lineWidth = 2.5;
-        c.beginPath(); c.arc(dg.x, dg.y, 22, 0, Math.PI * 2); c.stroke();
-        c.fillStyle = '#3f8f37'; c.beginPath(); c.arc(dg.x + 15, dg.y - 15, 8, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(dg.x, dg.y + bobY, 22, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = '#3f8f37'; c.beginPath(); c.arc(dg.x + 15, dg.y - 15 + bobY, 8, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#fff'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText('✓', dg.x + 15, dg.y - 14.5);
+        c.fillText('✓', dg.x + 15, dg.y - 14.5 + bobY);
       }
     });
+
+    // Fluttering yard butterflies & camera viewfinder overlay
+    for (var bfi = 0; bfi < 3; bfi++) {
+      var bx = ((t * (28 + bfi * 11) + bfi * 110) % (cw + 24)) - 12;
+      var by = 36 + bfi * 68 + Math.sin(t * 6 + bfi * 2) * 10;
+      c.font = '13px sans-serif'; c.textAlign = 'center';
+      c.fillText(bfi % 2 ? '🦋' : '🐝', bx, by);
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 2;
+    var vf = 10, vl = 16;
+    c.beginPath();
+    c.moveTo(vf, vf + vl); c.lineTo(vf, vf); c.lineTo(vf + vl, vf);
+    c.moveTo(cw - vf - vl, vf); c.lineTo(cw - vf, vf); c.lineTo(cw - vf, vf + vl);
+    c.moveTo(vf, ch - vf - vl); c.lineTo(vf, ch - vf); c.lineTo(vf + vl, ch - vf);
+    c.moveTo(cw - vf - vl, ch - vf); c.lineTo(cw - vf, ch - vf); c.lineTo(cw - vf, ch - vf - vl);
+    c.stroke();
+    if (Math.sin(t * 5) > -0.2) {
+      c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(cw - 44, 18, 3.8, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'left'; c.fillText('REC', cw - 37, 21);
+    }
 
     (active.fx || []).forEach(function (p) {
       c.save(); c.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
@@ -1054,6 +1086,7 @@ var MINIGAMES = (function () {
       c.strokeText(p.text, p.x, p.y); c.fillStyle = p.col; c.fillText(p.text, p.x, p.y);
       c.restore();
     });
+    if (typeof MG_STAGE !== 'undefined') MG_STAGE.drawCanvasOverlay(c, active, cw, ch);
     c.restore();
   }
 
@@ -1061,10 +1094,10 @@ var MINIGAMES = (function () {
   // 3. TREAT DELIVERY SPILL (15s Reflex Basket Catch)
   // ============================================================================================
   var TREAT_CFG = {
-    easy:   { goal: 13, basketW: 66, spawnA: 0.42, spawnB: 0.60, junk: 0.20, spdMul: 0.90, cash: 50,  hearts: 3,  rep: 0.09, shave: 900,  fine: 25,  poops: 1, moodDrop: 6,  failRep: 0 },
-    medium: { goal: 18, basketW: 58, spawnA: 0.34, spawnB: 0.48, junk: 0.28, spdMul: 1.10, cash: 90,  hearts: 5,  rep: 0.14, shave: 1500, fine: 45,  poops: 2, moodDrop: 12, failRep: -0.06 },
-    hard:   { goal: 24, basketW: 50, spawnA: 0.26, spawnB: 0.40, junk: 0.36, spdMul: 1.32, cash: 155, hearts: 8,  rep: 0.20, shave: 2400, fine: 75,  poops: 3, moodDrop: 18, failRep: -0.12 },
-    expert: { goal: 30, basketW: 44, spawnA: 0.20, spawnB: 0.33, junk: 0.42, spdMul: 1.52, cash: 255, hearts: 13, rep: 0.32, shave: 3900, fine: 120, poops: 4, moodDrop: 24, failRep: -0.22 },
+    easy:   { goal: 16, basketW: 58, spawnA: 0.34, spawnB: 0.50, junk: 0.26, spdMul: 1.08, cash: 50,  hearts: 3,  rep: 0.09, shave: 900,  fine: 25,  poops: 1, moodDrop: 6,  failRep: 0 },
+    medium: { goal: 22, basketW: 52, spawnA: 0.27, spawnB: 0.41, junk: 0.33, spdMul: 1.28, cash: 90,  hearts: 5,  rep: 0.14, shave: 1500, fine: 45,  poops: 2, moodDrop: 12, failRep: -0.06 },
+    hard:   { goal: 28, basketW: 45, spawnA: 0.21, spawnB: 0.33, junk: 0.40, spdMul: 1.50, cash: 155, hearts: 8,  rep: 0.20, shave: 2400, fine: 75,  poops: 3, moodDrop: 18, failRep: -0.12 },
+    expert: { goal: 34, basketW: 40, spawnA: 0.16, spawnB: 0.27, junk: 0.46, spdMul: 1.72, cash: 255, hearts: 13, rep: 0.32, shave: 3900, fine: 120, poops: 4, moodDrop: 24, failRep: -0.22 },
   };
 
   function startTreatCatch(diff) {
@@ -1155,7 +1188,7 @@ var MINIGAMES = (function () {
   function drawTreatCatch() {
     var a = active, cv = document.getElementById('mgCanvas');
     if (!a || !cv) return;
-    var c = cv.getContext('2d');
+    var c = cv.getContext('2d'), t = a._animT || 0;
     c.save(); c.scale(2, 2);
 
     var g = c.createLinearGradient(0, 0, 0, a.ch);
@@ -1163,20 +1196,33 @@ var MINIGAMES = (function () {
     c.fillStyle = g; c.fillRect(0, 0, a.cw, a.ch);
     c.fillStyle = 'rgba(122, 78, 42, 0.12)'; c.fillRect(0, 58, a.cw, 6); c.fillRect(0, 134, a.cw, 6);
 
-    c.textAlign = 'center'; c.textBaseline = 'middle';
+    // Striped bakery awning & Chef Pup tossing treats at the top
+    for (var sx = 0; sx < a.cw; sx += 24) {
+      c.fillStyle = (sx / 24) % 2 === 0 ? '#e05246' : '#fff8eb';
+      c.fillRect(sx, 0, 24, 14);
+      c.beginPath(); c.arc(sx + 12, 14, 12, 0, Math.PI); c.fill();
+    }
+    var chefX = a.cw / 2 + Math.sin(t * 2.4) * (a.cw * 0.34);
+    c.font = '20px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('👩🏻‍🍳', chefX, 18);
+
     a.items.forEach(function (it) {
-      c.save(); c.translate(it.x, it.y); c.rotate(it.rot);
+      c.save(); c.translate(it.x, it.y); c.rotate(it.rot + t * (it.bad ? -2.2 : 2.6));
       c.font = '24px sans-serif'; c.fillText(it.ico, 0, 0);
       c.restore();
     });
 
     var bx = a.basketX - a.basketW / 2, by = a.ch - 40;
+    var bounce = (a._actionPulse || 0) * 5;
+    // Happy puppy riding inside the basket catching treats
+    c.font = '24px sans-serif';
+    c.fillText((a._reactBad > 0) ? '😖' : '🐶', a.basketX, by - 8 - bounce);
     c.fillStyle = '#c48342'; c.strokeStyle = '#3b2a20'; c.lineWidth = 2.2;
     c.beginPath();
-    c.moveTo(bx, by); c.lineTo(bx + a.basketW, by);
+    c.moveTo(bx, by - bounce * 0.5); c.lineTo(bx + a.basketW, by - bounce * 0.5);
     c.lineTo(bx + a.basketW - 9, by + 26); c.lineTo(bx + 9, by + 26);
     c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#e3a862'; c.fillRect(bx - 3, by - 5, a.basketW + 6, 8); c.strokeRect(bx - 3, by - 5, a.basketW + 6, 8);
+    c.fillStyle = '#e3a862'; c.fillRect(bx - 3, by - 5 - bounce * 0.5, a.basketW + 6, 8); c.strokeRect(bx - 3, by - 5 - bounce * 0.5, a.basketW + 6, 8);
     c.font = '13px sans-serif'; c.fillText('🐾', a.basketX, by + 13);
 
     a.fx.forEach(function (f) {
@@ -1185,6 +1231,7 @@ var MINIGAMES = (function () {
       c.strokeText(f.text, f.x, f.y); c.fillStyle = f.col; c.fillText(f.text, f.x, f.y);
       c.restore();
     });
+    if (typeof MG_STAGE !== 'undefined') MG_STAGE.drawCanvasOverlay(c, a, a.cw, a.ch);
     c.restore();
   }
 
@@ -1201,10 +1248,10 @@ var MINIGAMES = (function () {
   ];
 
   var TRICK_CFG = {
-    easy:   { pads: 4, lens: [2, 3, 4],    showStep: 0.58, inputSec: 13.0, cash: 55,  hearts: 3,  rep: 0.11, shave: 900,  fine: 0,  failRep: -0.12, loseHearts: 1 },
-    medium: { pads: 4, lens: [3, 4, 5],    showStep: 0.50, inputSec: 11.0, cash: 100, hearts: 6,  rep: 0.16, shave: 1800, fine: 25, failRep: -0.20, loseHearts: 2 },
-    hard:   { pads: 6, lens: [3, 4, 5, 6], showStep: 0.42, inputSec: 10.0, cash: 175, hearts: 9,  rep: 0.25, shave: 3000, fine: 50, failRep: -0.32, loseHearts: 3 },
-    expert: { pads: 6, lens: [4, 5, 6, 7], showStep: 0.35, inputSec: 9.5,  cash: 280, hearts: 14, rep: 0.36, shave: 4500, fine: 90, failRep: -0.42, loseHearts: 4 },
+    easy:   { pads: 4, lens: [3, 4, 5],    showStep: 0.48, inputSec: 10.5, cash: 55,  hearts: 3,  rep: 0.11, shave: 900,  fine: 0,  failRep: -0.12, loseHearts: 1 },
+    medium: { pads: 6, lens: [4, 5, 6],    showStep: 0.40, inputSec: 9.5,  cash: 100, hearts: 6,  rep: 0.16, shave: 1800, fine: 25, failRep: -0.20, loseHearts: 2 },
+    hard:   { pads: 6, lens: [4, 5, 6, 7], showStep: 0.33, inputSec: 8.5,  cash: 175, hearts: 9,  rep: 0.25, shave: 3000, fine: 50, failRep: -0.32, loseHearts: 3 },
+    expert: { pads: 6, lens: [5, 6, 7, 8], showStep: 0.27, inputSec: 8.0,  cash: 280, hearts: 14, rep: 0.36, shave: 4500, fine: 90, failRep: -0.42, loseHearts: 4 },
   };
 
   function startTrickMemory(diff) {
@@ -1329,10 +1376,10 @@ var MINIGAMES = (function () {
   // 5. SUDSY BUBBLE BLITZ (14s Speed Tap Popper)
   // ============================================================================================
   var BUBBLE_CFG = {
-    easy:   { goal: 13, spawnA: 0.32, spawnB: 0.48, badP: 0.14, spdMul: 0.85, rMin: 22, rMax: 29, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 20,  muddy: 1, failRep: -0.06 },
-    medium: { goal: 19, spawnA: 0.25, spawnB: 0.40, badP: 0.22, spdMul: 1.08, rMin: 19, rMax: 26, cash: 90,  hearts: 5,  rep: 0.14, shave: 1500, fine: 40,  muddy: 2, failRep: -0.12 },
-    hard:   { goal: 25, spawnA: 0.19, spawnB: 0.32, badP: 0.30, spdMul: 1.32, rMin: 17, rMax: 23, cash: 155, hearts: 8,  rep: 0.20, shave: 2400, fine: 70,  muddy: 3, failRep: -0.20 },
-    expert: { goal: 31, spawnA: 0.15, spawnB: 0.26, badP: 0.36, spdMul: 1.52, rMin: 15, rMax: 21, cash: 255, hearts: 13, rep: 0.32, shave: 3900, fine: 115, muddy: 4, failRep: -0.30 },
+    easy:   { goal: 17, spawnA: 0.26, spawnB: 0.40, badP: 0.20, spdMul: 1.05, rMin: 19, rMax: 26, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 20,  muddy: 1, failRep: -0.06 },
+    medium: { goal: 23, spawnA: 0.20, spawnB: 0.33, badP: 0.27, spdMul: 1.26, rMin: 17, rMax: 23, cash: 90,  hearts: 5,  rep: 0.14, shave: 1500, fine: 40,  muddy: 2, failRep: -0.12 },
+    hard:   { goal: 29, spawnA: 0.16, spawnB: 0.27, badP: 0.34, spdMul: 1.48, rMin: 15, rMax: 21, cash: 155, hearts: 8,  rep: 0.20, shave: 2400, fine: 70,  muddy: 3, failRep: -0.20 },
+    expert: { goal: 35, spawnA: 0.13, spawnB: 0.22, badP: 0.40, spdMul: 1.68, rMin: 14, rMax: 19, cash: 255, hearts: 13, rep: 0.32, shave: 3900, fine: 115, muddy: 4, failRep: -0.30 },
   };
 
   function startBubblePop(diff) {
@@ -1413,7 +1460,7 @@ var MINIGAMES = (function () {
   function drawBubblePop() {
     var a = active, cv = document.getElementById('mgCanvas');
     if (!a || !cv) return;
-    var c = cv.getContext('2d');
+    var c = cv.getContext('2d'), t = a._animT || 0;
     c.save(); c.scale(2, 2);
 
     var g = c.createLinearGradient(0, 0, 0, a.ch);
@@ -1423,15 +1470,28 @@ var MINIGAMES = (function () {
     for (var tx = 0; tx < a.cw; tx += 36) { c.beginPath(); c.moveTo(tx, 0); c.lineTo(tx, a.ch); c.stroke(); }
     for (var ty = 0; ty < a.ch; ty += 36) { c.beginPath(); c.moveTo(0, ty); c.lineTo(a.cw, ty); c.stroke(); }
 
-    c.textAlign = 'center'; c.textBaseline = 'middle';
+    // Sloshing bubble-bath tub & bathing pup at the bottom
+    c.fillStyle = 'rgba(255,255,255,0.45)';
+    for (var fx = 10; fx < a.cw; fx += 22) {
+      var fy = a.ch - 10 + Math.sin(t * 3.5 + fx * 0.08) * 3;
+      c.beginPath(); c.arc(fx, fy, 13, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = '#ffffff';
+    c.font = '24px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('🐶', 34, a.ch - 18 + Math.sin(t * 4) * 2);
+    c.font = '15px sans-serif'; c.fillText('🚿', a.cw - 26, 22);
+
     a.bubbles.forEach(function (b) {
       c.save();
-      c.fillStyle = b.bad ? 'rgba(255, 130, 120, 0.55)' : b.duck ? 'rgba(255, 232, 130, 0.65)' : 'rgba(255, 255, 255, 0.52)';
+      var sx = 1 + Math.sin(b.wob * 2) * 0.05, sy = 1 - Math.sin(b.wob * 2) * 0.05;
+      c.translate(b.x, b.y); c.scale(sx, sy);
+      c.fillStyle = b.bad ? 'rgba(255, 130, 120, 0.58)' : b.duck ? 'rgba(255, 232, 130, 0.68)' : 'rgba(255, 255, 255, 0.55)';
       c.strokeStyle = b.bad ? '#c2483c' : b.duck ? '#d48b1c' : '#ffffff';
-      c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,0.8)';
-      c.beginPath(); c.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.22, 0, Math.PI * 2); c.fill();
-      if (b.bad || b.duck) { c.font = '19px sans-serif'; c.fillText(b.bad ? '🌶️' : '🦆', b.x, b.y + 1); }
+      c.lineWidth = 2; c.beginPath(); c.arc(0, 0, b.r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      c.beginPath(); c.arc(-b.r * 0.32, -b.r * 0.32, b.r * 0.22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      if (b.bad || b.duck) { c.font = '19px sans-serif'; c.fillText(b.bad ? '🌶️' : '🦆', 0, 1); }
       c.restore();
     });
 
@@ -1441,6 +1501,7 @@ var MINIGAMES = (function () {
       c.strokeText(f.text, f.x, f.y); c.fillStyle = f.col; c.fillText(f.text, f.x, f.y);
       c.restore();
     });
+    if (typeof MG_STAGE !== 'undefined') MG_STAGE.drawCanvasOverlay(c, a, a.cw, a.ch);
     c.restore();
   }
 
@@ -1467,106 +1528,227 @@ var MINIGAMES = (function () {
   ];
 
   var SORT_CFG = {
-    easy:   { goal: 10, time: 18.0, wrongPen: 2.0, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 30,  moodDrop: 10, failRep: -0.08 },
-    medium: { goal: 14, time: 18.0, wrongPen: 2.5, cash: 90,  hearts: 5,  rep: 0.15, shave: 1500, fine: 55,  moodDrop: 16, failRep: -0.14 },
-    hard:   { goal: 18, time: 17.0, wrongPen: 3.0, cash: 160, hearts: 8,  rep: 0.22, shave: 2700, fine: 90,  moodDrop: 22, failRep: -0.22 },
-    expert: { goal: 23, time: 16.5, wrongPen: 3.5, cash: 260, hearts: 13, rep: 0.34, shave: 4200, fine: 140, moodDrop: 28, failRep: -0.32 },
+    easy:   { goal: 10, time: 18.0, beltSpd: 44, spawnEvery: 1.45, wrongPen: 2.0, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 30,  moodDrop: 10, failRep: -0.08 },
+    medium: { goal: 14, time: 18.0, beltSpd: 58, spawnEvery: 1.15, wrongPen: 2.5, cash: 90,  hearts: 5,  rep: 0.15, shave: 1500, fine: 55,  moodDrop: 16, failRep: -0.14 },
+    hard:   { goal: 18, time: 17.5, beltSpd: 72, spawnEvery: 0.92, wrongPen: 3.0, cash: 160, hearts: 8,  rep: 0.22, shave: 2700, fine: 90,  moodDrop: 22, failRep: -0.22 },
+    expert: { goal: 22, time: 17.0, beltSpd: 88, spawnEvery: 0.74, wrongPen: 3.5, cash: 260, hearts: 13, rep: 0.34, shave: 4200, fine: 140, moodDrop: 28, failRep: -0.32 },
   };
 
   function startKibbleSort(diff) {
     var cfg = SORT_CFG[diff.id];
-    var queue = [];
-    while (queue.length < cfg.goal) {
-      queue = queue.concat(shuffle(SNACK_ITEMS));
-    }
-    queue = queue.slice(0, cfg.goal);
-
+    var CW = 336, CH = 204;
     active = {
-      kind: 'kibble_sort', diff: diff, cfg: cfg, queue: queue,
-      idx: 0, wrong: 0, timeLeft: cfg.time, maxTime: cfg.time, finished: false,
+      kind: 'kibble_sort', diff: diff, cfg: cfg, cw: CW, ch: CH,
+      idx: 0, wrong: 0, beltY: 0, spawnT: 0.1, items: [], dragItem: null, dragStartX: 0,
+      leftChomp: 0, rightChomp: 0, fx: [], tipText: 'Drag or swipe snacks LEFT (🐶 Safe) or RIGHT (🗑️ Trash)!',
+      timeLeft: cfg.time, maxTime: cfg.time, finished: false,
     };
 
     openModal(
       '<div class="mg-head">' +
-        '<span>🍖 Snack Sort</span>' +
+        '<span>🍖 Conveyor Sort</span>' +
         diffPillHtml(diff) +
         '<span class="mg-score" id="mgScore">0 / ' + cfg.goal + '</span>' +
         '<span class="mg-timer" id="mgTimer">' + cfg.time.toFixed(1) + 's</span>' +
       '</div>' +
       '<div class="mg-tbar"><div id="mgTbarFill" style="width:100%"></div></div>' +
-      '<div class="mg-sort-card" id="mgSortCard">' +
-        '<div class="mg-sort-ico" id="mgSortIco"></div>' +
-        '<div class="mg-sort-name" id="mgSortName"></div>' +
-        '<div class="mg-sort-tip" id="mgSortTip"></div>' +
-      '</div>' +
-      '<div class="mg-sort-btns">' +
-        '<button type="button" id="mgSortSafe" class="mg-sort-btn safe">🍖 Safe for Pups</button>' +
-        '<button type="button" id="mgSortTrash" class="mg-sort-btn bad">🚫 Toss in Trash</button>' +
-      '</div>' +
-      '<p class="mg-sub">Sort ' + cfg.goal + ' snacks! Wrong bin: −' + cfg.wrongPen.toFixed(1) + 's. Fail = vet bill &amp; grumpy pups.</p>',
+      '<div class="mg-trick-status" id="mgSortTip">⬅️ Swipe SAFE snacks left · Swipe TOXIC snacks right ➡️</div>' +
+      '<div class="mg-photo-wrap"><canvas id="mgCanvas" width="' + (CW * 2) + '" height="' + (CH * 2) + '" style="width:' + CW + 'px;height:' + CH + 'px;touch-action:none"></canvas></div>' +
+      '<p class="mg-sub">Grab &amp; fling ' + cfg.goal + ' conveyor items into the right chute before they drop off! Wrong bin: −' + cfg.wrongPen.toFixed(1) + 's.</p>',
       'minigame', 'mg-card'
     );
 
-    renderKibbleItem();
-
-    var handleSort = function (chooseSafe) {
-      if (!active || active.kind !== 'kibble_sort' || active.finished) return;
-      if (typeof initAudio === 'function') initAudio();
-      var item = active.queue[active.idx];
-      var card = document.getElementById('mgSortCard');
-      if (item && item.safe === chooseSafe) {
-        playNote(chooseSafe ? 720 : 580, 0.11, 0.20);
+    function scoreSort(item, chooseSafe) {
+      if (!active || active.finished) return;
+      var iIdx = active.items.indexOf(item);
+      if (iIdx >= 0) active.items.splice(iIdx, 1);
+      if (chooseSafe) active.leftChomp = 0.45;
+      else active.rightChomp = 0.45;
+      var tipEl = document.getElementById('mgSortTip');
+      if (item.safe === chooseSafe) {
         active.idx++;
+        playNote(chooseSafe ? 720 : 600, 0.11, 0.22);
+        active.fx.push({ x: chooseSafe ? 48 : active.cw - 48, y: item.y, text: chooseSafe ? 'Yum! ✓' : 'Tossed! ✓', col: '#7ef27a', life: 0.7 });
+        if (tipEl) tipEl.textContent = '✨ ' + item.name + ' — ' + item.tip;
         var sc = document.getElementById('mgScore');
         if (sc) sc.textContent = active.idx + ' / ' + active.cfg.goal;
-        if (active.idx >= active.queue.length) {
+        if (active.idx >= active.cfg.goal) {
           var c = active.cfg;
           finishMinigame(true, {
-            headline: 'Kitchen Cleared!',
-            detail: 'Sorted all ' + c.goal + ' snacks safely with ' + active.timeLeft.toFixed(1) + 's to spare!',
+            headline: 'Conveyor Master!',
+            detail: 'Swiped all ' + c.goal + ' snacks into the right bins with ' + active.timeLeft.toFixed(1) + 's to spare!',
             cash: c.cash + (active.wrong === 0 ? 15 : 0),
-            hearts: c.hearts, rep: c.rep, shave: c.shave, xp: 13 + c.hearts * 2,
+            hearts: c.hearts, rep: c.rep, shave: c.shave, xp: 14 + c.hearts * 2,
             shortTag: 'Safe Kitchen!',
           });
-        } else {
-          renderKibbleItem();
         }
       } else {
         active.wrong++;
         active.timeLeft = Math.max(0.2, active.timeLeft - active.cfg.wrongPen);
         if (typeof sfx === 'function') sfx('error');
-        var tip = document.getElementById('mgSortTip');
-        if (tip && item) tip.textContent = '⚠️ ' + item.tip;
-        if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+        active.fx.push({ x: chooseSafe ? 48 : active.cw - 48, y: item.y, text: '✗ −' + active.cfg.wrongPen.toFixed(1) + 's', col: '#ff7b72', life: 0.8 });
+        if (tipEl) tipEl.textContent = '⚠️ ' + item.name + ': ' + item.tip;
       }
-    };
+    }
 
-    var bSafe = document.getElementById('mgSortSafe');
-    var bTrash = document.getElementById('mgSortTrash');
-    if (bSafe) bSafe.onclick = function () { handleSort(true); };
-    if (bTrash) bTrash.onclick = function () { handleSort(false); };
+    var cv = document.getElementById('mgCanvas');
+    if (cv) {
+      var getPt = function (ev) {
+        var r = cv.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) * (active.cw / r.width), y: (ev.clientY - r.top) * (active.ch / r.height) };
+      };
+      cv.addEventListener('pointerdown', function (ev) {
+        if (!active || active.kind !== 'kibble_sort' || active.finished) return;
+        if (typeof initAudio === 'function') initAudio();
+        var pt = getPt(ev);
+        var best = null, bd = 48;
+        for (var i = active.items.length - 1; i >= 0; i--) {
+          var it = active.items[i];
+          var d = Math.hypot(pt.x - it.x, pt.y - it.y);
+          if (d < bd) { bd = d; best = it; }
+        }
+        if (!best && active.items.length) best = active.items[0];
+        if (best) {
+          active.dragItem = best;
+          active.dragStartX = pt.x;
+          best.grabbed = true;
+          var tipEl = document.getElementById('mgSortTip');
+          if (tipEl) tipEl.textContent = best.ico + ' ' + best.name + ' — Drag LEFT (Safe) or RIGHT (Trash)!';
+        }
+      });
+      cv.addEventListener('pointermove', function (ev) {
+        if (!active || active.kind !== 'kibble_sort' || active.finished || !active.dragItem) return;
+        var pt = getPt(ev);
+        active.dragItem.x = Math.max(24, Math.min(active.cw - 24, pt.x));
+        active.dragItem.y = Math.max(24, Math.min(active.ch - 24, pt.y));
+        if (active.dragItem.x <= 84) {
+          var itL = active.dragItem; active.dragItem = null;
+          scoreSort(itL, true);
+        } else if (active.dragItem.x >= active.cw - 84) {
+          var itR = active.dragItem; active.dragItem = null;
+          scoreSort(itR, false);
+        }
+      });
+      var endDrag = function (ev) {
+        if (!active || active.kind !== 'kibble_sort' || !active.dragItem) return;
+        var it = active.dragItem;
+        active.dragItem = null;
+        it.grabbed = false;
+        var pt = getPt(ev);
+        var dx = pt.x - active.dragStartX;
+        if (dx < -34) scoreSort(it, true);
+        else if (dx > 34) scoreSort(it, false);
+        else it.x = active.cw / 2;
+      };
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+    }
+    drawKibbleSort();
   }
 
-  function renderKibbleItem() {
-    if (!active || active.kind !== 'kibble_sort') return;
-    var item = active.queue[active.idx];
-    if (!item) return;
-    var ico = document.getElementById('mgSortIco');
-    var name = document.getElementById('mgSortName');
-    var tip = document.getElementById('mgSortTip');
-    if (ico) ico.textContent = item.ico;
-    if (name) name.textContent = item.name;
-    if (tip) tip.textContent = 'Safe to serve or toss?';
+  function updateKibbleSort(dt) {
+    var a = active, cfg = a.cfg;
+    a.beltY = (a.beltY + cfg.beltSpd * dt) % 24;
+    if (a.leftChomp > 0) a.leftChomp = Math.max(0, a.leftChomp - dt);
+    if (a.rightChomp > 0) a.rightChomp = Math.max(0, a.rightChomp - dt);
+    a.spawnT -= dt;
+    if (a.spawnT <= 0 && a.items.length < 4) {
+      a.spawnT = cfg.spawnEvery * randRange(0.82, 1.15);
+      var spec = pickOne(SNACK_ITEMS);
+      a.items.push({
+        ico: spec.ico, name: spec.name, safe: spec.safe, tip: spec.tip,
+        x: a.cw / 2 + randRange(-14, 14), y: -16, grabbed: false,
+      });
+    }
+    for (var i = a.items.length - 1; i >= 0; i--) {
+      var it = a.items[i];
+      if (!it.grabbed) {
+        it.y += cfg.beltSpd * dt;
+        if (it.y > a.ch + 16) {
+          a.items.splice(i, 1);
+          a.timeLeft = Math.max(0.2, a.timeLeft - 1.5);
+          a.fx.push({ x: a.cw / 2, y: a.ch - 20, text: 'Missed! −1.5s', col: '#ff7b72', life: 0.7 });
+          if (typeof sfx === 'function') sfx('error');
+        }
+      }
+    }
+    for (var j = a.fx.length - 1; j >= 0; j--) {
+      a.fx[j].y -= 24 * dt; a.fx[j].life -= dt;
+      if (a.fx[j].life <= 0) a.fx.splice(j, 1);
+    }
+    drawKibbleSort();
+  }
+
+  function drawKibbleSort() {
+    var a = active, cv = document.getElementById('mgCanvas');
+    if (!a || !cv) return;
+    var c = cv.getContext('2d'), t = a._animT || 0;
+    c.save(); c.scale(2, 2);
+
+    // Left SAFE zone (green), Center Conveyor Belt, Right TRASH zone (red)
+    c.fillStyle = a.leftChomp > 0 ? '#78d464' : '#dff5d8';
+    c.fillRect(0, 0, 88, a.ch);
+    c.fillStyle = a.rightChomp > 0 ? '#f06a5e' : '#ffe3df';
+    c.fillRect(a.cw - 88, 0, 88, a.ch);
+
+    // Animated conveyor belt down center
+    c.fillStyle = '#3c434d';
+    c.fillRect(88, 0, a.cw - 176, a.ch);
+    c.strokeStyle = '#5f6978'; c.lineWidth = 3;
+    for (var by = a.beltY - 24; by < a.ch; by += 24) {
+      c.beginPath(); c.moveTo(92, by); c.lineTo(a.cw - 92, by); c.stroke();
+    }
+    c.strokeStyle = '#242930'; c.lineWidth = 3;
+    c.strokeRect(88, 0, a.cw - 176, a.ch);
+
+    // Side zone characters & directional arrows
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#266322'; c.font = 'bold 12px sans-serif';
+    c.fillText('⬅️ SAFE', 44, 24);
+    c.fillStyle = '#ffffff'; c.font = '32px sans-serif';
+    c.fillText('🐶', 44, a.ch / 2 - (a.leftChomp > 0 ? 6 : Math.sin(t * 5) * 2));
+    c.font = '22px sans-serif'; c.fillText('🥣', 44, a.ch / 2 + 28);
+
+    c.fillStyle = '#a82920'; c.font = 'bold 12px sans-serif';
+    c.fillText('TRASH ➡️', a.cw - 44, 24);
+    c.fillStyle = '#ffffff'; c.font = '32px sans-serif';
+    c.fillText('🗑️', a.cw - 44, a.ch / 2 - (a.rightChomp > 0 ? 6 : 0));
+    c.font = '18px sans-serif'; c.fillText('🚫', a.cw - 44, a.ch / 2 + 28);
+
+    // Items riding on the conveyor belt
+    a.items.forEach(function (it) {
+      c.save();
+      c.translate(it.x, it.y);
+      var sc = it.grabbed ? 1.18 : 1.0;
+      c.scale(sc, sc);
+      c.fillStyle = it.grabbed ? '#fff4b8' : '#fffdf5';
+      c.strokeStyle = it.grabbed ? '#f29d38' : '#3b2a20';
+      c.lineWidth = it.grabbed ? 2.8 : 2;
+      c.beginPath(); c.arc(0, 0, 22, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#ffffff'; c.font = '24px sans-serif'; c.fillText(it.ico, 0, -2);
+      c.fillStyle = '#3b2a20'; c.font = 'bold 8.5px sans-serif';
+      c.fillText(it.name.split(' ')[0], 0, 16);
+      c.restore();
+    });
+
+    a.fx.forEach(function (f) {
+      c.save(); c.globalAlpha = Math.max(0, Math.min(1, f.life * 1.5));
+      c.font = 'bold 13px sans-serif'; c.lineWidth = 3; c.strokeStyle = '#2a1a10';
+      c.strokeText(f.text, f.x, f.y); c.fillStyle = f.col; c.fillText(f.text, f.x, f.y);
+      c.restore();
+    });
+    if (typeof MG_STAGE !== 'undefined') MG_STAGE.drawCanvasOverlay(c, a, a.cw, a.ch);
+    c.restore();
   }
 
   // ============================================================================================
   // 7. LAWN PEST PATROL (3×3 Whack-a-Mole Garden Defense)
   // ============================================================================================
   var WHACK_CFG = {
-    easy:   { goal: 10, stay: 1.25, spawnEvery: 0.68, decoyP: 0.15, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 25,  poops: 1, muddy: 1, failRep: 0 },
-    medium: { goal: 15, stay: 0.95, spawnEvery: 0.50, decoyP: 0.25, cash: 90,  hearts: 5,  rep: 0.15, shave: 1500, fine: 50,  poops: 2, muddy: 1, failRep: -0.08 },
-    hard:   { goal: 21, stay: 0.72, spawnEvery: 0.37, decoyP: 0.33, cash: 160, hearts: 8,  rep: 0.22, shave: 2700, fine: 80,  poops: 3, muddy: 2, failRep: -0.15 },
-    expert: { goal: 26, stay: 0.58, spawnEvery: 0.29, decoyP: 0.40, cash: 260, hearts: 13, rep: 0.34, shave: 4200, fine: 125, poops: 4, muddy: 3, failRep: -0.25 },
+    easy:   { goal: 14, stay: 0.96, spawnEvery: 0.54, decoyP: 0.22, cash: 50,  hearts: 3,  rep: 0.10, shave: 900,  fine: 25,  poops: 1, muddy: 1, failRep: 0 },
+    medium: { goal: 19, stay: 0.76, spawnEvery: 0.41, decoyP: 0.30, cash: 90,  hearts: 5,  rep: 0.15, shave: 1500, fine: 50,  poops: 2, muddy: 1, failRep: -0.08 },
+    hard:   { goal: 25, stay: 0.58, spawnEvery: 0.31, decoyP: 0.37, cash: 160, hearts: 8,  rep: 0.22, shave: 2700, fine: 80,  poops: 3, muddy: 2, failRep: -0.15 },
+    expert: { goal: 30, stay: 0.47, spawnEvery: 0.24, decoyP: 0.43, cash: 260, hearts: 13, rep: 0.34, shave: 4200, fine: 125, poops: 4, muddy: 3, failRep: -0.25 },
   };
 
   function startWhackMole(diff) {
@@ -1678,10 +1860,10 @@ var MINIGAMES = (function () {
   // 8. CUBBY PAIR MATCH (Timed Breed Portrait Memory Cards)
   // ============================================================================================
   var PAIR_CFG = {
-    easy:   { cols: 3, pairs: 3, time: 16.0, cash: 55,  hearts: 3,  rep: 0.10, shave: 900,  fine: 20,  failRep: -0.10, loseHearts: 1 },
-    medium: { cols: 4, pairs: 6, time: 26.0, cash: 95,  hearts: 5,  rep: 0.16, shave: 1800, fine: 45,  failRep: -0.18, loseHearts: 2 },
-    hard:   { cols: 4, pairs: 8, time: 34.0, cash: 170, hearts: 9,  rep: 0.24, shave: 3000, fine: 80,  failRep: -0.26, loseHearts: 3 },
-    expert: { cols: 4, pairs: 8, time: 26.0, cash: 275, hearts: 14, rep: 0.35, shave: 4500, fine: 125, failRep: -0.36, loseHearts: 4 },
+    easy:   { cols: 4, pairs: 4, time: 15.0, cash: 55,  hearts: 3,  rep: 0.10, shave: 900,  fine: 20,  failRep: -0.10, loseHearts: 1 },
+    medium: { cols: 4, pairs: 6, time: 21.0, cash: 95,  hearts: 5,  rep: 0.16, shave: 1800, fine: 45,  failRep: -0.18, loseHearts: 2 },
+    hard:   { cols: 4, pairs: 8, time: 26.0, cash: 170, hearts: 9,  rep: 0.24, shave: 3000, fine: 80,  failRep: -0.26, loseHearts: 3 },
+    expert: { cols: 4, pairs: 8, time: 21.0, cash: 275, hearts: 14, rep: 0.35, shave: 4500, fine: 125, failRep: -0.36, loseHearts: 4 },
   };
 
   function startPairMatch(diff) {
@@ -1805,10 +1987,10 @@ var MINIGAMES = (function () {
   // 9. SHOW-DOG SALON TRIM (Precision Sweeping Needle Gauge)
   // ============================================================================================
   var GROOM_CFG = {
-    easy:   { goal: 4, time: 18.0, zoneW: 0.28, spd: 0.85, missPen: 1.5, cash: 55,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.12, loseHearts: 0 },
-    medium: { goal: 5, time: 18.0, zoneW: 0.19, spd: 1.22, missPen: 2.0, cash: 95,  hearts: 5,  rep: 0.16, shave: 1500, fine: 50,  failRep: -0.22, loseHearts: 1 },
-    hard:   { goal: 6, time: 18.0, zoneW: 0.12, spd: 1.62, missPen: 2.5, cash: 165, hearts: 9,  rep: 0.24, shave: 2700, fine: 85,  failRep: -0.32, loseHearts: 2 },
-    expert: { goal: 7, time: 17.0, zoneW: 0.09, spd: 1.95, missPen: 3.0, cash: 270, hearts: 14, rep: 0.35, shave: 4200, fine: 135, failRep: -0.42, loseHearts: 3 },
+    easy:   { goal: 5, time: 16.0, zoneW: 0.20, spd: 1.15, missPen: 2.0, cash: 55,  hearts: 3,  rep: 0.11, shave: 900,  fine: 25,  failRep: -0.12, loseHearts: 0 },
+    medium: { goal: 6, time: 16.0, zoneW: 0.14, spd: 1.52, missPen: 2.5, cash: 95,  hearts: 5,  rep: 0.16, shave: 1500, fine: 50,  failRep: -0.22, loseHearts: 1 },
+    hard:   { goal: 7, time: 16.0, zoneW: 0.10, spd: 1.88, missPen: 3.0, cash: 165, hearts: 9,  rep: 0.24, shave: 2700, fine: 85,  failRep: -0.32, loseHearts: 2 },
+    expert: { goal: 8, time: 15.5, zoneW: 0.075, spd: 2.22, missPen: 3.5, cash: 270, hearts: 14, rep: 0.35, shave: 4200, fine: 135, failRep: -0.42, loseHearts: 3 },
   };
 
   function placeGroomZone(a) {
@@ -1931,10 +2113,10 @@ var MINIGAMES = (function () {
   ];
 
   var ORDER_CFG = {
-    easy:   { orders: 3, itemsPer: 2, time: 18.0, wrongPen: 1.5, cash: 55,  hearts: 3,  rep: 0.10, shave: 900,  fine: 25,  failRep: -0.10, patienceDrop: 0.20, loseHearts: 0 },
-    medium: { orders: 4, itemsPer: 3, time: 22.0, wrongPen: 2.0, cash: 95,  hearts: 5,  rep: 0.15, shave: 1500, fine: 50,  failRep: -0.18, patienceDrop: 0.30, loseHearts: 1 },
-    hard:   { orders: 5, itemsPer: 4, time: 24.0, wrongPen: 2.5, cash: 165, hearts: 8,  rep: 0.22, shave: 2700, fine: 85,  failRep: -0.26, patienceDrop: 0.40, loseHearts: 2 },
-    expert: { orders: 6, itemsPer: 5, time: 25.0, wrongPen: 3.0, cash: 270, hearts: 13, rep: 0.34, shave: 4200, fine: 135, failRep: -0.36, patienceDrop: 0.50, loseHearts: 3 },
+    easy:   { orders: 4, itemsPer: 3, time: 16.5, wrongPen: 2.0, cash: 55,  hearts: 3,  rep: 0.10, shave: 900,  fine: 25,  failRep: -0.10, patienceDrop: 0.20, loseHearts: 0 },
+    medium: { orders: 5, itemsPer: 3, time: 18.5, wrongPen: 2.5, cash: 95,  hearts: 5,  rep: 0.15, shave: 1500, fine: 50,  failRep: -0.18, patienceDrop: 0.30, loseHearts: 1 },
+    hard:   { orders: 6, itemsPer: 4, time: 21.0, wrongPen: 3.0, cash: 165, hearts: 8,  rep: 0.22, shave: 2700, fine: 85,  failRep: -0.26, patienceDrop: 0.40, loseHearts: 2 },
+    expert: { orders: 7, itemsPer: 5, time: 22.0, wrongPen: 3.5, cash: 270, hearts: 13, rep: 0.34, shave: 4200, fine: 135, failRep: -0.36, patienceDrop: 0.50, loseHearts: 3 },
   };
 
   function makeOrderTickets(count, itemsPer) {
@@ -2036,7 +2218,555 @@ var MINIGAMES = (function () {
     }
   }
 
-  // ---------------- Extension API & Launcher & Per-Frame Tick ----------------
+  // ============================================================================================
+  // MARIO PARTY LIVE ARCADE STAGE & ANIMATION ENGINE (MG_STAGE)
+  // - Mounts a 60 FPS animated stage banner (#mgStageCanvas) for all 26 non-canvas mini-games
+  // - Renders Mario Party arcade overlays, particles & combo popups on all 10 #mgCanvas games
+  // - Adds "START!" arcade splash, combo streak badges, character reactions & particle physics
+  // ============================================================================================
+  var GOOD_WORDS = ['NICE!', 'GREAT!', 'SUPER!', 'AWESOME!', 'PERFECT!', 'FEVER!'];
+
+  var MG_STAGE = {
+    init: function (a) {
+      if (!a) return;
+      a._animT = 0;
+      a._combo = 0;
+      a._actionPulse = 0;
+      a._reactGood = 0;
+      a._reactBad = 0;
+      a._shake = 0;
+      a._lastTimeLeft = a.timeLeft;
+      a._lastErrCount = (a.wrong || 0) + (a.misses || 0) + (a.hits || 0) + (a.drops || 0);
+      a._parts = [];
+      a._popups = [];
+      a._flyItems = [];
+    },
+    mount: function (a) {
+      if (!a) return;
+      this.init(a);
+      var playEl = document.getElementById('mgPlayArea') || document.querySelector('#modal .card');
+      if (!playEl || typeof document.createElement !== 'function') return;
+      var hasMainCv = !!document.getElementById('mgCanvas');
+      if (!hasMainCv && !document.getElementById('mgStageCanvas')) {
+        var wrap = document.createElement('div');
+        wrap.className = 'mg-stage-wrap';
+        wrap.id = 'mgStageWrap';
+        wrap.innerHTML =
+          '<canvas id="mgStageCanvas" width="672" height="164" style="width:336px;height:82px"></canvas>' +
+          '<div class="mg-combo-pill" id="mgComboPill" hidden>🔥 x2</div>';
+        var tbar = playEl.querySelector ? playEl.querySelector('.mg-tbar') : null;
+        if (tbar && tbar.parentNode === playEl && playEl.insertBefore) {
+          playEl.insertBefore(wrap, tbar.nextSibling);
+        } else if (playEl.insertBefore && playEl.firstChild) {
+          playEl.insertBefore(wrap, playEl.firstChild);
+        } else if (playEl.appendChild) {
+          playEl.appendChild(wrap);
+        }
+        var scv = document.getElementById('mgStageCanvas');
+        if (scv && scv.addEventListener) {
+          scv.addEventListener('pointerdown', function () {
+            var actBtn = document.getElementById('mgChopBtn') || document.getElementById('mgStirBtn') ||
+              document.getElementById('mgTugBtn') || document.getElementById('mgSnipBtn') ||
+              document.getElementById('mgDrawPad');
+            if (actBtn) {
+              if (typeof actBtn.click === 'function') actBtn.click();
+              try { actBtn.dispatchEvent(new Event('pointerdown')); } catch (e) {}
+            }
+          });
+        }
+      } else if (hasMainCv && !document.getElementById('mgComboPill')) {
+        var pWrap = playEl.querySelector ? playEl.querySelector('.mg-photo-wrap') : null;
+        if (pWrap && pWrap.appendChild) {
+          var cp = document.createElement('div');
+          cp.className = 'mg-combo-pill';
+          cp.id = 'mgComboPill';
+          cp.hidden = true;
+          pWrap.appendChild(cp);
+        }
+      }
+      this.drawStage(a);
+    },
+    showStartSplash: function () {
+      var card = document.querySelector('#modal .card');
+      if (!card || typeof document.createElement !== 'function' || !card.appendChild) return;
+      var old = document.getElementById('mgPartySplash');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var sp = document.createElement('div');
+      sp.id = 'mgPartySplash';
+      sp.className = 'mg-party-splash';
+      sp.innerHTML = '<span>START!</span>';
+      card.appendChild(sp);
+      setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
+    },
+    spawnBurst: function (a, x, y, good, customIco) {
+      if (!a || !a._parts) return;
+      var icons = customIco ? [customIco, '✨', '⭐'] : (good ? ['⭐', '✨', '💛', '🐾'] : ['💥', '💢', '⚠️']);
+      var count = good ? 9 : 7;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + randRange(-0.25, 0.25);
+        var spd = randRange(48, 125);
+        a._parts.push({
+          x: x, y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - randRange(25, 65),
+          ico: pickOne(icons),
+          life: randRange(0.45, 0.78),
+          maxLife: 0.78,
+          rot: randRange(-0.5, 0.5),
+          vrot: randRange(-5, 5),
+          sz: randRange(12, 18),
+        });
+      }
+      if (a._parts.length > 56) a._parts.splice(0, a._parts.length - 56);
+    },
+    onNote: function (a, freq) {
+      if (!a || a.awaitingStart || a.finished) return;
+      if (a.phase === 'show') {
+        a._actionPulse = 0.7;
+        return;
+      }
+      a._combo = (a._combo || 0) + 1;
+      a._actionPulse = 1.0;
+      a._reactGood = 0.55;
+      var cw = a.cw || 336, ch = a.ch || 82;
+      var px = randRange(cw * 0.26, cw * 0.74), py = randRange(ch * 0.28, ch * 0.62);
+      var customIco = a.kind === 'mama_chop' ? '🥕' : a.kind === 'mama_flip' ? '🥞' : a.kind === 'mama_frost' ? '🧁' : a.kind === 'groom_timing' ? '✂️' : a.kind === 'cash_change' ? '💵' : null;
+      this.spawnBurst(a, px, py, true, customIco);
+      if (a.kind === 'mama_flip' || a.kind === 'mama_chop' || a.kind === 'order_rush' || a.kind === 'kibble_sort') {
+        a._flyItems.push({ x: cw * 0.42, y: ch * 0.68, vx: randRange(70, 120), vy: -randRange(110, 155), rot: 0, life: 0.65, ico: customIco || '⭐' });
+      }
+      var word = GOOD_WORDS[Math.min(GOOD_WORDS.length - 1, Math.floor((a._combo - 1) / 2))];
+      if (a._combo >= 2) word += ' x' + a._combo;
+      a._popups.push({ x: px, y: py, text: word, col: a._combo >= 4 ? '#ffeb3b' : '#7ef27a', life: 0.68 });
+      if (a._popups.length > 8) a._popups.shift();
+      this.updateComboPill(a);
+    },
+    onError: function (a) {
+      if (!a || a.awaitingStart || a.finished) return;
+      a._combo = 0;
+      a._reactBad = 0.65;
+      a._shake = 0.36;
+      var cw = a.cw || 336, ch = a.ch || 82;
+      this.spawnBurst(a, cw * 0.5, ch * 0.5, false);
+      a._popups.push({ x: cw * 0.5, y: ch * 0.45, text: 'OUCH!', col: '#ff7b72', life: 0.72 });
+      this.updateComboPill(a);
+    },
+    updateComboPill: function (a) {
+      var pill = document.getElementById('mgComboPill');
+      if (!pill) return;
+      if (a && a._combo >= 2) {
+        pill.hidden = false;
+        pill.textContent = (a._combo >= 5 ? '🌟 FEVER x' : '🔥 COMBO x') + a._combo;
+      } else {
+        pill.hidden = true;
+      }
+    },
+    tick: function (a, dt) {
+      if (!a || a.awaitingStart || a.finished) return;
+      if (a._animT == null) this.init(a);
+      a._animT += dt;
+      a._actionPulse = Math.max(0, (a._actionPulse || 0) - dt * 3.2);
+      a._reactGood = Math.max(0, (a._reactGood || 0) - dt);
+      a._reactBad = Math.max(0, (a._reactBad || 0) - dt);
+      a._shake = Math.max(0, (a._shake || 0) - dt);
+
+      var errNow = (a.wrong || 0) + (a.misses || 0) + (a.hits || 0) + (a.drops || 0);
+      var timeDrop = (a._lastTimeLeft != null) ? (a._lastTimeLeft - a.timeLeft) : 0;
+      if (errNow > (a._lastErrCount || 0) || (timeDrop > dt + 0.45 && timeDrop < 6.0)) {
+        this.onError(a);
+      }
+      a._lastErrCount = errNow;
+      a._lastTimeLeft = a.timeLeft;
+
+      for (var i = a._parts.length - 1; i >= 0; i--) {
+        var p = a._parts[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 210 * dt;
+        p.rot += p.vrot * dt;
+        p.life -= dt;
+        if (p.life <= 0) a._parts.splice(i, 1);
+      }
+      for (var fi = a._flyItems.length - 1; fi >= 0; fi--) {
+        var fl = a._flyItems[fi];
+        fl.x += fl.vx * dt;
+        fl.y += fl.vy * dt;
+        fl.vy += 290 * dt;
+        fl.rot += 9 * dt;
+        fl.life -= dt;
+        if (fl.life <= 0) a._flyItems.splice(fi, 1);
+      }
+      for (var j = a._popups.length - 1; j >= 0; j--) {
+        var pop = a._popups[j];
+        pop.y -= 28 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) a._popups.splice(j, 1);
+      }
+      this.drawStage(a);
+    },
+    drawCanvasOverlay: function (c, a, cw, ch) {
+      if (!c || !a) return;
+      var t = a._animT || 0;
+      // Mario Party festive stadium bunting lights along top corners
+      for (var bi = 0; bi < 8; bi++) {
+        var bx = 14 + bi * ((cw - 28) / 7);
+        var lit = Math.sin(t * 7 + bi * 0.9) > 0;
+        c.fillStyle = lit ? '#ffe066' : 'rgba(255,255,255,0.45)';
+        c.beginPath(); c.arc(bx, 6, lit ? 3.2 : 2.3, 0, Math.PI * 2); c.fill();
+      }
+      // Particles
+      c.fillStyle = '#ffffff';
+      (a._parts || []).forEach(function (p) {
+        c.save();
+        c.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+        c.translate(p.x, p.y);
+        c.rotate(p.rot);
+        c.font = Math.round(p.sz) + 'px sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(p.ico, 0, 0);
+        c.restore();
+      });
+      // Floating arcade callouts
+      (a._popups || []).forEach(function (pop) {
+        c.save();
+        var al = Math.max(0, Math.min(1, pop.life * 1.8));
+        var sc = 1 + (1 - Math.min(1, pop.life * 1.6)) * 0.18;
+        c.globalAlpha = al;
+        c.translate(pop.x, pop.y);
+        c.scale(sc, sc);
+        c.font = '900 13px sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = 3.5; c.strokeStyle = '#2a1a10';
+        c.strokeText(pop.text, 0, 0);
+        c.fillStyle = pop.col;
+        c.fillText(pop.text, 0, 0);
+        c.restore();
+      });
+    },
+    drawStage: function (a) {
+      var cv = document.getElementById('mgStageCanvas');
+      if (!cv || !a) return;
+      var c = cv.getContext('2d');
+      if (!c) return;
+      var w = 336, h = 82, t = a._animT || 0;
+      var area = areaOfKind(a.kind);
+      c.save();
+      c.scale(2, 2);
+      if (a._shake > 0) {
+        c.translate(Math.sin(t * 55) * 3.5, Math.cos(t * 48) * 2.5);
+      }
+
+      // 1. Dynamic Area Background (Kitchen / Dog Shop / Yard Stadium)
+      var bg = c.createLinearGradient(0, 0, 0, h);
+      if (area === 'kitchen') {
+        bg.addColorStop(0, '#fff0d8'); bg.addColorStop(0.68, '#f8d9b4'); bg.addColorStop(1, '#c98a55');
+        c.fillStyle = bg; c.fillRect(0, 0, w, h);
+        c.strokeStyle = 'rgba(180,115,65,0.22)'; c.lineWidth = 1;
+        for (var kx = 0; kx < w; kx += 22) { c.beginPath(); c.moveTo(kx, 0); c.lineTo(kx, h - 22); c.stroke(); }
+        for (var ky = 0; ky < h - 20; ky += 18) { c.beginPath(); c.moveTo(0, ky); c.lineTo(w, ky); c.stroke(); }
+        c.fillStyle = '#a86b3c'; c.fillRect(0, h - 22, w, 22);
+        c.fillStyle = '#e6b88a'; c.fillRect(0, h - 22, w, 4);
+      } else if (area === 'dog_shop') {
+        bg.addColorStop(0, '#2b1e3d'); bg.addColorStop(0.7, '#452c5c'); bg.addColorStop(1, '#7c4d3a');
+        c.fillStyle = bg; c.fillRect(0, 0, w, h);
+        // Sweeping Mario-Party stage spotlight cones
+        for (var si = 0; si < 3; si++) {
+          var sx = 55 + si * 112 + Math.sin(t * 2.2 + si * 2.1) * 28;
+          c.fillStyle = si === 1 ? 'rgba(255,230,110,0.14)' : 'rgba(120,220,255,0.12)';
+          c.beginPath(); c.moveTo(55 + si * 112, 0); c.lineTo(sx - 34, h); c.lineTo(sx + 34, h); c.closePath(); c.fill();
+        }
+        c.fillStyle = '#9c6438'; c.fillRect(0, h - 18, w, 18);
+        c.fillStyle = '#f2c14e'; c.fillRect(0, h - 18, w, 3);
+      } else {
+        bg.addColorStop(0, '#7ec8ff'); bg.addColorStop(0.62, '#c7ecff'); bg.addColorStop(0.63, '#6dbb4e'); bg.addColorStop(1, '#4c9236');
+        c.fillStyle = bg; c.fillRect(0, 0, w, h);
+        // Moving clouds & stadium bunting
+        for (var ci = 0; ci < 3; ci++) {
+          var cx = ((t * (14 + ci * 5) + ci * 120) % (w + 40)) - 20;
+          c.fillStyle = 'rgba(255,255,255,0.78)';
+          c.beginPath(); c.ellipse(cx, 16 + ci * 7, 16, 7, 0, 0, Math.PI * 2); c.fill();
+        }
+        // Cheering crowd pups along fence
+        c.fillStyle = '#b57c46'; c.fillRect(0, 44, w, 6);
+        for (var pi = 0; pi < 5; pi++) {
+          var px2 = 28 + pi * 68;
+          var py2 = 41 - Math.abs(Math.sin(t * 5.5 + pi * 1.3)) * (a._combo >= 2 ? 7 : 3);
+          c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(pi % 2 ? '🐶' : '🐕', px2, py2);
+        }
+      }
+
+      // 2. Game-Specific 60 FPS Animated Stage Scene
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#ffffff';
+      var pulse = a._actionPulse || 0;
+      var k = a.kind;
+      var mamaMood = a._reactBad > 0 ? '🔥' : (a._reactGood > 0 || a._combo >= 2) ? '✨' : '🎵';
+
+      if (k.indexOf('mama_') === 0) {
+        // Animated Cooking Mama Chef Character on Left
+        var my = 46 - Math.abs(Math.sin(t * 5)) * 3 - pulse * 5;
+        c.fillStyle = 'rgba(0,0,0,0.18)'; c.beginPath(); c.ellipse(46, 68, 16, 5, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff';
+        c.font = '31px sans-serif'; c.fillText('👩‍🍳', 46, my);
+        c.font = '13px sans-serif'; c.fillText(mamaMood, 66, my - 13);
+
+        if (k === 'mama_chop') {
+          // Butcher block, bouncing veggie, swinging cleaver & flying diced slices
+          c.fillStyle = '#d7a15c'; c.strokeStyle = '#4a301c'; c.lineWidth = 2;
+          c.fillRect(112, 50, 112, 16); c.strokeRect(112, 50, 112, 16);
+          var vegIco = a.hazard ? '🐾' : (['🥕', '🎃', '🍠', '🍎'][(a.vegIdx || 0) % 4]);
+          c.font = '26px sans-serif';
+          c.fillText(vegIco, 168, 40 - pulse * 4);
+          c.save();
+          c.translate(192, 26);
+          c.rotate(-0.6 + pulse * 1.15);
+          c.font = '25px sans-serif'; c.fillText('🔪', 0, 0);
+          c.restore();
+          c.font = '24px sans-serif'; c.fillText('🥗', 274, 48 - pulse * 3);
+        } else if (k === 'mama_stir') {
+          // Flaming burner, bubbling pot, swirling spoon & aroma waves
+          for (var fli = 0; fli < 4; fli++) {
+            c.font = '13px sans-serif';
+            c.fillText('🔥', 142 + fli * 16, 65 - Math.sin(t * 12 + fli) * 2);
+          }
+          c.fillStyle = '#b85d38'; c.strokeStyle = '#3b2316'; c.lineWidth = 2;
+          c.fillRect(134, 30, 68, 30); c.strokeRect(134, 30, 68, 30);
+          var spoonX = 168 + Math.cos(t * 6.5) * 18, spoonY = 24 + Math.sin(t * 6.5) * 4;
+          c.font = '22px sans-serif'; c.fillText('🥄', spoonX, spoonY);
+          c.font = '14px sans-serif';
+          c.fillText('♨️', 154 + Math.sin(t * 4) * 6, 15);
+          c.fillText('✨', 268, 42 - Math.sin(t * 5) * 4);
+        } else if (k === 'mama_flip') {
+          // Skillets over flames + somersaulting 3D pancakes arcing into stack!
+          var pans = (a.skillets && a.skillets.length) ? a.skillets : [{ prog: 50 }, { prog: 70 }, { prog: 30 }];
+          for (var pni = 0; pni < Math.min(4, pans.length); pni++) {
+            var px3 = 108 + pni * 48, pr = pans[pni].prog || 0;
+            var gold = pr >= 62 && pr <= 84;
+            c.fillStyle = '#373737'; c.fillRect(px3 - 15, 52, 30, 8);
+            c.font = '18px sans-serif';
+            c.fillText(pr > 84 ? '🔥' : gold ? '🥞' : '🥣', px3, 44 - (gold ? Math.abs(Math.sin(t * 9 + pni)) * 6 : 0));
+          }
+          c.font = '24px sans-serif'; c.fillText('🍽️', 298, 52);
+        } else if (k === 'mama_knead') {
+          // Stretchy pastry dough, rolling pin & flour puffs
+          var stretchX = 36 + Math.sin(t * 7) * 6 + pulse * 10;
+          var stretchY = 12 - Math.sin(t * 7) * 2;
+          c.fillStyle = '#f5d08a'; c.strokeStyle = '#8c5e2a'; c.lineWidth = 1.8;
+          c.beginPath(); c.ellipse(172, 54, stretchX, Math.max(6, stretchY), 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.font = '22px sans-serif';
+          c.fillText('🥖', 172 + Math.sin(t * 8) * 18, 38);
+          c.fillText('🦴', 278, 48 - pulse * 6);
+        } else if (k === 'mama_frost') {
+          // Spinning bakery turntable, piping nozzle & gourmet pup-cup
+          c.fillStyle = '#e091b9'; c.beginPath(); c.ellipse(172, 62, 34, 8, 0, 0, Math.PI * 2); c.fill();
+          c.font = '28px sans-serif'; c.fillText('🧁', 172, 43 - pulse * 5);
+          c.font = '20px sans-serif'; c.fillText('🍦', 172 + Math.sin(t * 5) * 12, 19);
+          c.font = '25px sans-serif'; c.fillText('🐶', 278, 48 - Math.abs(Math.sin(t * 6)) * 5);
+        } else {
+          // mama_taste: Cauldron with flying demonstration ingredients
+          c.font = '34px sans-serif'; c.fillText('🍲', 172, 47);
+          var ings = ['🥩', '🥕', '🐟', '🎃'];
+          var showIco = (a.litId != null && a.litId >= 0) ? ings[a.litId % 4] : ings[Math.floor(t * 2) % 4];
+          c.font = '24px sans-serif';
+          c.fillText(showIco, 172 + Math.sin(t * 5) * 22, 22 - pulse * 6);
+          c.fillText('🐶', 280, 48 - Math.abs(Math.sin(t * 5)) * 4);
+        }
+      } else if (k === 'tug_war') {
+        // Live Tug-of-War Stadium with Mud Pit, Bulldog vs Player & Rope Flag
+        var pos = a.pos != null ? a.pos : 0.45;
+        c.fillStyle = '#5c3a21'; c.beginPath(); c.ellipse(w * 0.36, 62, 36, 10, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#d7a86e'; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(42, 48); c.lineTo(w - 42, 48); c.stroke();
+        var kx = 65 + pos * (w - 130);
+        c.font = '20px sans-serif'; c.fillText('🚩', kx, 42);
+        c.font = '29px sans-serif';
+        c.fillText('🐕', 48 + Math.sin(t * 11) * 3, 46);
+        c.fillText('🧑🏻‍🌾', w - 50 + pulse * 4, 46);
+      } else if (k === 'water_pour') {
+        // Pouring Chrome Faucet, Waterfall Stream & Thirsty Pup
+        c.fillStyle = '#8fa3b0'; c.fillRect(142, 6, 30, 10); c.fillRect(162, 12, 10, 12);
+        if (a.pouring) {
+          c.fillStyle = 'rgba(75,185,255,0.78)';
+          c.fillRect(163, 24, 8, 38);
+        }
+        c.fillStyle = '#ffffff';
+        c.font = '26px sans-serif';
+        c.fillText('🥣', 167, 60);
+        c.fillText('🐕', 248, 48 - Math.abs(Math.sin(t * 6)) * 4);
+        c.fillText('💧', 92, 38 + Math.sin(t * 5) * 4);
+      } else if (k === 'quick_draw') {
+        // Mario Party Frisbee Showdown
+        var isGo = a.phase === 'go';
+        c.font = '28px sans-serif';
+        c.fillText('🧑🏻‍🌾', 48, 48);
+        if (isGo) {
+          var fx2 = 85 + ((t * 280) % 175);
+          c.font = '24px sans-serif'; c.fillText('🥏', fx2, 30 + Math.sin(t * 16) * 5);
+        } else {
+          c.font = '16px sans-serif'; c.fillText('💨', 110 + ((t * 45) % 120), 56);
+        }
+        c.font = '29px sans-serif';
+        c.fillText('🐕', 280, isGo ? (34 - Math.abs(Math.sin(t * 12)) * 10) : 50);
+      } else if (k === 'whack_mole') {
+        // Garden mounds, popping gophers & swinging toy hammer
+        for (var mi = 0; mi < 3; mi++) {
+          var mx = 86 + mi * 82;
+          var my2 = 46 - Math.abs(Math.sin(t * 4.5 + mi * 2)) * 12;
+          c.font = '22px sans-serif'; c.fillText(mi === 1 ? '🦝' : '🐿️', mx, my2);
+          c.fillStyle = '#6b472b'; c.beginPath(); c.ellipse(mx, 58, 22, 7, 0, 0, Math.PI * 2); c.fill();
+        }
+        c.save(); c.translate(215, 28); c.rotate(-0.4 + pulse * 1.1);
+        c.font = '26px sans-serif'; c.fillText('🔨', 0, 0); c.restore();
+      } else if (k === 'groom_timing') {
+        // Rotating VIP Salon Poodle & Snapping Shears
+        c.font = '30px sans-serif'; c.fillText('🐩', 168, 46 - pulse * 5);
+        c.save(); c.translate(205, 32); c.rotate(Math.sin(t * 8) * 0.25 - pulse * 0.6);
+        c.font = '25px sans-serif'; c.fillText('✂️', 0, 0); c.restore();
+        c.font = '20px sans-serif'; c.fillText('🎀', 124, 38 + Math.sin(t * 4) * 3);
+      } else if (k === 'kibble_sort') {
+        // Factory Conveyor Belt with Safe Pup Bowl on Left & Trash Compactor on Right
+        c.fillStyle = '#4a4a52'; c.fillRect(88, 52, 160, 10);
+        var curSnack = (a.queue && a.queue[a.idx]) ? a.queue[a.idx].ico : '🍖';
+        c.font = '25px sans-serif';
+        c.fillText('🐶', 48, 48 - pulse * 5);
+        c.fillText(curSnack, 168 + Math.sin(t * 6) * 14, 38);
+        c.fillText('🗑️', 288, 48);
+      } else if (k === 'trick_memory') {
+        // Concert Stage with Dancing Pups & Spotlights
+        var tricks = ['🐾', '🔄', '🗣️', '🦴', '🌀', '🤝'];
+        for (var ti = 0; ti < 4; ti++) {
+          var tx2 = 66 + ti * 68;
+          var isLit = a.litPad === ti;
+          var ty2 = 48 - (isLit ? 12 : Math.abs(Math.sin(t * 5 + ti)) * 4);
+          c.font = (isLit ? '28px' : '22px') + ' sans-serif';
+          c.fillText(ti % 2 ? '🐩' : '🐶', tx2, ty2);
+          c.font = '14px sans-serif'; c.fillText(tricks[ti], tx2, 22);
+        }
+      } else if (k === 'treat_balance') {
+        // Animated Brass Balance Scale
+        c.fillStyle = '#d4a13e'; c.fillRect(164, 32, 8, 32); c.fillRect(142, 62, 52, 6);
+        var tilt = Math.sin(t * 3) * 0.14 * (1 - pulse);
+        c.save(); c.translate(168, 34); c.rotate(tilt);
+        c.strokeStyle = '#ffd54f'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(-56, 0); c.lineTo(56, 0); c.stroke();
+        c.font = '20px sans-serif'; c.fillText('⚖️', 0, -8);
+        c.fillText('🥣', -54, 16); c.fillText('🍖', 54, 16);
+        c.restore();
+      } else if (k === 'gate_lock') {
+        // Spinning Vault Door & Security Dog Guard
+        c.save(); c.translate(168, 42); c.rotate(t * (a.phase === 'show' ? 1.5 : 0.4) + pulse);
+        c.font = '32px sans-serif'; c.fillText('⚙️', 0, 0); c.restore();
+        c.font = '24px sans-serif'; c.fillText(a.phase === 'show' ? '🔓' : '🔐', 112, 44);
+        c.fillText('🐕‍🦺', 228, 46 - pulse * 4);
+      } else if (k === 'mood_doctor') {
+        // Vet Clinic with Scrolling Green ECG Heartbeat & Patient Pup
+        c.strokeStyle = '#69f0ae'; c.lineWidth = 2;
+        c.beginPath();
+        for (var ex = 30; ex < 140; ex += 4) {
+          var ey = 38 + Math.sin((ex + t * 90) * 0.18) * ((ex % 28 === 0) ? 14 : 3);
+          if (ex === 30) c.moveTo(ex, ey); else c.lineTo(ex, ey);
+        }
+        c.stroke();
+        c.font = '29px sans-serif'; c.fillText('🐶', 194, 46 - pulse * 6);
+        c.font = '24px sans-serif'; c.fillText('🩺', 252, 42);
+      } else if (k === 'audit') {
+        // Accountant Shiba in spectacles stamping ledgers with flying gold coins
+        c.font = '28px sans-serif'; c.fillText('🐕', 62, 46 - pulse * 5);
+        c.font = '18px sans-serif'; c.fillText('👓', 62, 40 - pulse * 5);
+        c.font = '26px sans-serif'; c.fillText('📒', 152, 48);
+        c.save(); c.translate(185, 32); c.rotate(-0.3 + pulse * 0.8);
+        c.font = '24px sans-serif'; c.fillText('✅', 0, 0); c.restore();
+        c.font = '24px sans-serif'; c.fillText('💰', 268, 46 - Math.abs(Math.sin(t * 6)) * 5);
+      } else if (k === 'order_rush') {
+        // Ringing phone desk + sliding cardboard care-kit box on conveyor
+        c.fillStyle = '#5c4033'; c.fillRect(88, 54, 165, 8);
+        c.font = '23px sans-serif';
+        c.fillText('📞', 48 + Math.sin(t * 22) * 2.5, 44);
+        var boxX = 135 + ((t * 45) % 80);
+        c.font = '26px sans-serif'; c.fillText('📦', boxX, 43 - pulse * 6);
+        c.font = '25px sans-serif'; c.fillText('🚚', 284, 46);
+      } else if (k === 'cash_change') {
+        // Brass cash register drawer popping open & fluttering dollar bills
+        c.font = '28px sans-serif'; c.fillText('📠', 82, 46 - pulse * 4);
+        for (var bi2 = 0; bi2 < 3; bi2++) {
+          var bx2 = 130 + ((t * 60 + bi2 * 36) % 108);
+          c.font = '20px sans-serif'; c.fillText('💵', bx2, 38 + Math.sin(t * 8 + bi2) * 6);
+        }
+        c.font = '28px sans-serif'; c.fillText('🧑🏽‍🦱', 274, 46 - Math.abs(Math.sin(t * 5)) * 4);
+      } else if (k === 'breed_quiz') {
+        // TV Game Show Studio ("WHO'S THAT PUP?!") with marquee lights & host pup
+        c.font = '27px sans-serif'; c.fillText('🐕', 56, 46 - Math.abs(Math.sin(t * 6)) * 4);
+        c.font = '18px sans-serif'; c.fillText('🎤', 78, 48);
+        c.strokeStyle = '#ffd54f'; c.lineWidth = 2.5;
+        c.strokeRect(142, 16, 52, 46);
+        c.font = '26px sans-serif'; c.fillText('🐶', 168, 40 - pulse * 5);
+        c.font = '24px sans-serif'; c.fillText('🏆', 274, 46 - pulse * 6);
+      } else if (k === 'odd_pup') {
+        // Detective Pup sweeping a glowing searchlight beam across a lineup
+        c.font = '28px sans-serif'; c.fillText('🐕‍🦺', 54, 48);
+        var beamX = 185 + Math.sin(t * 3.8) * 65;
+        c.fillStyle = 'rgba(255,245,150,0.28)';
+        c.beginPath(); c.moveTo(72, 42); c.lineTo(beamX - 24, 62); c.lineTo(beamX + 24, 62); c.closePath(); c.fill();
+        c.fillStyle = '#ffffff';
+        for (var oi = 0; oi < 3; oi++) {
+          c.font = '22px sans-serif';
+          c.fillText(oi === 1 ? '🦊' : '🐶', 135 + oi * 52, 46 - Math.abs(Math.sin(t * 5 + oi)) * 4);
+        }
+      } else if (k === 'collar_match') {
+        // Neon Fashion Runway with Strutting Models & Disco Lights
+        var cols = ['#ff5252', '#448aff', '#69f0ae', '#ffd740'];
+        for (var ci2 = 0; ci2 < 4; ci2++) {
+          c.fillStyle = cols[ci2];
+          c.beginPath(); c.arc(92 + ci2 * 50, 22 + Math.sin(t * 7 + ci2) * 4, 6, 0, Math.PI * 2); c.fill();
+        }
+        c.font = '28px sans-serif';
+        c.fillText('🐩', 124 + Math.sin(t * 3) * 18, 48 - pulse * 5);
+        c.fillText('🎀', 168, 42 - pulse * 7);
+        c.fillText('🐕', 214 - Math.sin(t * 3) * 18, 48 - pulse * 5);
+      } else if (k === 'paw_scramble') {
+        // Golden Dog-Tag Engraving Anvil with Striking Hammer & Sparks
+        c.fillStyle = '#ffd54f'; c.strokeStyle = '#8c5e2a'; c.lineWidth = 2;
+        c.beginPath(); c.arc(168, 46, 18, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.font = '18px sans-serif'; c.fillText('🐾', 168, 47);
+        c.save(); c.translate(204, 28); c.rotate(-0.4 + pulse * 1.0);
+        c.font = '24px sans-serif'; c.fillText('🔨', 0, 0); c.restore();
+        c.font = '26px sans-serif'; c.fillText('🐶', 74, 48 - pulse * 4);
+      } else if (k === 'poop_sweep') {
+        // Turbo Broom Brigade across Tulip Lawn
+        var sweeperX = 70 + ((t * 55) % 190);
+        c.font = '26px sans-serif'; c.fillText('🧹', sweeperX, 46 - Math.abs(Math.sin(t * 10)) * 4);
+        c.font = '18px sans-serif'; c.fillText('✨', sweeperX - 24, 48);
+        c.fillText('🌷', 42, 52); c.fillText('🌷', 294, 52);
+      } else if (k === 'leash_maze') {
+        // Hedge Maze Vista with Running Keeper & Calling Pup
+        for (var hi = 0; hi < 4; hi++) {
+          c.font = '22px sans-serif'; c.fillText('🌿', 105 + hi * 38, 48 + (hi % 2 ? -6 : 6));
+        }
+        c.font = '26px sans-serif';
+        c.fillText('🧑🏻‍🌾', 56 + pulse * 8, 48);
+        c.fillText('🐶', 280, 46 - Math.abs(Math.sin(t * 7)) * 6);
+      } else {
+        // pair_match: Sliding Wooden Cubby Doors with Peeking Pups
+        for (var pmi = 0; pmi < 3; pmi++) {
+          var pmx = 84 + pmi * 84;
+          c.fillStyle = '#c48342'; c.strokeStyle = '#3b2a20'; c.lineWidth = 2;
+          c.fillRect(pmx - 20, 24, 40, 38); c.strokeRect(pmx - 20, 24, 40, 38);
+          c.font = '23px sans-serif';
+          c.fillText(pmi === 1 ? '🐩' : '🐶', pmx, 44 - Math.abs(Math.sin(t * 5 + pmi)) * 4 - pulse * 4);
+        }
+      }
+
+      // 3. Flying Projectiles, Particles & Mario-Party Floating Callouts
+      c.fillStyle = '#ffffff';
+      (a._flyItems || []).forEach(function (fl) {
+        c.save(); c.translate(fl.x, fl.y); c.rotate(fl.rot);
+        c.font = '20px sans-serif'; c.fillText(fl.ico, 0, 0); c.restore();
+      });
+      this.drawCanvasOverlay(c, a, w, h);
+      c.restore();
+    },
+  };
   var MG_API = {
     setActive: function (obj) { active = obj; },
     getActive: function () { return active; },
@@ -2048,6 +2778,7 @@ var MINIGAMES = (function () {
     pickOne: pickOne,
     shuffle: shuffle,
     updateTimerBar: updateTimerBar,
+    stage: MG_STAGE,
   };
 
   function register(id, spec) {
@@ -2109,13 +2840,156 @@ var MINIGAMES = (function () {
             'Do NOT tap red pepper bubbles (🌶️ = −2 pts)!',
           ],
         };
+      case 'ios_block_blast':
+        return {
+          goal: 'Score ' + (c.goal || 160) + '+ points by clearing rows & columns on the 6×6 crate grid in ' + (c.time || 34) + 's.',
+          steps: [
+            'Touch and DRAG any dog-block shape from the bottom 3-piece tray onto the 6×6 kennel grid.',
+            'Complete any full horizontal row OR vertical column to blast it with golden lasers & combo multipliers!',
+          ],
+        };
+      case 'ios_cut_rope':
+        return {
+          goal: 'Feed the swinging giant steak to the hungry pup across ' + (c.stages || 3) + ' rope puzzles in ' + (c.time || 30) + 's.',
+          steps: [
+            'SWIPE across any taut rope to snip it with scissors in real time!',
+            'Time your cuts with pendulum momentum & bouncy pads to collect floating ⭐ Stars and drop the steak into the pup\'s mouth!',
+          ],
+        };
+      case 'ios_suika':
+        return {
+          goal: 'Merge puppy treats in the mixing bowl to reach ' + (c.goal || 180) + '+ points in ' + (c.time || 34) + 's.',
+          steps: [
+            'Slide your finger left/right to aim and release to drop treats into the glass mixing bowl.',
+            'When 2 identical treats touch, they POP & MERGE into the next bigger tier (🫐→🍪→🥕→🍎→🍗→🥩→🎂)!',
+            'Don\'t let treats pile up above the red overflow line!',
+          ],
+        };
+      case 'ios_2048':
+        return {
+          goal: 'Slide & merge evolving dog treat tiles to score ' + (c.goal || 180) + '+ points in ' + (c.time || 34) + 's.',
+          steps: [
+            'SWIPE UP, DOWN, LEFT, or RIGHT anywhere on the 4×4 tray to slide all tiles.',
+            'Matching treats collide and double (2 🫐 → 4 🍪 → 8 🦴 → 16 🥕 → 32 🍗 → 64 🥩 → 128 🎂)!',
+          ],
+        };
+      case 'ios_flappy':
+        return {
+          goal: 'Flap through agility pipes and score ' + (c.goal || 10) + ' points in ' + (c.time || 26) + 's (3 Hearts).',
+          steps: [
+            'TAP anywhere on the screen to flap your winged pup upward through the pipe gaps!',
+            'Scoop up floating 🦴 Golden Bones inside the gaps for +1 bonus points!',
+          ],
+        };
+      case 'ios_crossy':
+        return {
+          goal: 'Hop safely across ' + (c.goal || 12) + ' busy roads & rivers to the checkered finish in ' + (c.time || 28) + 's (3 Hearts).',
+          steps: [
+            'TAP (or swipe UP) to hop forward 1 lane; swipe LEFT / RIGHT / DOWN to dodge traffic.',
+            'Hop onto drifting wooden 🪵 River Logs to ride across the water and grab 🪙 Coins (+2.0s)!',
+          ],
+        };
+      case 'shop_match3':
+        return {
+          goal: 'Score ' + (c.goal || 320) + '+ points in ' + (c.time || 30) + 's on the 6×6 Match-3 board!',
+          steps: [
+            'Touch and DRAG any tile into an adjacent neighbor (or tap 2 adjacent tiles) to swap and match 3 or more!',
+            'Trigger gravity cascade chains (x2, x3, x4!) for huge bonus points.',
+            'Match 4+ in a row to forge an explosive ⚡ Cross-Blast Bone!',
+          ],
+        };
+      case 'shop_brick':
+        return {
+          goal: 'Smash ' + (c.goal || 18) + ' treat piñata crates in ' + (c.time || 30) + 's (3 Balls).',
+          steps: [
+            'Slide your finger left & right across the screen to bounce the Tennis Ball off your Dog-Bone Paddle.',
+            'Hit TNT Crates (💣) for 3×3 chain explosions and crack Armored Crates (🛡️) twice!',
+            'Catch falling 🔥 Multi-Ball and 📏 Wide Paddle power-ups!',
+          ],
+        };
+      case 'shop_slingshot':
+        return {
+          goal: 'Feed every hungry pup across ' + (c.stages || 3) + ' slingshot stages in ' + (c.time || 30) + 's.',
+          steps: [
+            'Pull back on the slingshot to aim with the dotted parabolic trajectory arc, then release to fire!',
+            'Smash through wooden crates and bank shots off pink rubber bumpers (BOING!) to reach pups on moving shelves!',
+          ],
+        };
+      case 'bark_rhythm':
+        return {
+          goal: 'Score ' + (c.goal || 18) + ' points on the 4-lane Paw-Hero concert stage in ' + (c.time || 22) + 's.',
+          steps: [
+            'Tap each of the 4 neon highway lanes right as falling notes cross the glowing bottom bar.',
+            'Hit PERFECT (+2) timing and build a 6+ combo streak to unleash ⭐ 2× STAR FEVER!',
+          ],
+        };
+      case 'mama_chop':
+        return {
+          goal: 'Mid-air Fruit-Ninja slice ' + (c.goal || 16) + ' flying ingredients in ' + (c.time || 24) + 's (3 Hearts).',
+          steps: [
+            'Swipe your finger straight through flying veggies, steaks & salmon to split them in half mid-air!',
+            'Slice 2+ ingredients in a single swipe for Multi-Slice Combos, and slice ⭐ Stars for Slow-Mo!',
+            'Avoid slicing 💣 Bombs and 🐾 Puppy Paws (−1 ❤️)!',
+          ],
+        };
+      case 'mama_flip':
+        return {
+          goal: 'Toss & catch ' + (c.goal || 6) + ' golden pup-cakes on Mama\'s moving plate in ' + (c.time || 24) + 's.',
+          steps: [
+            'SWIPE UP (and angle left/right) on any skillet when it turns 🥞 GOLDEN (60%–86%) to launch a 360° flip!',
+            'You can also drag Mama\'s sliding serving plate at the top to catch falling pup-cakes mid-air!',
+            'Don\'t drop 3 pup-cakes or let skillets burn to 100%!',
+          ],
+        };
+      case 'mama_stir':
+        return {
+          goal: 'Cook ' + (c.dishes || 2) + ' full 3-phase gourmet stews in ' + (c.time || 28) + 's.',
+          steps: [
+            '1️⃣ PREP: Drag the glowing requested ingredients from the top bowls into the bubbling pot.',
+            '2️⃣ SIMMER: Swirl your finger in circles (↻) inside the pot to hold heat in the drifting golden band!',
+            '3️⃣ SEASON: Drag the 🧂 spice shaker across all 3 glowing rings on the stew to finish!',
+          ],
+        };
       case 'kibble_sort':
         return {
-          goal: 'Sort ' + (c.goal || 10) + ' snacks into the right bin within ' + (c.time || 18).toFixed(1) + 's.',
+          goal: 'Sort ' + (c.goal || 12) + ' factory snacks into the right chutes in ' + (c.time || 24) + 's (3 Hearts).',
           steps: [
-            'Tap 🍖 Safe for Pups for healthy dog foods (kibble, biscuits, carrots, salmon, pumpkin, apple, chicken, blueberries).',
-            'Tap 🚫 Toss in Trash for toxic or unsafe items (chocolate, grapes, onions, garlic, avocado, espresso, mint gum, socks).',
-            'Choosing the wrong bin deducts ' + (c.wrongPen || 2).toFixed(1) + 's!',
+            'Grab & fling snacks off the dual conveyor belts: ⬅️ SAFE left, 🗑️ TOXIC right, ⬇️ VIP GOLD STEAKS down (+2 pts + Slow-Mo!).',
+            'When the belt jams, tap the blinking red 🔧 Wrench immediately for a bonus point!',
+          ],
+        };
+      case 'poop_sweep':
+        return {
+          goal: 'Score ' + (c.goal || 5) + ' arena goals past the squirrel goalkeepers in ' + (c.time || 26) + 's.',
+          steps: [
+            'Touch and drag anywhere to steer your dog in 360° and ram bouncy toys into the moving right-side 🥅 GOAL!',
+            'Grab ⚡ Turbo Boosts for blazing speed, dodge slowing 🟤 Mud, and bump 🐿️ Squirrels to stun them!',
+          ],
+        };
+      case 'leash_maze':
+        return {
+          goal: 'Grab both 🔑 Keys and rescue the trapped pup in Pac-Pup Maze Chase within ' + (c.time || 30) + 's.',
+          steps: [
+            'Drag to steer your pup smoothly through the Pac-Man hedge labyrinth while dodging patrolling 🦝 Raccoons!',
+            'Gobble 🦴 Power-Bones to turn raccoons scared blue so YOU can bonk them (+2s bonus)!',
+            'Collect both 🔑 Keys to unlock the gate and rescue the pup!',
+          ],
+        };
+      case 'agility_hop':
+        return {
+          goal: 'Dash through 3 lanes and collect ' + (c.goal || 18) + ' treats in ' + (c.time || 24) + 's (3 Hearts).',
+          steps: [
+            'Swipe LEFT / RIGHT to switch lanes and dodge tall 🌲 Trees!',
+            'TAP or SWIPE UP to leap over 🚧 Hurdles (+1 bonus), and grab 🧲 Magnets to vacuum treats across all 3 lanes!',
+          ],
+        };
+      case 'tug_war':
+        return {
+          goal: 'Win all ' + (c.rounds || 2) + ' stadium boss rounds in hand-over-hand Tug-of-War within ' + (c.time || 20) + 's.',
+          steps: [
+            'Rapidly ALTERNATE tapping LEFT HAND (🤛) and RIGHT HAND (🤜) to pull!',
+            'Every 6 alternating pulls unleashes a massive ⚡ SUPER HEAVE!',
+            'FREEZE immediately when the boss flashes ⚠️ SLACK FAKEOUT!',
           ],
         };
       case 'whack_mole':
@@ -2179,10 +3053,10 @@ var MINIGAMES = (function () {
         };
       case 'tug_war':
         return {
-          goal: 'Pull the rope knot all the way to your side within ' + (c.time || 12) + 's.',
+          goal: 'Heave the rope knot all the way to your side within ' + (c.time || 13) + 's.',
           steps: [
-            'Rapidly tap 🪢 PULL! PULL! PULL! as fast as you can to yank the knot to the right.',
-            'Don\'t let the champion pup drag the knot into the mud pit on the left!',
+            'Rapidly ALTERNATE tapping LEFT HAND (🤛) and RIGHT HAND (🤜) (or alternate left/right sides of the rope canvas) to pull hand-over-hand!',
+            'WATCH OUT! When the Bulldog flashes ⚠️ SLACK FAKEOUT, HOLD STILL — pulling during slack makes you slip backward!',
           ],
         };
       case 'water_pour':
@@ -2237,10 +3111,11 @@ var MINIGAMES = (function () {
         };
       case 'poop_sweep':
         return {
-          goal: 'Clean ' + (c.waves || 3) + ' waves of ' + (c.perWave || 4) + ' yard poops in ' + (c.time || 16) + 's.',
+          goal: 'Steer your dog to herd ' + (c.waves || 3) + ' waves of ' + (c.perWave || 4) + ' yard items into the right-side basket in ' + (c.time || 22) + 's.',
           steps: [
-            'Tap every poop tile (💩) on the 4×4 lawn grid to clear each wave.',
-            'Watch your step — tapping a flower (🌷) deducts 2.0s!',
+            'Touch and DRAG anywhere on the yard canvas to steer your herding pup (🐶) in 360°!',
+            'Physically bump and push every toy & mess (🎾 🦴 🧸 💩) into the glowing right-side 🧺 GOAL pen.',
+            'Dodge the flower patches (🌷) — trampling flowers costs −1.5s!',
           ],
         };
       case 'bark_rhythm':
@@ -2263,10 +3138,11 @@ var MINIGAMES = (function () {
         };
       case 'leash_maze':
         return {
-          goal: 'Reach the hiding pup in the ' + (c.size || 5) + '×' + (c.size || 5) + ' hedge maze within ' + (c.time || 16) + 's.',
+          goal: 'Steer your rescue dog through the hedge maze, push crates & unlock the gate within ' + (c.time || 22) + 's.',
           steps: [
-            'Tap adjacent highlighted path tiles or use the ⬆️ ⬅️ ⬇️ ➡️ buttons to move your keeper (🧑‍🌾).',
-            'Navigate around the hedges (🌿) to reach the lost pup (🐶)!',
+            'Touch and DRAG anywhere on the maze canvas to steer your rescue dog (🐕) smoothly around walls.',
+            'Physically PUSH wooden crates (📦) out of your way and collect every Golden Key (🔑) to unlock the gate (🔒 → 🔓)!',
+            'Reach the trapped pup (🐶) to complete the rescue!',
           ],
         };
       case 'flea_zap':
@@ -2319,43 +3195,44 @@ var MINIGAMES = (function () {
         };
       case 'mama_chop':
         return {
-          goal: 'Dice ' + (c.goal || 12) + ' veggie portions on Mama\'s cutting board in ' + (c.time || 14) + 's.',
+          goal: 'Quick-dice ' + (c.goal || 14) + ' veggie slices with dual knives in ' + (c.time || 15) + 's.',
           steps: [
-            'Tap 🔪 CHOP! (or tap the cutting board) rapidly while a vegetable is on the board.',
-            'STOP chopping immediately when a curious 🐾 Puppy Paw reaches onto the board (−' + (c.pen || 1.8).toFixed(1) + 's)!',
+            'Rapidly ALTERNATE tapping LEFT CUT (🔪) and RIGHT CUT (🔪) (or alternate left & right halves of the cutting board) to dice veggies at top speed!',
+            'STOP immediately when a curious 🐾 Puppy Paw reaches onto the board (−' + (c.pen || 1.8).toFixed(1) + 's)!',
           ],
         };
       case 'mama_stir':
         return {
-          goal: 'Hold the bubbling puppy stew in the golden simmer zone for ' + (c.holdReq || 5).toFixed(1) + 's.',
+          goal: 'Swirl the bubbling puppy stew in the golden simmer band for ' + (c.holdReq || 5.2).toFixed(1) + 's.',
           steps: [
-            'The stew temperature cools down on its own while the golden simmer zone drifts gently.',
-            'Tap 🥄 STIR & HEAT! to raise the temperature needle and keep it inside the golden zone until Simmer reaches 100%!',
+            'Touch and DRAG your finger in CIRCLES (↻) inside the stockpot to spin the wooden ladle and heat the stew.',
+            'Pause stirring if it gets too hot — hold the heat marker inside the drifting golden simmer band until Simmer hits 100%!',
           ],
         };
       case 'mama_flip':
         return {
-          goal: 'Flip ' + (c.goal || 4) + ' skillet pup-cakes when golden brown in ' + (c.time || 16) + 's.',
+          goal: 'Swipe-toss ' + (c.goal || 6) + ' golden skillet pup-cakes onto Mama\'s plate in ' + (c.time || 16) + 's.',
           steps: [
-            'Watch the sizzle meter on each skillet pan as the batter cooks from 0% to 100%.',
-            'Tap a skillet right when it turns 🥞 GOLDEN! FLIP! (55%–88%).',
-            'Flipping raw batter resets the pan, and letting it reach 100% burns it (−1.5s)!',
+            'Watch each sizzling skillet cook from 0% to 100% on the stovetop.',
+            'SWIPE UP (⬆️) on any skillet when it turns 🥞 GOLDEN (62%–84%) to flip the pup-cake 360° onto Mama\'s plate!',
+            'Flipping raw batter costs −1.0s; letting a pan hit 100% burns it (−1.5s)!',
           ],
         };
       case 'mama_knead':
         return {
-          goal: 'Roll and stamp ' + (c.batches || 3) + ' pastry sheets of dog biscuits in ' + (c.time || 16) + 's.',
+          goal: 'Roll and stamp ' + (c.batches || 4) + ' pastry sheets of dog biscuits in ' + (c.time || 16) + 's.',
           steps: [
-            'Follow Mama\'s directional rolling-pin recipe arrows from left to right.',
-            'Finish each sheet by tapping 🦴 Stamp Bone (−' + (c.pen || 1.5).toFixed(1) + 's for the wrong move).',
+            'SWIPE across the biscuit dough (⬆️ ⬇️ ⬅️ ➡️) with the rolling pin following Mama\'s arrow sequence.',
+            'Finish each sheet by TAPPING the dough to stamp the 🦴 Bone Cutter (−' + (c.pen || 2.0).toFixed(1) + 's for a wrong swipe)!',
           ],
         };
       case 'mama_frost':
         return {
-          goal: 'Decorate ' + (c.orders || 3) + ' custom gourmet Pup-Cups in ' + (c.time || 17) + 's.',
+          goal: 'Pipe & decorate ' + (c.orders || 3) + ' custom gourmet Pup-Cups in ' + (c.time || 18) + 's.',
           steps: [
-            'Check Mama\'s 3-step Pup-Cup Order Ticket at the top (Base → Swirl → Topper).',
-            'Tap the matching piping bags and toppings in exact order!',
+            'Check Mama\'s 3-step Order Ticket (Base → Swirl → Topper) and pick the matching Base.',
+            'Choose the matching Piping Bag, then DRAG your finger across all 4 glowing swirl dots on the cupcake to pipe the frosting!',
+            'Finish each Pup-Cup by tapping the matching Topper!',
           ],
         };
       case 'mama_taste':
@@ -2384,7 +3261,6 @@ var MINIGAMES = (function () {
   function beginActiveMinigame() {
     if (!active || !active.awaitingStart) return false;
     if (typeof initAudio === 'function') initAudio();
-    playNote(660, 0.12, 0.22);
     active.awaitingStart = false;
     var introEl = document.getElementById('mgIntro');
     var playEl = document.getElementById('mgPlayArea');
@@ -2394,13 +3270,25 @@ var MINIGAMES = (function () {
     }
     if (playEl) {
       playEl.hidden = false;
-      playEl.style.display = 'block';
+      playEl.style.display = 'flex';
     }
-    if (active.kind === 'find_dog') drawFindPhoto();
-    else if (active.kind === 'treat_catch') drawTreatCatch();
-    else if (active.kind === 'bubble_pop') drawBubblePop();
-    else if (active.kind === 'whack_mole') renderWhackGrid();
-    else if (active.kind === 'groom_timing') renderGroomGauge();
+    if (typeof window.__fitArcadeCanvas === 'function') {
+      window.__fitArcadeCanvas();
+      requestAnimationFrame(window.__fitArcadeCanvas);
+    }
+    if (typeof MG_STAGE !== 'undefined' && MG_STAGE) {
+      MG_STAGE.mount(active);
+      MG_STAGE.showStartSplash();
+    }
+    playNote(660, 0.12, 0.22);
+    if (!EXTRA_GAMES[active.kind]) {
+      if (active.kind === 'find_dog') drawFindPhoto();
+      else if (active.kind === 'treat_catch') drawTreatCatch();
+      else if (active.kind === 'bubble_pop') drawBubblePop();
+      else if (active.kind === 'kibble_sort') drawKibbleSort();
+      else if (active.kind === 'whack_mole') renderWhackGrid();
+      else if (active.kind === 'groom_timing') renderGroomGauge();
+    }
     return true;
   }
 
@@ -2484,6 +3372,10 @@ var MINIGAMES = (function () {
     if (!skipIntro && active) {
       attachIntroScreen();
     }
+    if (active && typeof MG_STAGE !== 'undefined' && MG_STAGE) {
+      MG_STAGE.mount(active);
+      if (skipIntro) MG_STAGE.showStartSplash();
+    }
     return true;
   }
 
@@ -2516,6 +3408,10 @@ var MINIGAMES = (function () {
         return;
       }
       if (active.awaitingStart) return;
+
+      if (typeof MG_STAGE !== 'undefined' && MG_STAGE) {
+        MG_STAGE.tick(active, dt);
+      }
 
       if (EXTRA_GAMES[active.kind]) {
         var ext = EXTRA_GAMES[active.kind];
@@ -2550,14 +3446,12 @@ var MINIGAMES = (function () {
       updateTimerBar();
 
       if (active.kind === 'find_dog') {
-        var fxMoved = false;
         for (var i = active.fx.length - 1; i >= 0; i--) {
           active.fx[i].y -= 20 * dt;
           active.fx[i].life -= dt;
-          fxMoved = true;
           if (active.fx[i].life <= 0) active.fx.splice(i, 1);
         }
-        if (fxMoved) drawFindPhoto();
+        drawFindPhoto();
         if (active.timeLeft <= 0) {
           var fc = active.cfg;
           finishMinigame(false, {
@@ -2624,6 +3518,7 @@ var MINIGAMES = (function () {
           }
         }
       } else if (active.kind === 'kibble_sort') {
+        updateKibbleSort(dt);
         if (active.timeLeft <= 0) {
           var sc = active.cfg;
           finishMinigame(false, {
@@ -2762,6 +3657,7 @@ var MINIGAMES = (function () {
     getPoolForArea: getPoolForArea,
     areaOfKind: areaOfKind,
     AREA_POOLS: AREA_POOLS,
+    KIND_META: KIND_META,
     generateMathQuestion: generateMathQuestion,
     buildAuditQuestions: buildAuditQuestions,
     DIFFICULTIES: DIFFICULTIES,

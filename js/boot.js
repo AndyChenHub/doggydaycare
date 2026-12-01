@@ -6,8 +6,8 @@
    - Automatically falls back to bundled IPA assets if no OTA update is active or if a newer IPA is installed
    ============================================================================================ */
 (function () {
-  var BUNDLED_VER = 40;
-  var APP_MAJOR_VERSION = '2.0.0';
+  var BUNDLED_VER = 47;
+  var APP_MAJOR_VERSION = '2.2.0';
   window.__PAWS_APP_VERSION__ = APP_MAJOR_VERSION;
   var DEFAULT_SCRIPTS = [
     'js/config.js',
@@ -27,6 +27,8 @@
     'js/multiplayer.js',
     'js/minigames.js',
     'js/minigames_extra.js',
+    'js/minigames_arcade.js',
+    'js/minigames_ios.js',
     'js/ui.js'
   ];
 
@@ -79,9 +81,10 @@
     meta = null;
   }
 
+  var isLocalDev = typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
   var useOTA = false;
   var scriptsToLoad = DEFAULT_SCRIPTS;
-  if (meta && Array.isArray(meta.scripts) && meta.scripts.length >= 10) {
+  if (!isLocalDev && meta && Array.isArray(meta.scripts) && meta.scripts.length >= 10) {
     var allPresent = true;
     for (var si = 0; si < meta.scripts.length; si++) {
       var codeCheck = otaGet('pawsPlayOTA_' + meta.scripts[si]);

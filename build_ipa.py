@@ -606,7 +606,10 @@ def build_ipa():
     # 6. Package Payload/ into PawsAndPlay.ipa with explicit directory entries & POSIX permissions
     primary_ipa = os.path.join(ROOT_DIR, "PawsAndPlay.ipa")
     if os.path.exists(primary_ipa):
-        os.remove(primary_ipa)
+        try:
+            os.remove(primary_ipa)
+        except PermissionError:
+            pass
 
     if sys.platform == "darwin" and shutil.which("zip"):
         subprocess.check_call(["zip", "-r", "-q", "-y", primary_ipa, "Payload"], cwd=build_dir)

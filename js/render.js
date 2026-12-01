@@ -497,18 +497,22 @@ function bubble(c, x, y, text, opt) {
         bubbleCache.set(key, sp);
       }
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(sp.cv, Math.round(m.a * x + m.e - sp.ox), Math.round(m.d * y + m.f - sp.oy));
+      var bdx = clamp(Math.round(m.a * x + m.e - sp.ox), 4, Math.max(4, canvas.width - sp.cv.width - 4));
+      var bdy = clamp(Math.round(m.d * y + m.f - sp.oy), 4, Math.max(4, canvas.height - sp.cv.height - 4));
+      c.drawImage(sp.cv, bdx, bdy);
       c.restore();
       return;
     }
   }
   c.font = '700 ' + size + 'px ' + BODY_FONT;
   var w2 = c.measureText(text).width + 16, h2 = size + 12;
+  var vr = viewRect(0);
+  var cx2 = clamp(x, vr.x0 + w2 / 2 + 4, Math.max(vr.x0 + w2 / 2 + 4, vr.x1 - w2 / 2 - 4));
   c.fillStyle = bg; c.strokeStyle = stroke; c.lineWidth = 1.6;
-  rr(c, x - w2 / 2, y - h2, w2, h2, 9); c.fill(); c.stroke();
-  c.beginPath(); c.moveTo(x - 5, y - 1); c.lineTo(x, y + 6); c.lineTo(x + 5, y - 1); c.fillStyle = bg; c.fill();
-  c.beginPath(); c.moveTo(x - 5, y - 0.5); c.lineTo(x, y + 6); c.lineTo(x + 5, y - 0.5); c.stroke();
-  c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y - h2 / 2 + 0.5);
+  rr(c, cx2 - w2 / 2, y - h2, w2, h2, 9); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(cx2 - 5, y - 1); c.lineTo(cx2, y + 6); c.lineTo(cx2 + 5, y - 1); c.fillStyle = bg; c.fill();
+  c.beginPath(); c.moveTo(cx2 - 5, y - 0.5); c.lineTo(cx2, y + 6); c.lineTo(cx2 + 5, y - 0.5); c.stroke();
+  c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, cx2, y - h2 / 2 + 0.5);
 }
 function iconBubble(c, x, y, ch, urgent, pulse) {
   var s = 1 + (pulse ? Math.sin(now * 8) * 0.08 : 0);

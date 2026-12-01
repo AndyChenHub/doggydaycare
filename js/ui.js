@@ -18,7 +18,7 @@ function setMode(m) {
   UI.mode = m;
   document.body.classList.toggle('building', m === 'build');
   document.body.classList.toggle('title', !!UI.inTitle);
-  if (m !== 'build') { UI.buildSel = null; UI.buildTool = null; UI.moveObj = null; UI.dragPos = null; UI.buildRot = 0; UI.moveRot = 0; CAM.panX = 0; CAM.panY = 0; }
+  if (m !== 'build') { UI.buildSel = null; UI.buildTool = null; UI.moveObj = null; UI.dragPos = null; UI.buildRot = 0; UI.moveRot = 0; CAM.panX = 0; CAM.panY = 0; CAM.buildAnchorX = null; CAM.buildAnchorY = null; }
   if (m !== 'play') { UI.joy = null; UI.touchTarget = null; }
   if (m === 'play' && S && S.player && typeof unstuckPlayer === 'function') {
     unstuckPlayer(S.player, true);
@@ -33,6 +33,10 @@ function setMode(m) {
     if (wasMode !== 'confirm') {
       CAM.panX = 0;
       CAM.panY = 0;
+      if (S && S.player) {
+        CAM.buildAnchorX = S.player.x;
+        CAM.buildAnchorY = S.player.y;
+      }
       if (!CAM.buildZoom) CAM.buildZoom = 1;
     }
     if (S && !S.tutorialDone && typeof tutorialRequiredBuildType === 'function') {
@@ -52,18 +56,32 @@ function setMode(m) {
 function openModal(html, mode, cls) {
   if (UI.mode === 'play' || UI.mode === 'build') UI.prevMode = UI.mode;
   if (UI.mode === 'paused' || UI.mode === 'title' || UI.mode === 'summary') UI.modalStack.push({ mode: UI.mode, html: $('modal').innerHTML });
+  document.body.classList.toggle('mg-fullscreen', mode === 'minigame');
   $('modal').innerHTML = '<div class="card ' + (cls || '') + '">' + html + '</div>';
   $('modalwrap').hidden = false; UI.mode = mode;
   UI.joy = null; sfx('ui_open');
+  if (mode === 'minigame' && typeof window.__fitArcadeCanvas === 'function') {
+    requestAnimationFrame(window.__fitArcadeCanvas);
+  }
 }
 function closeModal() {
   var back = UI.modalStack.pop();
   sfx('ui_close');
-  if (back) { if (back.mode === 'title') { openTitle(); return; } $('modal').innerHTML = back.html; UI.mode = back.mode; bindModalButtons(); return; }
+  if (back) {
+    document.body.classList.toggle('mg-fullscreen', back.mode === 'minigame');
+    if (back.mode === 'title') { openTitle(); return; }
+    $('modal').innerHTML = back.html; UI.mode = back.mode; bindModalButtons(); return;
+  }
+  document.body.classList.remove('mg-fullscreen');
   $('modalwrap').hidden = true; $('modal').innerHTML = '';
   setMode(UI.prevMode || 'play');
 }
-function closeAllModals() { UI.modalStack = []; $('modalwrap').hidden = true; $('modal').innerHTML = ''; setMode(UI.prevMode || 'play'); }
+function closeAllModals() {
+  UI.modalStack = [];
+  document.body.classList.remove('mg-fullscreen');
+  $('modalwrap').hidden = true; $('modal').innerHTML = '';
+  setMode(UI.prevMode || 'play');
+}
 function bindModalButtons() {
   var m = $('modal');
   m.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { initAudio(); sfx('click'); MODAL_ACTS[b.getAttribute('data-act')](b); }; });
@@ -151,7 +169,7 @@ function enterPlayFromState(fresh) {
   else if (S.totalServed === 0 && !S.tutorial.checkin) toast('🐶 Tap 🔨 Shop at the bottom to select and place your first Kennel on the lawn!', 'good');
   if (!isJoiningRoom) saveGame();
 }
-var CURRENT_ASSET_VER = '40';
+var CURRENT_ASSET_VER = '47';
 var APP_VERSION = '2.0.0';
 function isOnlineAndSynced() {
   if (typeof MP !== 'undefined' && typeof MP.isCloudReady === 'function') {
@@ -297,6 +315,7 @@ var MODAL_ACTS = {
     startGame(false);
   },
   resume: function () { closeModal(); },
+  arcade: function () { openPartyArcade(); },
   settings: function () { openSettings(); },
   help: function () { openHelp(); },
   dex: function () { openDex(); },
@@ -447,9 +466,62 @@ function openTitle() {
 }
 function openPause() {
   saveGame();
-  openModal('<h2>Paused</h2><div class="row col"><button data-act="resume" class="primary big">Resume</button><button data-act="dex">📖 Dog Breeds</button><button data-act="settings">⚙️ Settings &amp; Co-op</button><button data-act="ghupdate" class="wood">🔄 Update Game from GitHub</button><button data-act="help">How to Play</button><button data-act="totitle" class="flat">Save &amp; Quit to Title</button></div>' +
+  openModal('<h2>Paused</h2><div class="row col"><button data-act="resume" class="primary big">Resume</button><button data-act="arcade" class="wood">🎮 Arcade Games (18 Full Games)</button><button data-act="dex">📖 Dog Breeds</button><button data-act="settings">⚙️ Settings &amp; Co-op</button><button data-act="ghupdate" class="wood">🔄 Update Game from GitHub</button><button data-act="help">How to Play</button><button data-act="totitle" class="flat">Save &amp; Quit to Title</button></div>' +
     '<p class="small">Your daycare saves automatically on your iPhone.</p>', 'paused', 'narrow');
   bindModalButtons();
+}
+function openPartyArcade(selDiff) {
+  var diffId = selDiff || UI._arcadeDiff || 'easy';
+  UI._arcadeDiff = diffId;
+  var tiers = [
+    { id: 'easy', label: '🟢 Easy' },
+    { id: 'medium', label: '🟡 Medium' },
+    { id: 'hard', label: '🔴 Hard' },
+    { id: 'expert', label: '🟣 Expert' }
+  ];
+  var tierBtns = tiers.map(function (t) {
+    return '<button type="button" class="' + (t.id === diffId ? 'primary' : 'wood') + '" data-arcadediff="' + t.id + '" style="padding:5px 9px;font-size:12px">' + t.label + '</button>';
+  }).join('');
+  var groups = [
+    { area: 'dog_shop', title: '🛍️ Dog Shop Arcade (6 Games)' },
+    { area: 'kitchen', title: '🍳 Cooking Mama Kitchen (6 Games)' },
+    { area: 'yard', title: '🌿 Daycare Yard Stadium (6 Games)' }
+  ];
+  var pools = (typeof MINIGAMES !== 'undefined' && MINIGAMES.AREA_POOLS) ? MINIGAMES.AREA_POOLS : {};
+  var metas = (typeof MINIGAMES !== 'undefined' && MINIGAMES.KIND_META) ? MINIGAMES.KIND_META : {};
+  var secHtml = groups.map(function (g) {
+    var list = pools[g.area] || [];
+    var btns = list.map(function (k) {
+      var m = metas[k] || { icon: '🎮', title: k.replace(/_/g, ' ') };
+      return '<button type="button" class="wood" data-launchmg="' + k + '" style="padding:8px 7px;font-size:11.5px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + m.icon + ' ' + esc(m.title) + '</button>';
+    }).join('');
+    return '<div style="margin:7px 0 4px;font-weight:800;font-size:12px;color:#7a4e2a;text-align:left">' + g.title + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + btns + '</div>';
+  }).join('');
+  openModal(
+    '<h2>🎮 Paws &amp; Play Arcade <small style="font-size:12px;opacity:.7">v2.2</small></h2>' +
+    '<div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:6px">' + tierBtns + '</div>' +
+    '<div style="max-height:54vh;overflow-y:auto;padding:2px 4px">' + secHtml + '</div>' +
+    '<div class="row" style="margin-top:8px"><button data-act="back" class="primary">Back</button></div>',
+    'paused'
+  );
+  bindModalButtons();
+  var modalEl = $('modal');
+  if (modalEl) {
+    modalEl.querySelectorAll('[data-arcadediff]').forEach(function (b) {
+      b.onclick = function () { openPartyArcade(b.getAttribute('data-arcadediff')); };
+    });
+    modalEl.querySelectorAll('[data-launchmg]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-launchmg');
+        closeAllModals();
+        if (typeof MINIGAMES !== 'undefined' && MINIGAMES.launch) {
+          MINIGAMES.reset();
+          MINIGAMES.launch(k, UI._arcadeDiff || 'easy', false);
+        }
+      };
+    });
+  }
 }
 function openHelp() {
   openModal('<h2>How to Play</h2><div class="help">' +
@@ -875,7 +947,7 @@ function renderBuildPanel() {
       hMin = '<div class="bp-min-bar">' +
         '<div class="ic">' + (sUrl ? '<img src="' + sUrl + '">' : sDef.icon) + '</div>' +
         '<div class="tx"><b>Placing ' + esc(sDef.name) + ' (' + fmtMoney(sCost) + ' · ' + sTimeLabel + ')</b>' +
-        '<small>Hold &amp; drag building to move it · 1 finger pans map · 2 fingers zoom (' + bDims.w + '×' + bDims.h + ' · ' + ROT_LABELS[bRot] + ')</small></div>' +
+        '<small>Tap lawn or drag to move · Tap ✓ Place (' + bDims.w + '×' + bDims.h + ' · ' + ROT_LABELS[bRot] + ')</small></div>' +
         '<button id="bpConfirmPlace" class="bp-ok-btn" aria-label="Place">✓ Place</button>' +
         '<button id="bpRotateObj" class="bp-rot-btn" aria-label="Rotate">🔄</button>' +
         '<button id="bpCancelPlace" class="bp-cancel-x" aria-label="Cancel">✕</button>' +
@@ -889,7 +961,7 @@ function renderBuildPanel() {
       hMin = '<div class="bp-min-bar">' +
         '<div class="ic">' + (mUrl ? '<img src="' + mUrl + '">' : mDef.icon) + '</div>' +
         '<div class="tx"><b>↔️ Moving ' + esc(mDef.name) + ' (' + mDims.w + '×' + mDims.h + ' · ' + ROT_LABELS[mRot] + ')</b>' +
-        '<small>Hold &amp; drag building to move it · 1 finger pans map · 2 fingers zoom</small></div>' +
+        '<small>Tap lawn or drag to move · Tap ✓ Place</small></div>' +
         '<button id="bpConfirmPlace" class="bp-ok-btn" aria-label="Place">✓ Place</button>' +
         '<button id="bpRotateObj" class="bp-rot-btn" aria-label="Rotate">🔄</button>' +
         '<button id="bpCancelPlace" class="bp-cancel-x" aria-label="Cancel">✕</button>' +
@@ -920,7 +992,7 @@ function renderBuildPanel() {
     UI.bpSig = buildSig();
     return;
   }
-  var tabs = [['care', 'Care'], ['fun', 'Fun'], ['decor', 'Decor'], ['land', 'Land'], ['biz', 'Research & Staff']];
+  var tabs = [['care', 'Care'], ['fun', 'Fun'], ['decor', 'Decor'], ['land', 'Land'], ['biz', 'Staff & Perks']];
   var bBusy = typeof activeBuildCount === 'function' ? activeBuildCount() : 0;
   var bMax = typeof maxBuilders === 'function' ? maxBuilders() : 1;
   var bChip = '<small class="bp-builders' + (bBusy >= bMax ? ' full' : '') + '">👷 ' + bBusy + '/' + bMax + '</small>';
@@ -1078,6 +1150,12 @@ function bpShowDesc(txt) {
       }
       UI.buildSel = UI.buildSel === id ? null : id; UI.buildRot = 0; UI.buildTool = null; UI.moveObj = null;
       UI.dragPos = (UI.buildSel && typeof defaultBuildSpot === 'function') ? defaultBuildSpot(UI.buildSel, 0) : null;
+      if (UI.dragPos && UI.buildSel) {
+        var selDims = typeof objDims === 'function' ? objDims(UI.buildSel, 0) : (c || { w: 1, h: 1 });
+        CAM.buildAnchorX = (UI.dragPos.x + selDims.w / 2) * TILE;
+        CAM.buildAnchorY = (UI.dragPos.y + selDims.h / 2) * TILE;
+        CAM.panX = 0; CAM.panY = 0;
+      }
       sfx('click'); renderBuildPanel(); return;
     }
     if (t.hasAttribute('data-staff')) {
@@ -1273,19 +1351,23 @@ function updateDragPosFromScreen(clientX, clientY) {
   var mw = screenToWorld(clientX, clientY), tx = tileOf(mw.x), ty = tileOf(mw.y);
   if (UI.buildSel && CAT_BY_ID[UI.buildSel]) {
     var bDims = typeof objDims === 'function' ? objDims(UI.buildSel, UI.buildRot || 0) : CAT_BY_ID[UI.buildSel];
-    var bb = typeof ownedYardBounds === 'function' ? ownedYardBounds(bDims.w, bDims.h) : { minX: MAP.yard.x0, maxX: MAP.yard.x1 - bDims.w + 1, minY: MAP.yard.y0, maxY: MAP.yard.y1 - bDims.h + 1 };
-    UI.dragPos = {
-      x: clamp(tx - Math.floor((bDims.w - 1) / 2), bb.minX, bb.maxX),
-      y: clamp(ty - Math.floor((bDims.h - 1) / 2), bb.minY, bb.maxY)
-    };
+    var rawX = tx - Math.floor((bDims.w - 1) / 2), rawY = ty - Math.floor((bDims.h - 1) / 2);
+    if (typeof snapBuildSpot === 'function') {
+      UI.dragPos = snapBuildSpot(UI.buildSel, rawX, rawY, UI.buildRot || 0, null, 3);
+    } else {
+      var bb = typeof ownedYardBounds === 'function' ? ownedYardBounds(bDims.w, bDims.h) : { minX: MAP.yard.x0, maxX: MAP.yard.x1 - bDims.w + 1, minY: MAP.yard.y0, maxY: MAP.yard.y1 - bDims.h + 1 };
+      UI.dragPos = { x: clamp(rawX, bb.minX, bb.maxX), y: clamp(rawY, bb.minY, bb.maxY) };
+    }
   } else if (UI.moveObj && CAT_BY_ID[UI.moveObj.type]) {
     var mRot = UI.moveRot != null ? UI.moveRot : (UI.moveObj.rot || 0);
     var mDims = typeof objDims === 'function' ? objDims(UI.moveObj.type, mRot) : UI.moveObj;
-    var mb = typeof ownedYardBounds === 'function' ? ownedYardBounds(mDims.w, mDims.h) : { minX: MAP.yard.x0, maxX: MAP.yard.x1 - mDims.w + 1, minY: MAP.yard.y0, maxY: MAP.yard.y1 - mDims.h + 1 };
-    UI.dragPos = {
-      x: clamp(tx - Math.floor((mDims.w - 1) / 2), mb.minX, mb.maxX),
-      y: clamp(ty - Math.floor((mDims.h - 1) / 2), mb.minY, mb.maxY)
-    };
+    var rawMX = tx - Math.floor((mDims.w - 1) / 2), rawMY = ty - Math.floor((mDims.h - 1) / 2);
+    if (typeof snapBuildSpot === 'function') {
+      UI.dragPos = snapBuildSpot(UI.moveObj.type, rawMX, rawMY, mRot, UI.moveObj, 3);
+    } else {
+      var mb = typeof ownedYardBounds === 'function' ? ownedYardBounds(mDims.w, mDims.h) : { minX: MAP.yard.x0, maxX: MAP.yard.x1 - mDims.w + 1, minY: MAP.yard.y0, maxY: MAP.yard.y1 - mDims.h + 1 };
+      UI.dragPos = { x: clamp(rawMX, mb.minX, mb.maxX), y: clamp(rawMY, mb.minY, mb.maxY) };
+    }
   }
 }
 
@@ -1296,6 +1378,10 @@ function confirmDraggedBuildOrMove() {
     var mRot = UI.moveRot != null ? UI.moveRot : (mo.rot || 0);
     var mDims = typeof objDims === 'function' ? objDims(mDef, mRot) : { w: mDef.w, h: mDef.h, rot: mRot };
     var mx = UI.dragPos ? UI.dragPos.x : mo.x, my = UI.dragPos ? UI.dragPos.y : mo.y;
+    if (!canMoveObject(mo, mx, my, mDims.rot) && typeof snapBuildSpot === 'function') {
+      var snappedM = snapBuildSpot(mo.type, mx, my, mDims.rot, mo, 5);
+      mx = snappedM.x; my = snappedM.y; UI.dragPos = snappedM;
+    }
     if (canMoveObject(mo, mx, my, mDims.rot)) {
       moveObject(mo, mx, my, mDims.rot);
       UI.moveObj = null;
@@ -1317,6 +1403,10 @@ function confirmDraggedBuildOrMove() {
     var bDims = typeof objDims === 'function' ? objDims(def, bRot) : { w: def.w, h: def.h, rot: bRot };
     if (!UI.dragPos && typeof defaultBuildSpot === 'function') UI.dragPos = defaultBuildSpot(UI.buildSel, bRot);
     var x = UI.dragPos ? UI.dragPos.x : 24, y = UI.dragPos ? UI.dragPos.y : 24;
+    if (!canPlace(UI.buildSel, x, y, bDims.rot) && typeof snapBuildSpot === 'function') {
+      var snappedB = snapBuildSpot(UI.buildSel, x, y, bDims.rot, null, 5);
+      x = snappedB.x; y = snappedB.y; UI.dragPos = snappedB;
+    }
     var bCost = typeof itemCost === 'function' ? itemCost(UI.buildSel) : def.cost;
     var bReq = typeof itemReqLvl === 'function' ? itemReqLvl(UI.buildSel) : def.lvl;
     if (S.level < bReq) { toast('🔒 Reach Level ' + bReq + ' to build another ' + def.name, 'bad'); sfx('error'); return false; }
@@ -1396,7 +1486,7 @@ function _touchHitsActiveBuilding(clientX, clientY) {
   var rot = UI.moveObj ? (UI.moveRot != null ? UI.moveRot : (UI.moveObj.rot || 0)) : (UI.buildRot || 0);
   var dims = typeof objDims === 'function' ? objDims(type, rot) : (CAT_BY_ID[type] || { w: 1, h: 1 });
   var pos = UI.dragPos || (UI.moveObj ? { x: UI.moveObj.x, y: UI.moveObj.y } : (typeof defaultBuildSpot === 'function' ? defaultBuildSpot(type, rot) : { x: 24, y: 24 }));
-  var pad = 1.15;
+  var pad = 2.4;
   return wx >= pos.x - pad && wx <= pos.x + dims.w + pad && wy >= pos.y - pad && wy <= pos.y + dims.h + pad;
 }
 
